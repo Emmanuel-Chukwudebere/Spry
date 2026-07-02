@@ -8,6 +8,10 @@ describe('parseAmountToCents', () => {
   it('rounds to nearest cent', () => expect(parseAmountToCents('1.005')).toBe(101))
   it('rejects garbage', () => expect(parseAmountToCents('abc')).toBeNull())
   it('rejects empty', () => expect(parseAmountToCents('')).toBeNull())
+  it('rounds high-precision values down correctly', () =>
+    expect(parseAmountToCents('1.004999999999')).toBe(100))
+  it('parses negative amounts', () =>
+    expect(parseAmountToCents('-24.50')).toBe(-2450))
 })
 
 describe('formatCents', () => {

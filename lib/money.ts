@@ -2,9 +2,16 @@ export function parseAmountToCents(input: string): number | null {
   if (!input) return null
   const cleaned = input.replace(/[$,\s]/g, '')
   if (!/^-?\d*\.?\d+$/.test(cleaned)) return null
-  const value = Number(cleaned)
-  if (!Number.isFinite(value)) return null
-  return Math.round(value * 100 + 1e-9)
+  if (!Number.isFinite(Number(cleaned))) return null
+
+  const negative = cleaned.startsWith('-')
+  const abs = negative ? cleaned.slice(1) : cleaned
+  const [intStr, fracStr = ''] = abs.split('.')
+  const frac2 = fracStr.slice(0, 2).padEnd(2, '0')
+  const frac3Digit = parseInt(fracStr[2] ?? '0', 10)
+  let cents = parseInt(intStr || '0', 10) * 100 + parseInt(frac2, 10)
+  if (frac3Digit >= 5) cents++
+  return negative ? -cents : cents
 }
 
 export function formatCents(cents: number, currency = 'USD'): string {
