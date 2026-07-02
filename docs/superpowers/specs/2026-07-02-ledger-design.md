@@ -31,7 +31,8 @@ talking to a person, not filling out forms.
 | DB + Auth + Storage | **Supabase** (Postgres, Auth, Storage, RLS) | One service; RLS gives DB-level tenant isolation; Storage for receipts |
 | Schema / migrations | Drizzle | Typed schema definitions + migrations over Supabase Postgres |
 | Runtime queries | Supabase client (`@supabase/ssr`) | Executes under the user's auth context so **RLS is enforced** on every read/write |
-| UI | **shadcn/ui + blocks**, Tailwind | Radix primitives, prebuilt blocks per feature, fully themeable |
+| UI base | **shadcn/ui + blocks**, Tailwind | Radix primitives, prebuilt blocks per feature, code lives in-repo so it restyles freely to monochrome |
+| AI / chat UI | **assistant-ui** (shadcn-compatible) | Threads, streaming, tool-call rendering, message editing for quick-add + Phase 3 Q&A; same primitives + "you own it" model as shadcn |
 | Palette | **Strict monochrome** (black & white) | Deliberate editorial aesthetic; not templated |
 | AI | **Vercel AI SDK + `@ai-sdk/mistral`** | Streaming, `generateObject` structured output, unified tool-calling |
 | Voice | **Mistral audio transcription (primary)** → Web Speech API (fallback) | Higher accuracy on real-world speech (merchants, numbers); browser fallback when offline / for instant capture. Both feed the same NL parse pipeline |
@@ -57,15 +58,16 @@ talking to a person, not filling out forms.
 
 ### shadcn blocks used (starting points, restyled)
 
-| Block | Used for |
-|---|---|
-| Dashboard | Money overview: stat cards, recent transactions |
-| Chat / Conversation | NL + voice quick-add surface; Phase 3 Q&A agent |
-| Sidebar | App navigation |
-| Login / Signup | Auth screens (wired to Supabase) |
-| Data table | Full transaction management (sort/filter/paginate) |
+| Block / component | Source | Used for |
+|---|---|---|
+| Dashboard | shadcn block | Money overview: stat cards, recent transactions |
+| Thread / Composer | **assistant-ui** | NL + voice quick-add surface; Phase 3 Q&A agent |
+| Sidebar | shadcn block | App navigation (collapses to bottom nav on mobile) |
+| Login / Signup | shadcn block | Auth screens (wired to Supabase) |
+| Data table | shadcn block | Full transaction management (sort/filter/paginate) |
 
-Install via `npx shadcn@latest add <block>`.
+Install shadcn blocks via `npx shadcn@latest add <block>`; assistant-ui via its own CLI
+(also shadcn-registry based, so components land in-repo and restyle to monochrome).
 
 ## 5. Data Model
 
