@@ -1,19 +1,26 @@
-# Cove — Design Spec
+# Dabere — Design Spec
 
 **Date:** 2026-07-02
 **Status:** Approved design → ready for implementation planning
 **Author:** Emmanuel + Claude
 
-> **Name:** Cove — "a safe harbor for your money." Chosen over the working name *Ledger*
-> to avoid the Ledger SAS (fintech) trademark clash and category-generic naming.
-> Launch domain likely `cove.money` / `trycove.com` (verify trademark + domain before spend).
+> **Name:** Dabere (Igbo, from *ịdabere* — "to lean on / rely on / depend on").
+> Brand promise: **"the money app you can lean on."** Trust is the core emotion for fintech.
+> Chosen over working names *Ledger* and *Cove* (both trademark/domain-blocked).
+> Bare `dabere.com` is taken; launch on `trydabere.com` (primary) + `dabere.app` as defensive hold.
 
 ## 1. Purpose
 
-A web-based personal **finances** tracker (income + expense) with a Mistral-powered
-AI/agent layer. Primary goal: a **real tool the owner uses day-to-day**, optimized for
-low-friction data entry, accuracy, and privacy — built multi-tenant (open sign-up) so it
-can grow into a product without a rewrite.
+A web-based personal **finances** app (income + expense) with a Mistral-powered AI/agent layer.
+
+**Primary job-to-be-done:** help people **understand their expenses and plan well** —
+know where money goes, see it clearly, and calculate/plan ahead. Tracking and the AI layer
+serve that goal; they are the means, not the end. Backend priorities that follow from this:
+strong **spending breakdowns** (by category and over time), **budgets**, and forward-looking
+**planning math** (e.g. "at this rate, you'll spend X by month-end").
+
+Built as a **real tool the owner uses day-to-day** — low-friction entry, accuracy, privacy —
+and multi-tenant (open sign-up) so it can grow into a product without a rewrite.
 
 The differentiator is the AI layer: capturing and understanding money should feel like
 talking to a person, not filling out forms.
