@@ -1,0 +1,128 @@
+# Ledger — Design Spec
+
+**Date:** 2026-07-02
+**Status:** Approved design → ready for implementation planning
+**Author:** Emmanuel + Claude
+
+## 1. Purpose
+
+A web-based personal **finances** tracker (income + expense) with a Mistral-powered
+AI/agent layer. Primary goal: a **real tool the owner uses day-to-day**, optimized for
+low-friction data entry, accuracy, and privacy — built multi-tenant (open sign-up) so it
+can grow into a product without a rewrite.
+
+The differentiator is the AI layer: capturing and understanding money should feel like
+talking to a person, not filling out forms.
+
+## 2. Success Criteria
+
+- Owner can capture a transaction in **under 5 seconds** by typing OR speaking natural language.
+- Money math is always correct (integer cents, never floats).
+- A user can **only ever** access their own data — enforced at the database level (RLS).
+- The AI **never** writes to the database directly; it proposes, the user confirms.
+- Deployable to Vercel with a clean, distinctive monochrome UI.
+
+## 3. Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Framework | Next.js (App Router) + TypeScript | Matches existing Vercel tooling |
+| Hosting | Vercel | Existing tooling; Cron for Phase 4 |
+| DB + Auth + Storage | **Supabase** (Postgres, Auth, Storage, RLS) | One service; RLS gives DB-level tenant isolation; Storage for receipts |
+| Schema / migrations | Drizzle | Typed schema definitions + migrations over Supabase Postgres |
+| Runtime queries | Supabase client (`@supabase/ssr`) | Executes under the user's auth context so **RLS is enforced** on every read/write |
+| UI | **shadcn/ui + blocks**, Tailwind | Radix primitives, prebuilt blocks per feature, fully themeable |
+| Palette | **Strict monochrome** (black & white) | Deliberate editorial aesthetic; not templated |
+| AI | **Vercel AI SDK + `@ai-sdk/mistral`** | Streaming, `generateObject` structured output, unified tool-calling |
+| Voice | Web Speech API (default) → Mistral audio (fallback) | Free live transcription; feeds the same NL parse pipeline |
+
+**Model:** Mistral (API key held server-side only, in env vars; never exposed to the browser).
+
+## 4. Visual Design — Monochrome System
+
+- Near-black `#0A0A0A` text on white; **no accent color**.
+- Thin hairline borders, generous whitespace, one gray weight for muted text.
+- **Income vs expense distinguished by sign + weight + icon (↑/↓, +/−)**, NOT by green/red.
+  This keeps the palette coherent and reads as intentional/editorial.
+- Full dark-mode support via inversion.
+- shadcn blocks are installed then **stripped down to this system** (remove default colors).
+
+### shadcn blocks used (starting points, restyled)
+
+| Block | Used for |
+|---|---|
+| Dashboard | Money overview: stat cards, recent transactions |
+| Chat / Conversation | NL + voice quick-add surface; Phase 3 Q&A agent |
+| Sidebar | App navigation |
+| Login / Signup | Auth screens (wired to Supabase) |
+| Data table | Full transaction management (sort/filter/paginate) |
+
+Install via `npx shadcn@latest add <block>`.
+
+## 5. Data Model
+
+All tables scoped by `user_id`; **Row-Level Security** enforces isolation at the DB.
+Money stored as **integer cents** everywhere.
+
+- `users` — mirrors Supabase auth user (id, email, created_at).
+- `accounts` — id, user_id, name, type (cash | card | bank | other), created_at.
+- `categories` — id, user_id (null = system default), name, kind (income | expense).
+- `transactions` — id, user_id, account_id, amount_cents (int), type (income | expense),
+  category_id, merchant, occurred_on (date), note, source (manual | nl | voice | receipt),
+  created_at.
+- `budgets` — id, user_id, category_id, month (YYYY-MM), limit_cents.
+
+## 6. Features & Phasing
+
+The full product is large; it is built in slices, **each with its own spec + plan**.
+
+### Phase 1 — Core tracker + NL/Voice quick-add (the buildable first slice)
+- Supabase auth: open sign-up, login (shadcn auth blocks).
+- Dashboard: current balance, this-month income vs expense, recent transactions.
+- Transaction CRUD (data-table block) + category & budget management, monthly view.
+- **Quick-add bar** — type OR speak natural language ("lunch 24, uber home 18").
+  - Voice: Web Speech API transcribes to text.
+  - Text → Mistral `generateObject` → structured transaction rows (Zod-validated).
+  - User **reviews/edits proposed rows, then confirms** before any DB write.
+- Voice and text share ONE parse → confirm → save pipeline.
+
+### Phase 2 — Receipt / statement ingest
+- Upload image / PDF / CSV to Supabase Storage.
+- Mistral vision / document parsing → extracted line items → reviewable, then saved.
+
+### Phase 3 — Q&A agent
+- Chat (shadcn chat block) over the user's data via **tool-calling**: the LLM calls typed,
+  read-only query functions — it never sees raw SQL and cannot touch other users' rows
+  (RLS is the backstop). Answers questions like "how much on food last month?".
+
+### Phase 4 — Proactive insights
+- Vercel Cron scheduled job: spend spikes, recurring subscriptions, budget alerts,
+  monthly summaries surfaced without being asked.
+
+## 7. AI Safety & Error Handling
+
+- **AI proposes, user confirms** — no direct DB writes from model output.
+- All AI structured output validated against a **Zod schema** before it is shown.
+- All money math server-side, in integer cents.
+- AI endpoints rate-limited; graceful fallback to manual entry if Mistral is unavailable.
+- RLS is the hard boundary for multi-tenant data access, independent of app logic.
+  Runtime queries go through the Supabase client under the user's auth context; Drizzle
+  is used for schema definition and migrations only.
+
+## 8. Testing
+
+- Unit: money math; NL-parse → schema validation (Mistral mocked).
+- Integration: RLS policies (a user cannot read another user's rows).
+- E2E: Playwright happy path (sign up → quick-add → confirm → appears on dashboard).
+
+## 9. Explicitly Out of Scope (v1)
+
+- Bank account linking / Plaid-style aggregation.
+- Multi-currency conversion (single currency per user for now).
+- Mobile native apps (responsive web only).
+- Billing / subscriptions (architecturally multi-tenant, but no payments yet).
+
+## 10. Open Questions / Deferred
+
+- Exact Mistral model IDs and pricing — confirm at implementation via the Mistral docs.
+- Whether Phase 3 uses Mistral's Agents API or plain AI SDK tool-calling — decide in Phase 3 spec.
