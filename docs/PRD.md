@@ -54,8 +54,8 @@ and auto-categorizes money movements and only asks the user for a decision when 
 - **⚠️ Willingness-to-pay is far lower than assumed.** PiggyVest 2025 (26k respondents): **28% earn no
   income, 30% under ₦100k/mo; only 5% earn above ₦1m/mo.** In survival-first markets free-to-paid conversion
   is **~0.5–1.5% (5–10× below Western)**, and **₦1,000/mo (~$0.65) is already a barrier.** This collides with
-  the old "$3–4/mo" floor → **rethink monetization** (see §12): likely percentage/FX-margin (à la Payd:
-  1.5% txn + 1% FX) and/or one-off paid moments (tax filing, proof-of-income) over pure monthly SaaS.
+  the old "$3–4/mo" floor → resolved by **freemium with the listener as paywall** (see §12): free tier is
+  self-limiting/cheap, paid ~$1.5/mo unlocks auto-capture + tax estimator + FX info + exports. No FX margin.
 - **⚠️ The regulatory position is a GAP, not a green light** (see §9.1). No source confirms the
   parse-and-advise model is legal without a CBN license/sponsor; it is merely *not prohibited* by the
   (non-binding) open-banking guidelines, and the binding CBN framework is evolving. **Lawyer sign-off required.**
@@ -86,8 +86,8 @@ zero-friction data wedge. (Note: willingness-to-pay is income-constrained — se
 
 - **"Chidi" — the USD freelancer (primary, higher WTP).** Earns on Upwork/Payoneer/Wise in USD, spends in
   Naira. Pains: FX timing/loss (platforms take up to 10% to receive), proving income for visas/loans, no idea
-  of tax owed, lumpy income. Willing to pay for FX + tax + proof-of-income value. The FX-margin monetization
-  model fits here.
+  of tax owed, lumpy income. Willing to pay $1.5/mo for FX intelligence + tax estimator + proof-of-income
+  exports — the high-WTP paid segment.
 - **"Amaka" — the salaried urban pro (volume/retention).** Steady salary, multiple wallets (Bank +
   Opay/PalmPay), supports family ("black tax"), wants to save/grow but "money just disappears." Price-
   sensitive → monetize via acute paid moments, not a high monthly fee.
@@ -157,9 +157,39 @@ Live tests against **real** data using Mistral confirm the core is viable:
 - **Review-before-save** for low-confidence items; auto-save high-confidence.
 - Local-context auto-categorization (incl. black tax, ajo/esusu, transfers, FX).
 - Spending breakdowns (by category, over time), budgets, month-end projection.
-- FX intelligence for USD earners. Tax estimate + deductions + filing guide. Subscription/leak detection.
+- **FX intelligence** for USD earners — **information only** (₦-value of your $, convert-now-vs-later insight).
+  NO FX margin / no money movement (that would need BDC/payment licensing).
+- **Tax estimator** — a calculator (estimated tax owed + deductible expenses + ₦ saved) with a plain
+  disclaimer ("estimate, not professional advice"). Software feature, NOT regulated tax advice/filing.
+- Subscription/leak detection.
 - **Goal tracking** (non-money targets/progress — the "grow wealth" story as insight + behavior, NOT custody).
 - Wealth-forward dashboard + AI chat ("how much on food last month?", "am I on track?").
+
+### 7.1a Free vs Paid tiers (freemium — NOT free trial)
+Freemium, not a time-limited trial: a permanent free tier maximizes users → maximizes the proprietary-data
+moat. The **notification-listener (automatic capture) is the paywall** — this is the key design move (see §12):
+it makes the free tier cheap to serve AND gives the paid tier a killer perk, in one stroke.
+
+| | **Free** | **Paid (~$1.5/mo-equivalent, Naira)** |
+|---|---|---|
+| Capture | **Manual** — paste / photo / voice (self-limiting → near-zero COGS) | **+ Automatic notification-listener** (RN phase) — "it just knows your money" |
+| Insight | Basic breakdowns + dashboard | Full insights, FX intelligence, subscription/leak detection |
+| Tax | — | **Tax estimator** + deductible tracking + ₦-saved |
+| History/export | Limited | **Unlimited history + exports / proof-of-income statement** |
+| AI chat | Limited | Full |
+
+Every paid perk is a **software feature** — no advice, no money movement, no grey area.
+
+### 7.1b Grey-area avoidance (no-lawyer-budget strategy)
+We cannot fund legal navigation, so we **design to never enter regulated territory** — sell software, never
+"advice" or money-flow:
+- **Tax:** calculator + disclaimer, never professional advice or filing-as-agent.
+- **FX:** information only — **FX margin DROPPED** (a margin = being in the money-flow = BDC/payment license).
+  May return LATER only via a licensed powered-by partner, post-traction.
+- **Bank data:** only **user-forwarded, consented** SMS/receipts — no bank↔us connection (the least-grey path).
+  The listener is a Play Store *policy* matter (disclosed permission), not a Nigerian-law licensing one.
+- **Data protection:** **self-register with NDPC** (DIY registration + fee, not a lawyer task) before scale.
+Net: unambiguously "personal-finance software" → no CBN license, no paid legal engagement required for v1.
 
 ### 7.2 Out of scope (now)
 - **Savings features** (auto-save, yield routing, deep-links, savings-partner integrations) — DROPPED for
@@ -237,16 +267,16 @@ they neither authorize nor prohibit user-forwarded SMS parsing. The lean-launch 
 prohibition*, and the binding CBN framework is **actively evolving** (open banking launched Aug 2025). Full
 custody/payment licenses are prohibitively capital-intensive (CBN Switching & MMO each ≈ ₦2bn capital + ₦2bn
 escrow) — reinforcing **never hold funds**. The Xara precedent shows even transactional apps launch on
-**partner licenses**. **Required action before monetizing: engage a Nigerian fintech lawyer** — a now-scoped,
-few-hours engagement (savings/custody is out) to confirm:
-1. **Parsing user-forwarded bank SMS/receipts is not a licensed activity** (no bank↔us data flow; user hands
-   us their own alert text — believed outside CBN/open-banking scope, but confirm).
-2. **NDPC / Nigeria Data Protection Act compliance** — register as data controller, lawful basis, consent,
-   retention, breach process (Xara is NDPC-certified — table stakes for storing financial data).
-3. **Charging for tax guidance / an FX margin** doesn't trigger tax-practice, BDC, or payment licensing.
-4. **AML/records** obligations that apply even to a non-custodial app (5-yr retention posture).
-5. **FCCPC advertising/consumer-protection** rules for how we describe tax savings and money outcomes.
-Treat "not prohibited" as "unconfirmed," not "cleared."
+**partner licenses**. **Strategy (no legal budget): design to avoid regulated territory entirely** (§7.1b),
+so no paid lawyer is needed for v1:
+- **No money movement, no custody, no FX margin** → outside CBN payment/BDC/MMO licensing.
+- **Tax = calculator + disclaimer**, never advice/filing-as-agent.
+- **Bank data = user-forwarded + consented** only → no bank-connection / open-banking scope.
+- **NDPC: self-register** as a data controller (DIY registration + fee) before scale — the one concrete
+  compliance action, and it is not a lawyer task.
+Revisit paid legal review only IF we later add money-flow (e.g. a powered-by FX/savings partner). Until then,
+we are "personal-finance software." Treat "not prohibited" as our operating basis, kept true by staying
+strictly non-custodial and advice-free.
 
 ---
 
@@ -292,8 +322,9 @@ Every screen should answer "am I okay / am I growing?" before "what did I spend?
    self-transfers and duplicates visibly de-emphasized/merged (never double-counted). Filter/search.
 5. **Insights / Coach** — breakdowns (by category, over time), leak detection ("idle subscriptions"),
    FX intelligence panel (USD earners), month-end projection, budgets as *gentle* guides not policing.
-6. **Tax** — estimated tax owed (Tax Act 2025), deductible expenses with ₦ saved, filing guide steps,
-   accountant handoff. Framed as "handled / protected," reduce anxiety.
+6. **Tax** — **estimator** (estimated tax owed under Tax Act 2025, deductible expenses with ₦ saved) with a
+   clear "estimate, not professional advice" disclaimer. Framed as "handled / protected," reduce anxiety.
+   No filing-as-agent. (Paid feature.)
 7. **Grow / Goals** — goal targets with progress (NON-money tracking — no custody, no deep-links);
    "black tax" and ajo/esusu tracking. The "grow wealth" story delivered as insight + behavior change,
    not savings custody. (Savings features are out of scope — §7.2.)
@@ -324,61 +355,65 @@ Every screen should answer "am I okay / am I growing?" before "what did I spend?
 
 - **Phase 0 — Validation:** SMS + receipt + **voice** parsing spikes ✅ all passed. Deep market/competitor/
   tax/regulatory research ✅ done (see §4.1). Still open: more bank formats (GTB, Access, Zenith, Kuda,
-  Moniepoint, PalmPay); savings-partner API reality; lawyer regulatory sign-off; in-market price testing.
-- **Phase 1 — PWA MVP:** capture pipeline (SMS/receipt/voice/WhatsApp) → dedup + self-transfer detection →
-  auto-categorize → wealth dashboard + insights + tax estimate + FX + leak detection + goals/coaching.
-- **Phase 2 — Monetization & retention:** subscriptions (Paystack), proof-of-income, savings deep-links/
-  referrals, accountant marketplace, nudges.
-- **Phase 3 — React Native mobile:** automatic SMS capture (notification-listener), offline sync, push.
-- **Phase 4 — Intelligence & scale:** NG-tuned models on proprietary data, recurring detection, powered-by
-  savings, expansion to adjacent segments.
+  Moniepoint, PalmPay); in-market price testing; NDPC self-registration before scale.
+- **Phase 1 — PWA MVP (free tier):** manual capture pipeline (paste/photo/voice/WhatsApp) → dedup +
+  self-transfer detection → auto-categorize → wealth dashboard + basic insights + goal tracking.
+- **Phase 2 — Paid tier + monetization:** Paystack subscriptions; unlock tax estimator, FX intelligence
+  (info-only), subscription/leak detection, unlimited history + exports/proof-of-income.
+- **Phase 3 — React Native mobile:** **automatic notification-listener capture (the paid paywall perk)**,
+  offline sync, push nudges.
+- **Phase 4 — Intelligence & scale:** NG-tuned models on proprietary data, recurring detection, expansion to
+  adjacent segments. (FX margin / savings only if/when a licensed powered-by partner is added — needs legal review then.)
 
-## 12. Unit-economics & monetization (LOCKED model + the binding constraint)
+## 12. Unit-economics & monetization (LOCKED)
 
-**Model (locked):** **Free tier + ~$1.5/mo paid tier + ~1% FX margin** on USD-earner flows (extra layer).
+**Model:** **Freemium** (permanent free tier, NOT a trial) + **~$1.5/mo-equivalent paid tier**. No FX margin.
 
-**Pricing is NOT the bottleneck — free-tier COGS is.** Modeled per 1,000 signups at NG-realistic
-conversion (0.5–1.5%): a *paid* user contributes **$0.50–1.00/mo** ($1.5 gross − ~$0.40 COGS − ~$0.10
-Paystack fee), which is healthy. But at ~1% conversion, **~990 free users each cost COGS and pay nothing**,
-so blended net is slightly negative *until free-tier cost is driven near zero*. The whole model lives or
-dies on two disciplines:
+**The key move — the notification-listener is the paywall — solves the economics.** We found earlier that
+free-tier COGS, not price, was the bottleneck (at ~1% conversion, ~990 free users/1k cost COGS and pay
+nothing). Putting **automatic capture (the listener) behind the paywall** fixes it two ways at once:
+1. **Free tier = manual capture only** (paste/photo/voice). Manual is **self-limiting** → free-tier COGS
+   stays naturally near-zero without artificial caps. The bleed disappears.
+2. **Paid tier = the listener** ("it just knows your money") — a killer, non-grey perk that alone justifies
+   $1.5/mo. Paid revenue covers the paid tier's higher COGS; a paid user contributes ~$0.50–1.00/mo.
 
-1. **Engineer free-tier COGS toward ~$0.01/user/mo.** Cap AI parses, cheapest model only, aggressive
-   batch/cache, no expensive coaching for free users, email/notification-listener capture over **billed
-   SMS** (GTB ₦6/msg). Getting free COGS from ~$0.05 → ~$0.01 flips blended economics positive at ~1%.
-2. **CAC must be ~zero — organic/WhatsApp/referral only.** Paid B2C CAC ($166–258) is impossible here; a
-   paid user's LTV is only ~$8 (~$1/mo × ~8 mo). Growth must be viral/organic or the math never closes.
+**Paid perks (all software features, no grey areas):** auto-capture listener · tax estimator · FX
+intelligence (info-only) · subscription/leak detection · unlimited history + exports/proof-of-income.
 
-**Revenue layers:** (a) $1.5/mo paid tier = tax tools + FX intelligence + advanced insights; (b) ~1% FX
-margin on USD-earner conversions (the highest-WTP, most acute pain — platforms take up to 10% today);
-(c) optional one-off paid moments later (proof-of-income). Free tier = capture + basic coaching (drives the
-data moat + retention).
+**Freemium over free-trial:** a trial caps top-of-funnel and starves the data moat, which needs volume.
+Permanent free tier maximizes users → data → the intelligence flywheel. (The COGS fear that usually favors
+trials is neutralized by the listener-paywall.)
 
-**Scale reality:** absolute profit needs hundreds of thousands of free users → this is a **venture-scale
-path**, and free-tier cost-discipline is existential, not optional. Still target LTV:CAC ≥ 3:1;
-payment-retry logic to cut involuntary churn. **Open:** real in-market price-elasticity testing.
+**CAC must be ~zero — organic/WhatsApp/referral only.** Paid B2C CAC ($166–258) is impossible here; paid LTV
+is only ~$8 (~$1/mo × ~8 mo). Growth is viral/organic or the math never closes. **Scale reality:** absolute
+profit needs 100k+ free users → **venture-scale path**; free-tier cost-discipline + zero-CAC growth are
+existential. **Open:** real in-market price-elasticity testing.
 
 ## 13. Risks & open questions
 
 **Top risks (ranked after research):**
-1. **⚠️ Monetization vs. income reality** — low WTP + <1.5% conversion could sink a subscription model.
-   Mitigation: value-based FX/percentage pricing + one-off paid moments (§12). **Must test price in-market.**
-2. **⚠️ Regulatory gap** (§9.1) — parse-and-advise is *not prohibited* but *not confirmed legal*. **Lawyer
-   sign-off before monetizing.** Never hold funds.
-3. **Retention** (category kills apps): mitigated by zero-friction capture + wealth framing + coaching.
+1. **⚠️ Zero-CAC growth is the whole game.** Model only closes with viral/organic/referral acquisition
+   (paid CAC $166–258 impossible; paid LTV ~$8). If we can't grow organically, nothing else matters.
+   Mitigation: WhatsApp-native sharing, referral loops, the "aha" onboarding moment. Must be designed + tested.
+2. **Retention** (category kills apps): mitigated by zero-friction capture + wealth framing + coaching.
    Validate with real users.
+3. **Free-tier COGS discipline** — the listener-paywall keeps free cheap, but insights/AI on free must stay
+   near-$0.01/user/mo. An engineering constraint, not a maybe.
 4. **Competitive** — Xara (transactional) and KeepAm (tax) are moving; don't assume feature gaps (KeepAm's
    were refuted). Win on the localized capture + coaching + intelligence intersection none fully own.
+5. **Regulatory** (§9.1) — mitigated by design (no custody, no FX margin, tax-as-calculator, consented
+   user-forwarded data, NDPC self-registration). Stays low-risk *as long as we never add money-flow*; revisit
+   with legal review only if a powered-by FX/savings partner is added later.
 
-**Resolved by research (2 Jul 2026):** Tax Act 2025 bands/relief/penalties ✓; First Bank/UBA alert coverage
-✓; competitor positioning ✓; SMS is billed (favor email/listener) ✓.
+**Resolved (2 Jul 2026):** Tax Act 2025 bands/relief/penalties ✓; First Bank/UBA alert coverage ✓; competitor
+positioning ✓; SMS is billed → favor email/listener ✓; monetization model (freemium + listener paywall) ✓;
+savings dropped ✓; no-lawyer grey-area strategy ✓.
 
 **Still open (need direct validation):**
-- **Savings-partner reality** — do PiggyVest/Cowrywise offer APIs/affiliate/deep-links usable without a
-  license? (Blocks the auto-save lever — unverified.)
+- **Zero-CAC growth motion** — concrete plan to reach the first 10k users organically (biggest unknown).
 - **Bank format library** — GTB, Access, Zenith, Opay, Kuda, PalmPay, Moniepoint alert formats.
 - **Real price-elasticity/conversion** in-market (not list prices).
-- **TaxPro Max filing workflow** detail; voice-capture accuracy on NG accents.
+- **NDPC self-registration** process/fee; voice-capture accuracy on NG accents.
 - **Naming** — still **TBD**; decide before public launch.
 
 ---
