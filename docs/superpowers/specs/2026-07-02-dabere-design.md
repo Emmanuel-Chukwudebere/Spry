@@ -1,13 +1,14 @@
-# Dabere — Design Spec
+# Personal Finances App — Design Spec
 
 **Date:** 2026-07-02
 **Status:** Approved design → ready for implementation planning
 **Author:** Emmanuel + Claude
 
-> **Name:** Dabere (Igbo, from *ịdabere* — "to lean on / rely on / depend on").
-> Brand promise: **"the money app you can lean on."** Trust is the core emotion for fintech.
-> Chosen over working names *Ledger* and *Cove* (both trademark/domain-blocked).
-> Bare `dabere.com` is taken; launch on `trydabere.com` (primary) + `dabere.app` as defensive hold.
+> **Name: UNDECIDED / TBD.** Do not bake a product name into code, UI copy, or configs yet —
+> use neutral identifiers (repo folder, package name `app`). Rejected so far: *Ledger*
+> (Ledger SAS trademark), *Cove* (all .com variants taken), *Dabere* (set aside by owner).
+> An Igbo-language direction was explored; several money-meaning Igbo `.com`s are available
+> if we revisit. Naming is decoupled from the build — pick before public launch, not before code.
 
 ## 1. Purpose
 
