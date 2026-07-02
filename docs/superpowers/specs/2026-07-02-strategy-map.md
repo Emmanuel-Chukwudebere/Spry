@@ -168,8 +168,16 @@ monochrome, integer cents, AI-proposes-user-confirms, RLS) carry into the PWA bu
 ## 8. Open questions / to validate before heavy build
 
 1. ~~Moat sequence~~ — **RESOLVED** (§5): owner approved the 1→2→3 flywheel; data + intelligence are the core moat.
-2. **SMS-parsing feasibility spike** — collect real NG bank alert formats (GTB, Access, Zenith, Opay,
-   Kuda, Moniepoint, PalmPay…) and prove Mistral parses them reliably. This de-risks the whole wedge.
+2. ~~SMS-parsing feasibility spike~~ — **DONE 2026-07-02, PASSED.** Ran real First Bank alerts through
+   `mistral-small-latest` (JSON mode, temp 0). 3/3 parsed correctly: direction, amount (kobo), timestamp
+   (+01:00 WAT), balance-after, and — critically — decoded cryptic Desc codes (CPWInward, CEVA:TRF,
+   FIP:MB:OPY→"Opay mobile transfer"). **Key win:** correctly detected SELF-TRANSFERS (First Bank↔Opay,
+   same owner) as `is_self_transfer:true` / `transfer_self` — the #1 double-counting trap in NG money apps.
+   Low-info alerts (inward credit, no counterparty) were honestly marked low-confidence rather than
+   hallucinated → product needs a lightweight "confirm this one?" path for sub-threshold items.
+   Cost ~$0.00017/parse ≈ **$0.10/user/mo** at ~600 parses — well inside the $0.50–1.00 COGS envelope.
+   Self-transfer detection is itself part of the moat. STILL TO TEST: receipt-image (Pixtral vision) +
+   voice (Voxtral) paths; more banks (GTB, Access, Zenith, Kuda, Moniepoint, PalmPay).
 3. **Deeper research pass** (optional) — WTP by lever, competitor pricing (Xara/POQT/KeepAm), Tax Act
    2025 specifics, savings-partner API terms.
 4. **Name** — still TBD; decide before public launch, not before code.
