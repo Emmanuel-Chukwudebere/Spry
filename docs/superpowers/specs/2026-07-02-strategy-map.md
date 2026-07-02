@@ -141,6 +141,21 @@ speed), a north star — not a standalone pillar.
 
 ---
 
+## 6b. Stack decision — Supabase (locked 2026-07-02, Claude's call at owner's request)
+
+Owner leaned Firebase (familiarity, offline, push, RN, GCP); asked Claude to decide. **Decision: Supabase.**
+
+Rationale: the product's core value AND moat are the reporting/coaching/wealth intelligence — native to
+Postgres (SQL aggregation, pgvector), a bolt-on for Firestore (needs BigQuery for analytics). Tie-breaker:
+Claude writes the backend, so Firebase's familiarity/speed edge (which is a client/UI concern) largely
+doesn't apply; owner's Firebase fluency still pays off on the UI, where Supabase's client SDKs are also
+clean. Firebase's real wins (offline, realtime, push) are additive at the RN phase; the analytics,
+multi-tenant RLS isolation, AML retention, and vector search are core-now and hard to retrofit. No rework:
+Tasks 1–4 already stand on Supabase; "Cove MVP" project is live.
+
+Offline/push added at the RN phase (PowerSync or WatermelonDB for sync; FCM/Expo for push) — not coupled
+to the database choice.
+
 ## 7. Platform path
 
 **PWA first → React Native mobile later.** PWA validates the wedge cheaply (installable, no app-store
