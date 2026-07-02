@@ -1,8 +1,12 @@
-# Ledger — Design Spec
+# Cove — Design Spec
 
 **Date:** 2026-07-02
 **Status:** Approved design → ready for implementation planning
 **Author:** Emmanuel + Claude
+
+> **Name:** Cove — "a safe harbor for your money." Chosen over the working name *Ledger*
+> to avoid the Ledger SAS (fintech) trademark clash and category-generic naming.
+> Launch domain likely `cove.money` / `trycove.com` (verify trademark + domain before spend).
 
 ## 1. Purpose
 
