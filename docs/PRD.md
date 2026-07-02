@@ -44,22 +44,53 @@ and auto-categorizes money movements and only asks the user for a decision when 
 - Global expense-management software: **~$7.5–8.3B (2025) → $12.9–17.3B (2030–34)**; Africa/MEA a
   fast-formalizing frontier (~$0.64B in 2025).
 - Nigeria: ~**40M MSMEs**, ~$32.2B unmet credit demand; high mobile penetration; WhatsApp near-ubiquitous.
-- **Unit economics reality:** B2C fintech CAC **$166–258**; must hit **LTV:CAC ≥ 3:1** → retention is
-  make-or-break. Servicing COGS ≈ **$0.50–1.00/active user/month** → minimum price ≈ **$3–4/mo-equivalent**
-  for healthy (70–80%) gross margin.
 - **Cautionary tales:** heavily funded NG fintechs (e.g. Kippa, $14M) collapsed on macro shocks, currency
   devaluation, fraud, and regulatory action. Lesson: **win on trust, compliance, and frictionless
   integration — not reckless speed. Do not hold customer funds without a license.**
 
+### 4.1 Validated findings (deep research, 2 July 2026 — adversarially verified)
+> Full doc: `Market Research Findings (Deep Research).md`. Two findings **change our assumptions** — flagged ⚠️.
+
+- **⚠️ Willingness-to-pay is far lower than assumed.** PiggyVest 2025 (26k respondents): **28% earn no
+  income, 30% under ₦100k/mo; only 5% earn above ₦1m/mo.** In survival-first markets free-to-paid conversion
+  is **~0.5–1.5% (5–10× below Western)**, and **₦1,000/mo (~$0.65) is already a barrier.** This collides with
+  the old "$3–4/mo" floor → **rethink monetization** (see §12): likely percentage/FX-margin (à la Payd:
+  1.5% txn + 1% FX) and/or one-off paid moments (tax filing, proof-of-income) over pure monthly SaaS.
+- **⚠️ The regulatory position is a GAP, not a green light** (see §9.1). No source confirms the
+  parse-and-advise model is legal without a CBN license/sponsor; it is merely *not prohibited* by the
+  (non-binding) open-banking guidelines, and the binding CBN framework is evolving. **Lawyer sign-off required.**
+- **Competitors** (see §4.2) are real but leave gaps.
+- **Bank-alert capture confirmed** for First Bank (default) and UBA (opt-in); SMS is billed (GTB ₦6/msg) →
+  favor email + notification-listener over paid SMS.
+- **Tax Act 2025 specifics confirmed** (see §ax below / research doc): bands, ₦500k-capped rent relief,
+  31 March filing, penalties.
+
+### 4.2 Competitor landscape (verified)
+- **Xara (usexara.ai)** — strongest direct rival: WhatsApp-native AI assistant for Nigeria that **moves money**
+  (transfers, bills, airtime, recurring) via **partner licenses** (Rubies MFB, Kuda, 9PSB), no own CBN
+  license. Proves lean entry works; also shows rivals compete on transactions, not just coaching. (Traction
+  numbers unverified.)
+- **KeepAm (keepam.ng)** — owns the **tax wedge** for our exact segment. ⚠️ We **cannot assume** it lacks
+  WhatsApp/SMS/savings — that "gap" was refuted; verify its real features before positioning.
+- **POQT (poqt.cloud)** — same capture UX (text/voice/receipt on WhatsApp) but **USD-only, not NG-localized**;
+  no SMS parsing/tax/FX. Pricing $2.42–4/mo.
+- **TallyPadi** — a shop POS, not a competitor; price benchmark ₦3,000–5,000/mo.
+- **Our defensible wedge = the intersection none of them own:** NG-localized + passive multi-source capture
+  (SMS/receipt/voice) + wealth coaching + tax + FX, tied together by the not-a-wrapper intelligence (§7.4).
+
 ## 5. Target user (beachhead)
 
-**Nigerian urban professionals + freelancers.** Chosen for the lowest CAC, native fit with the zero-friction
-data wedge, and clear willingness-to-pay. Two core personas:
+**Nigerian urban professionals + freelancers.** Chosen for the lowest CAC and native fit with the
+zero-friction data wedge. (Note: willingness-to-pay is income-constrained — see §4.1/§12 — so the
+**USD-earning freelancer is the higher-WTP core**; salaried mass-market is a volume/retention play.) Personas:
 
-- **"Chidi" — the USD freelancer.** Earns on Upwork/Payoneer/Wise in USD, spends in Naira. Pains: FX
-  timing/loss, proving income for visas/loans, no idea of tax owed, lumpy income. High willingness to pay.
-- **"Amaka" — the salaried urban pro.** Steady salary, multiple wallets (Bank + Opay/PalmPay), supports
-  family ("black tax"), wants to save/grow but "money just disappears." Wants clarity and painless saving.
+- **"Chidi" — the USD freelancer (primary, higher WTP).** Earns on Upwork/Payoneer/Wise in USD, spends in
+  Naira. Pains: FX timing/loss (platforms take up to 10% to receive), proving income for visas/loans, no idea
+  of tax owed, lumpy income. Willing to pay for FX + tax + proof-of-income value. The FX-margin monetization
+  model fits here.
+- **"Amaka" — the salaried urban pro (volume/retention).** Steady salary, multiple wallets (Bank +
+  Opay/PalmPay), supports family ("black tax"), wants to save/grow but "money just disappears." Price-
+  sensitive → monetize via acute paid moments, not a high monthly fee.
 
 Deferred (not now): diaspora, pan-African multi-market, Western consumers.
 
@@ -194,6 +225,17 @@ $0.50–1.00/user/mo. Repair involuntary churn with payment-retry logic (can lif
   the user confirms; log confidence and never auto-commit low-confidence financial writes silently.
 - **No fund custody** → stays out of licensed-institution regulatory scope until a sponsor exists.
 
+### 9.1 ⚠️ Regulatory read — a GAP, not a green light (verified)
+Deep research found **no source affirmatively confirms** that a parse-SMS-and-advise, deep-link-only app can
+operate legally in Nigeria without a CBN license or open-banking sponsor. Nigeria's open-banking guidelines
+(run by a non-profit, explicitly "not legally binding") govern **API data flows between regulated entities** —
+they neither authorize nor prohibit user-forwarded SMS parsing. The lean-launch thesis rests on *absence of
+prohibition*, and the binding CBN framework is **actively evolving** (open banking launched Aug 2025). Full
+custody/payment licenses are prohibitively capital-intensive (CBN Switching & MMO each ≈ ₦2bn capital + ₦2bn
+escrow) — reinforcing **never hold funds**. The Xara precedent shows even transactional apps launch on
+**partner licenses**. **Required action before monetizing: engage a Nigerian fintech lawyer to confirm the
+parse-and-advise, deep-link-only model.** Treat "not prohibited" as "unconfirmed," not "cleared."
+
 ---
 
 ## 10. UI / UX & DESIGN REQUIREMENTS  ⭐ (designers start here)
@@ -267,8 +309,9 @@ Every screen should answer "am I okay / am I growing?" before "what did I spend?
 
 ## 11. Roadmap (phased)
 
-- **Phase 0 — Validation (in progress):** SMS + receipt parsing spikes ✅ passed. Next: more banks
-  (GTB, Access, Zenith, Kuda, Moniepoint, PalmPay), voice test, deeper market/competitor/tax research.
+- **Phase 0 — Validation:** SMS + receipt + **voice** parsing spikes ✅ all passed. Deep market/competitor/
+  tax/regulatory research ✅ done (see §4.1). Still open: more bank formats (GTB, Access, Zenith, Kuda,
+  Moniepoint, PalmPay); savings-partner API reality; lawyer regulatory sign-off; in-market price testing.
 - **Phase 1 — PWA MVP:** capture pipeline (SMS/receipt/voice/WhatsApp) → dedup + self-transfer detection →
   auto-categorize → wealth dashboard + insights + tax estimate + FX + leak detection + goals/coaching.
 - **Phase 2 — Monetization & retention:** subscriptions (Paystack), proof-of-income, savings deep-links/
@@ -277,23 +320,44 @@ Every screen should answer "am I okay / am I growing?" before "what did I spend?
 - **Phase 4 — Intelligence & scale:** NG-tuned models on proprietary data, recurring detection, powered-by
   savings, expansion to adjacent segments.
 
-## 12. Unit-economics guardrails
-- Target **LTV:CAC ≥ 3:1**; B2C CAC $166–258 → retention is existential (design + coaching serve this).
-- COGS **$0.50–1.00/user/mo**; price floor **$3–4/mo-equivalent** (Naira) for 70–80% margin.
-- Cheap models for extraction (proven ~$0.10/user/mo for SMS); reserve big models for reasoning.
-- Payment-retry logic to cut involuntary churn (~+8.6% revenue yr 1).
+## 12. Unit-economics & monetization ⚠️ (revised after research)
+**The old "$3–4/mo subscription" plan is at risk** — verified data shows ₦1,000/mo (~$0.65) is already a
+barrier, ~3 in 5 Nigerians earn under ₦100k/mo or nothing, and free-to-paid conversion is ~0.5–1.5%. A pure
+low-price subscription may not clear COGS at realistic conversion. **Revised monetization thesis:**
+- **Lead with value-based / percentage pricing on the high-WTP use cases**, not a flat monthly fee:
+  - **FX layer** (à la Payd): a small **FX margin (~1%)** and/or transaction fee on USD-earner flows — the
+    users who feel the most acute, quantifiable pain (platforms take up to 10% today).
+  - **One-off paid moments:** tax filing/estimate, proof-of-income statement — people pay accountants for
+    these now; charge per event (KeepAm-style), not monthly.
+- **Freemium coach free; monetize the acute pain.** Keep capture + coaching free to drive retention/data
+  (the moat); charge where WTP is proven and urgent.
+- **Keep COGS low:** cheap models for extraction (**proven ~$0.10/user/mo** for SMS), reserve big models for
+  reasoning; email/notification-listener capture over **billed SMS** (GTB ₦6/msg).
+- Still target **LTV:CAC ≥ 3:1** (B2C CAC $166–258); payment-retry logic to cut involuntary churn.
+- **Open:** real price-elasticity/conversion testing in-market — list prices ≠ proven conversion.
 
 ## 13. Risks & open questions
-- **Retention risk** (the category kills apps): mitigated by zero-friction capture + wealth framing +
-  coaching. Must be validated with real users.
-- **Bank-format drift:** alert formats vary/ change per bank → need a robust, tested parser + fallback
-  confirm path + ongoing format library.
-- **Regulatory:** confirm with a lawyer that advice-only/referral savings + SMS parsing keep us Tier-0
-  (no license) before monetizing savings; ensure FCCPC-safe privacy posture.
-- **Naming:** product name still **TBD** — decide before public launch (Igbo-language direction explored;
-  several money-meaning `.com`s available).
-- **Open validation:** WTP by lever; competitor pricing (Xara/POQT/KeepAm); Tax Act 2025 specifics;
-  savings-partner API terms; voice-capture accuracy on NG accents/amounts.
+
+**Top risks (ranked after research):**
+1. **⚠️ Monetization vs. income reality** — low WTP + <1.5% conversion could sink a subscription model.
+   Mitigation: value-based FX/percentage pricing + one-off paid moments (§12). **Must test price in-market.**
+2. **⚠️ Regulatory gap** (§9.1) — parse-and-advise is *not prohibited* but *not confirmed legal*. **Lawyer
+   sign-off before monetizing.** Never hold funds.
+3. **Retention** (category kills apps): mitigated by zero-friction capture + wealth framing + coaching.
+   Validate with real users.
+4. **Competitive** — Xara (transactional) and KeepAm (tax) are moving; don't assume feature gaps (KeepAm's
+   were refuted). Win on the localized capture + coaching + intelligence intersection none fully own.
+
+**Resolved by research (2 Jul 2026):** Tax Act 2025 bands/relief/penalties ✓; First Bank/UBA alert coverage
+✓; competitor positioning ✓; SMS is billed (favor email/listener) ✓.
+
+**Still open (need direct validation):**
+- **Savings-partner reality** — do PiggyVest/Cowrywise offer APIs/affiliate/deep-links usable without a
+  license? (Blocks the auto-save lever — unverified.)
+- **Bank format library** — GTB, Access, Zenith, Opay, Kuda, PalmPay, Moniepoint alert formats.
+- **Real price-elasticity/conversion** in-market (not list prices).
+- **TaxPro Max filing workflow** detail; voice-capture accuracy on NG accents.
+- **Naming** — still **TBD**; decide before public launch.
 
 ---
 
