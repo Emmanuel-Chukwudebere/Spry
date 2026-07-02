@@ -158,10 +158,14 @@ Live tests against **real** data using Mistral confirm the core is viable:
 - Local-context auto-categorization (incl. black tax, ajo/esusu, transfers, FX).
 - Spending breakdowns (by category, over time), budgets, month-end projection.
 - FX intelligence for USD earners. Tax estimate + deductions + filing guide. Subscription/leak detection.
-- Savings coaching (advice + deep-link, no fund custody). Goals.
+- **Goal tracking** (non-money targets/progress — the "grow wealth" story as insight + behavior, NOT custody).
 - Wealth-forward dashboard + AI chat ("how much on food last month?", "am I on track?").
 
 ### 7.2 Out of scope (now)
+- **Savings features** (auto-save, yield routing, deep-links, savings-partner integrations) — DROPPED for
+  now: regulatorily riskiest, operationally unverified (PiggyVest/Cowrywise APIs unconfirmed), and would
+  compete head-on with entrenched savings apps. "Grow wealth" is delivered as insight/behavior + goal
+  tracking, not custody. May revisit post-traction with a licensed partner.
 - Holding/moving customer funds; issuing cards; open-banking direct connections; native mobile apps
   (React Native is a later phase); multi-country; Western-market launch.
 
@@ -233,8 +237,16 @@ they neither authorize nor prohibit user-forwarded SMS parsing. The lean-launch 
 prohibition*, and the binding CBN framework is **actively evolving** (open banking launched Aug 2025). Full
 custody/payment licenses are prohibitively capital-intensive (CBN Switching & MMO each ≈ ₦2bn capital + ₦2bn
 escrow) — reinforcing **never hold funds**. The Xara precedent shows even transactional apps launch on
-**partner licenses**. **Required action before monetizing: engage a Nigerian fintech lawyer to confirm the
-parse-and-advise, deep-link-only model.** Treat "not prohibited" as "unconfirmed," not "cleared."
+**partner licenses**. **Required action before monetizing: engage a Nigerian fintech lawyer** — a now-scoped,
+few-hours engagement (savings/custody is out) to confirm:
+1. **Parsing user-forwarded bank SMS/receipts is not a licensed activity** (no bank↔us data flow; user hands
+   us their own alert text — believed outside CBN/open-banking scope, but confirm).
+2. **NDPC / Nigeria Data Protection Act compliance** — register as data controller, lawful basis, consent,
+   retention, breach process (Xara is NDPC-certified — table stakes for storing financial data).
+3. **Charging for tax guidance / an FX margin** doesn't trigger tax-practice, BDC, or payment licensing.
+4. **AML/records** obligations that apply even to a non-custodial app (5-yr retention posture).
+5. **FCCPC advertising/consumer-protection** rules for how we describe tax savings and money outcomes.
+Treat "not prohibited" as "unconfirmed," not "cleared."
 
 ---
 
@@ -282,8 +294,9 @@ Every screen should answer "am I okay / am I growing?" before "what did I spend?
    FX intelligence panel (USD earners), month-end projection, budgets as *gentle* guides not policing.
 6. **Tax** — estimated tax owed (Tax Act 2025), deductible expenses with ₦ saved, filing guide steps,
    accountant handoff. Framed as "handled / protected," reduce anxiety.
-7. **Grow / Savings & Goals** — goals with progress; savings suggestions that deep-link to
-   PiggyVest/Cowrywise (we never hold funds); "black tax" and ajo/esusu tracking.
+7. **Grow / Goals** — goal targets with progress (NON-money tracking — no custody, no deep-links);
+   "black tax" and ajo/esusu tracking. The "grow wealth" story delivered as insight + behavior change,
+   not savings custody. (Savings features are out of scope — §7.2.)
 8. **AI Chat** — conversational Q&A over the user's own money ("how much on food last month?", "am I on
    track for my goal?"). assistant-ui thread; answers cite the underlying data.
 9. **Settings** — capture channels, WhatsApp link, wallets/accounts, currency, privacy/data controls,
@@ -320,21 +333,30 @@ Every screen should answer "am I okay / am I growing?" before "what did I spend?
 - **Phase 4 — Intelligence & scale:** NG-tuned models on proprietary data, recurring detection, powered-by
   savings, expansion to adjacent segments.
 
-## 12. Unit-economics & monetization ⚠️ (revised after research)
-**The old "$3–4/mo subscription" plan is at risk** — verified data shows ₦1,000/mo (~$0.65) is already a
-barrier, ~3 in 5 Nigerians earn under ₦100k/mo or nothing, and free-to-paid conversion is ~0.5–1.5%. A pure
-low-price subscription may not clear COGS at realistic conversion. **Revised monetization thesis:**
-- **Lead with value-based / percentage pricing on the high-WTP use cases**, not a flat monthly fee:
-  - **FX layer** (à la Payd): a small **FX margin (~1%)** and/or transaction fee on USD-earner flows — the
-    users who feel the most acute, quantifiable pain (platforms take up to 10% today).
-  - **One-off paid moments:** tax filing/estimate, proof-of-income statement — people pay accountants for
-    these now; charge per event (KeepAm-style), not monthly.
-- **Freemium coach free; monetize the acute pain.** Keep capture + coaching free to drive retention/data
-  (the moat); charge where WTP is proven and urgent.
-- **Keep COGS low:** cheap models for extraction (**proven ~$0.10/user/mo** for SMS), reserve big models for
-  reasoning; email/notification-listener capture over **billed SMS** (GTB ₦6/msg).
-- Still target **LTV:CAC ≥ 3:1** (B2C CAC $166–258); payment-retry logic to cut involuntary churn.
-- **Open:** real price-elasticity/conversion testing in-market — list prices ≠ proven conversion.
+## 12. Unit-economics & monetization (LOCKED model + the binding constraint)
+
+**Model (locked):** **Free tier + ~$1.5/mo paid tier + ~1% FX margin** on USD-earner flows (extra layer).
+
+**Pricing is NOT the bottleneck — free-tier COGS is.** Modeled per 1,000 signups at NG-realistic
+conversion (0.5–1.5%): a *paid* user contributes **$0.50–1.00/mo** ($1.5 gross − ~$0.40 COGS − ~$0.10
+Paystack fee), which is healthy. But at ~1% conversion, **~990 free users each cost COGS and pay nothing**,
+so blended net is slightly negative *until free-tier cost is driven near zero*. The whole model lives or
+dies on two disciplines:
+
+1. **Engineer free-tier COGS toward ~$0.01/user/mo.** Cap AI parses, cheapest model only, aggressive
+   batch/cache, no expensive coaching for free users, email/notification-listener capture over **billed
+   SMS** (GTB ₦6/msg). Getting free COGS from ~$0.05 → ~$0.01 flips blended economics positive at ~1%.
+2. **CAC must be ~zero — organic/WhatsApp/referral only.** Paid B2C CAC ($166–258) is impossible here; a
+   paid user's LTV is only ~$8 (~$1/mo × ~8 mo). Growth must be viral/organic or the math never closes.
+
+**Revenue layers:** (a) $1.5/mo paid tier = tax tools + FX intelligence + advanced insights; (b) ~1% FX
+margin on USD-earner conversions (the highest-WTP, most acute pain — platforms take up to 10% today);
+(c) optional one-off paid moments later (proof-of-income). Free tier = capture + basic coaching (drives the
+data moat + retention).
+
+**Scale reality:** absolute profit needs hundreds of thousands of free users → this is a **venture-scale
+path**, and free-tier cost-discipline is existential, not optional. Still target LTV:CAC ≥ 3:1;
+payment-retry logic to cut involuntary churn. **Open:** real in-market price-elasticity testing.
 
 ## 13. Risks & open questions
 
