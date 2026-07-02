@@ -176,8 +176,16 @@ monochrome, integer cents, AI-proposes-user-confirms, RLS) carry into the PWA bu
    Low-info alerts (inward credit, no counterparty) were honestly marked low-confidence rather than
    hallucinated → product needs a lightweight "confirm this one?" path for sub-threshold items.
    Cost ~$0.00017/parse ≈ **$0.10/user/mo** at ~600 parses — well inside the $0.50–1.00 COGS envelope.
-   Self-transfer detection is itself part of the moat. STILL TO TEST: receipt-image (Pixtral vision) +
-   voice (Voxtral) paths; more banks (GTB, Access, Zenith, Kuda, Moniepoint, PalmPay).
+   Self-transfer detection is itself part of the moat.
+   **Receipt-image spike DONE 2026-07-02, PASSED:** OPay/OWealth screenshot → `mistral-small-latest`
+   (vision) extracted app, ₦4,200 debit, recipient, bank, session ID, "Successful" status in one shot
+   (~$0.00045). **Cross-source dedup discovered:** the receipt's session ID + amount MATCH SMS Sample 1 —
+   same transaction seen twice (SMS + app). → Product MUST dedup across channels (SMS/receipt/WhatsApp)
+   via session ID + amount + timestamp; handling it well is moat. STILL TO TEST: voice (Voxtral); more
+   banks (GTB, Access, Zenith, Kuda, Moniepoint, PalmPay).
+
+**Master PRD written 2026-07-02:** full shareable idea+design doc at `C:\Users\imman\Downloads\Product
+Requirements Document.md` (also copied into this repo) — includes team-facing UI/UX & design requirements.
 3. **Deeper research pass** (optional) — WTP by lever, competitor pricing (Xara/POQT/KeepAm), Tax Act
    2025 specifics, savings-partner API terms.
 4. **Name** — still TBD; decide before public launch, not before code.
