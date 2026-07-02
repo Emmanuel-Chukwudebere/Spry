@@ -140,6 +140,27 @@ Live tests against **real** data using Mistral confirm the core is viable:
 - **Money is always integer minor units (kobo/cents)** — never floats.
 - **A user can only ever access their own data** — enforced at the database (RLS).
 - **Never hold funds without a license.**
+- **Not a wrapper — intelligence lives in the SYSTEM, not the prompt** (see §8.1).
+
+### 7.4 This is NOT a thin AI wrapper (§8.1 architecture)
+
+A validation test exposed why this matters: an AI given a single OPay receipt marked a ₦4,200 transfer as
+"not a self-transfer" — because a stateless prompt cannot know the destination First Bank account belongs
+to the same user (it was OPay → the user's own First Bank account). A wrapper stops there and produces wrong
+numbers. Real intelligence requires **stateful context and logic around the model**:
+
+1. **Stateful per-user account registry.** We know the user's own accounts (OPay, First Bank, Kuda,
+   PalmPay…). Both legs of an inter-account move net to zero — never counted as income + expense.
+2. **Cross-source deduplication.** The same transaction arriving via SMS *and* receipt *and* WhatsApp is
+   merged (session ID + amount + timestamp), never double/triple-counted.
+3. **Learning categorization.** Per-user corrections persist (pgvector embeddings of merchants/descriptions)
+   so the system gets smarter about *this* user's money over time. This accumulation IS the moat — a
+   wrapper cannot build it.
+4. **Deterministic money math in our code, never the LLM.** The model *extracts*; our code *computes* (cents,
+   budgets, tax, FX). LLMs are unreliable at arithmetic; we never trust them with it.
+
+Prompt engineering must be top-notch *within* this frame (strict schemas, confidence scoring, honest
+uncertainty, NG-context system prompts) — but the durable intelligence is the system, not the prompt.
 
 ## 8. Technical architecture
 

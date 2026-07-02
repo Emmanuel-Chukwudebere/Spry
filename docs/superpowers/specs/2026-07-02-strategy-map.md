@@ -184,6 +184,25 @@ monochrome, integer cents, AI-proposes-user-confirms, RLS) carry into the PWA bu
    via session ID + amount + timestamp; handling it well is moat. STILL TO TEST: voice (Voxtral); more
    banks (GTB, Access, Zenith, Kuda, Moniepoint, PalmPay).
 
+**Voice spike DONE 2026-07-02, PASSED (full round-trip):** TTS (`voxtral-mini-tts-latest`, voice
+`en_paul_neutral`) generated speech → Voxtral transcription (`voxtral-mini-2602`) returned clean text
+("5,000 Naira", "10K" normalized) → `mistral-small-latest` parsed into 2 transactions, correctly tagging
+"sent 10k to my mum" as `family_support` @0.99. All 3 capture paths now proven: SMS, receipt-image, voice.
+(Gotcha for build: Mistral TTS returns JSON `{audio_data: base64, format}`, NOT raw audio bytes.)
+
+**ANTI-WRAPPER ARCHITECTURE (core principle, owner-emphasized 2x — "must not be a wrapper"):**
+The vision spike marked the ₦4,200 as NOT a self-transfer because a stateless prompt can't know First Bank
+3154061491 is the user's own account (it was Opay→own First Bank = cross-account self-move). Fixing this =
+the whole difference between a product and a wrapper. Intelligence lives in the SYSTEM around the model:
+  1. **Stateful per-user account registry** — know the user's own accounts (Opay/First Bank/Kuda/PalmPay);
+     net both legs of an inter-account move to zero instead of counting income+expense.
+  2. **Cross-source dedup engine** — same txn via SMS + receipt + WhatsApp merged via session-id/amount/time.
+  3. **Learning categorization** — per-user corrections persist via pgvector embeddings of merchant/desc;
+     gets smarter about THIS user's money. This is the moat; a wrapper can't accumulate it.
+  4. **Deterministic money math in our code, never the LLM** — model EXTRACTS, our code COMPUTES (cents,
+     budgets, tax, FX). Prompt engineering is top-notch WITHIN this frame (schemas, confidence, honest
+     uncertainty, NG-context prompts) but intelligence = system, not prompt.
+
 **Master PRD written 2026-07-02:** full shareable idea+design doc at `C:\Users\imman\Downloads\Product
 Requirements Document.md` (also copied into this repo) — includes team-facing UI/UX & design requirements.
 3. **Deeper research pass** (optional) — WTP by lever, competitor pricing (Xara/POQT/KeepAm), Tax Act
