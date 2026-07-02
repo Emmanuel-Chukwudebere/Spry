@@ -34,18 +34,26 @@ talking to a person, not filling out forms.
 | UI | **shadcn/ui + blocks**, Tailwind | Radix primitives, prebuilt blocks per feature, fully themeable |
 | Palette | **Strict monochrome** (black & white) | Deliberate editorial aesthetic; not templated |
 | AI | **Vercel AI SDK + `@ai-sdk/mistral`** | Streaming, `generateObject` structured output, unified tool-calling |
-| Voice | Web Speech API (default) → Mistral audio (fallback) | Free live transcription; feeds the same NL parse pipeline |
+| Voice | **Mistral audio transcription (primary)** → Web Speech API (fallback) | Higher accuracy on real-world speech (merchants, numbers); browser fallback when offline / for instant capture. Both feed the same NL parse pipeline |
 
 **Model:** Mistral (API key held server-side only, in env vars; never exposed to the browser).
 
 ## 4. Visual Design — Monochrome System
 
+- **Mobile-first**: designed for the phone first (most captures happen on mobile),
+  then scaled up to tablet/desktop. Thumb-reachable quick-add, large tap targets,
+  bottom-anchored primary actions; the sidebar collapses to a bottom nav / drawer on small screens.
 - Near-black `#0A0A0A` text on white; **no accent color**.
 - Thin hairline borders, generous whitespace, one gray weight for muted text.
 - **Income vs expense distinguished by sign + weight + icon (↑/↓, +/−)**, NOT by green/red.
   This keeps the palette coherent and reads as intentional/editorial.
 - Full dark-mode support via inversion.
 - shadcn blocks are installed then **stripped down to this system** (remove default colors).
+- **Icons: Iconsax** — `twotone` and `bulk` variants (via `iconsax-react` or equivalent).
+  Both variants derive their two tones from **opacity**, not color: solid near-black
+  foreground + a low-opacity (~15–30%) black secondary layer. This gives depth while
+  keeping the palette strictly black & white; secondary layers invert cleanly in dark mode.
+  Use one variant consistently per context (e.g. `bulk` for nav/primary, `twotone` for inline).
 
 ### shadcn blocks used (starting points, restyled)
 
@@ -81,10 +89,11 @@ The full product is large; it is built in slices, **each with its own spec + pla
 - Dashboard: current balance, this-month income vs expense, recent transactions.
 - Transaction CRUD (data-table block) + category & budget management, monthly view.
 - **Quick-add bar** — type OR speak natural language ("lunch 24, uber home 18").
-  - Voice: Web Speech API transcribes to text.
+  - Voice (primary): record audio → **Mistral audio transcription** → text.
+  - Voice (fallback): Web Speech API when offline or for instant capture.
   - Text → Mistral `generateObject` → structured transaction rows (Zod-validated).
   - User **reviews/edits proposed rows, then confirms** before any DB write.
-- Voice and text share ONE parse → confirm → save pipeline.
+- Voice and text share ONE parse → confirm → save pipeline (voice just produces the text).
 
 ### Phase 2 — Receipt / statement ingest
 - Upload image / PDF / CSV to Supabase Storage.
