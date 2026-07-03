@@ -1,4 +1,6 @@
-# Design Brief — AI Money Coach (Nigeria) · All Phases
+# Design Brief — AI Money Coach · All Phases
+<!-- Universal audience; launches first in Nigeria where bank/tax coverage is fullest. Voice is human-universal, not geo-branded. -->
+
 ## For AI design generation (Wonder.design → React + Tailwind)
 
 **Version 1.0 · 3 July 2026 · Working name: `[Brand]` (placeholder — swap later)**
@@ -25,7 +27,8 @@ never-nagging tone.
 
 ## 1. Product in one line
 
-An **AI money coach** for Nigerian professionals & freelancers: it passively understands your money (from bank
+An **AI money coach** for anyone who earns and spends — freelancers, salary earners, students, everyday people
+(launching first where coverage is fullest): it passively understands your money (from bank
 SMS, receipts, and voice), and actively helps you **keep more and grow more** — by talking to you like a smart
 friend who's got your back. Expense tracking is the sensor; **wealth and confidence are the product.**
 
@@ -37,17 +40,21 @@ distinctive via a **monochrome + electric-blue** system and a **conversation-fir
 ## 2. Brand soul & voice
 
 **Personality: bold, energetic, warm.** Confident and motivating, never clinical. A coach who celebrates wins,
-softens hard truths, and always points forward. Nigerian, world-class — local warmth, global polish.
+softens hard truths, and always points forward. **Universal + world-class** — warm and human for anyone,
+anywhere; not tied to one nationality in tone. (The product supports local specifics — currency, tax, culturally
+familiar money habits — but the *voice* is human-universal, not geo-branded.)
 
 **Copy voice (this MUST be consistent everywhere — it's part of the brand):**
 - **Direct & human.** "You've got ₦42,300 left this month." Not "Your remaining monthly budget balance is…"
 - **Encouraging, never scolding.** "Nice — you spent 12% less on transport 👏" NOT "You overspent on food."
 - **Second person, active.** "Let's set your first goal." "Here's money you can keep."
 - **Quantify value immediately.** "This AWS bill is a business expense — that's ₦8,400 off your tax."
-- **Culturally fluent.** Family support and ajo/esusu are normal, respected — never "wasteful spending."
+- **Culturally fluent.** Family support and rotating-savings groups (ajo/esusu and their equivalents) are normal,
+  respected money habits — never "wasteful spending." Model these as real features; keep the *labels* adaptable
+  per market (don't hardcode one culture's slang into universal UI).
 - **Short.** Mobile. One idea per line. Big number first, explanation second.
-- **Occasional Nigerian warmth** where natural ("Omo, that's a big week 📈") — tasteful, never forced; keep it
-  optional/toggleable in tone so it never alienates.
+- **Warmth is universal, not geo-locked.** Encouraging, a little playful ("That's a big week 📈") — tasteful,
+  never forced, never tied to one nationality's slang in the core UI.
 - **Never:** guilt, jargon ("categorized transaction"), fake urgency, or exposing AI uncertainty as fact.
 
 **Micro-copy examples (reuse these patterns):**

@@ -1,10 +1,11 @@
-# Landing Page Brief — AI Money Coach (Nigeria)
+# Landing Page Brief — AI Money Coach
 ## For Fable 5 → Framer · Working name: `[Brand]` (placeholder)
 
 **Version 1.0 · 3 July 2026 · Separate from the app design brief.**
-Goal: a **marketing landing site** that goes *crazy* on craft AND *converts* — it must make an everyday
-Nigerian instantly get it, want it, install it (mobile) or get the link (desktop), and understand why the paid
-tier is worth paying for.
+Goal: a **marketing landing site** that goes *crazy* on craft AND *converts* — it must make **anyone who earns
+and spends** instantly get it, want it, install it (mobile) or get the link (desktop), and understand why the
+paid tier is worth paying for. Universal human message (§2); launching first where coverage is fullest, but the
+page speaks to everyone.
 
 ---
 
@@ -46,16 +47,26 @@ as *"it pays for itself."*
 
 ---
 
-## 2. Audience — speak to EVERY Nigerian, then let value self-select
+## 2. Audience — UNIVERSAL human message, quiet on geography
 
-Broad top-of-funnel, inclusive imagery and copy: the **freelancer**, the **salary earner**, the **student**, the
-**market trader**, the **hustler**, the everyday person who just wants to know where their money goes. Nobody
-should feel it's "not for me." BUT include a **self-select moment** (a section or interactive toggle) that routes
-the higher-value stories: *"Earn in dollars?"* → FX/tax value · *"On a salary?"* → spend clarity + save ·
-*"Freelancing?"* → irregular-income + tax. This keeps the net wide while still proving concrete "why pay."
+**Lead with the universal pain everyone feels — "where does my money actually go?" — not with a country.**
+This is for anyone who earns and spends: the **freelancer**, the **salary earner**, the **student**, the
+**trader**, the **hustler**, the everyday person. Nobody should feel it's "not for me," and nobody outside one
+country should feel excluded. Inclusive imagery (diverse, relatable people — not flags, not one-nationality-only)
+and universal copy.
 
-Tone: bold, warm, energetic, distinctly Nigerian, world-class. Confident not arrogant. A little swagger.
-(Tasteful Naija warmth welcome — never a caricature.)
+**Geography stance (important):** do NOT plaster "Built for Nigeria" across the page, and do NOT promise global
+bank/tax coverage we don't have yet. Instead: the effortless-magic and coaching story is **universal**; the
+country-specific bits (bank-alert parsing, local tax) appear as **proof that it works**, not as a scope limit.
+Where real examples are needed (a bank SMS, a tax figure), they can be Nigerian — framed as "here's it working,"
+not "only here." Architecture is global; messaging is human-first.
+
+**Self-select moment** (keep it): a section/toggle routing higher-value stories WITHOUT geo-gating — *"Earn in
+foreign currency?"* → FX value · *"On a salary?"* → spend clarity + save · *"Freelancing?"* → irregular-income +
+tax · *"Just getting started / student?"* → small money still counts. Widens the net, still proves "why pay."
+
+Tone: bold, warm, energetic, world-class, human. Confident not arrogant. A little swagger. Warmth that reads as
+universal, not tied to one nationality.
 
 ---
 
@@ -70,8 +81,9 @@ Use the app's DNA so the brand is coherent, but the landing page may be more exp
 - **Typography (LOCKED, Google Fonts — same as app):** **Gabarito** for huge kinetic headlines & big numbers;
   **Plus Jakarta Sans** for body/UI. Go BIG on Gabarito in the hero — oversized, confident, kinetic. No Inter.
 - **Numbers:** tabular; make money figures feel satisfying and alive (count-ups, tickers).
-- **Imagery:** real, relatable Nigerian people + crisp app UI mockups (phones). Avoid generic stock. Show the
-  product a lot — this is a novel product, seeing it is believing it.
+- **Imagery:** real, relatable, **diverse** people (varied ages/looks/settings — universal, not one nationality;
+  no flags) + crisp app UI mockups (phones). Avoid generic stock. Show the product a lot — this is a novel
+  product, seeing it is believing it.
 - **Rounding & motion:** generous radii (match app), springy confident motion.
 - Design **dark hero** as the signature; sections can alternate dark/light for rhythm.
 
@@ -104,8 +116,8 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 
 2. **HERO — bold statement + motion.** Oversized Gabarito headline: *"Your money, finally making sense."*
    Subhead: *"No spreadsheets. No stress. Snap it, say it, or forward your bank alert — [Brand] does the rest."*
-   Primary CTA (device-aware). Animated phone/product moment. A trust nibble ("Built for Nigeria • Your data
-   stays yours").
+   Primary CTA (device-aware). Animated phone/product moment. A trust nibble ("Your money, your data — always
+   yours" — universal, not geo-specific).
 
 3. **THE PROBLEM (relatable, quick):** *"Where does the money even go?"* — playful, universal pain (salary
    finishes, subscriptions you forgot, tax you dread). Kinetic text, everyday faces. Sets up the magic.
@@ -127,15 +139,16 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 8. **THE COACH (differentiation, emotional):** *"A money coach that actually gets you."* Show the chat — talk to
    it, ask anything, it learns you over time. Warm, human, a little magical.
 
-9. **TRUST & SECURITY:** your data is yours, bank-grade security, no moving your money, built for Nigeria. Calm,
-   credible. (Important for fintech — people must feel safe.)
+9. **TRUST & SECURITY:** your data is yours, bank-grade security, no moving your money. Calm, credible.
+   (Important for fintech — people must feel safe.) Keep it universal, not geo-branded.
 
 10. **PRICING (simple, honest):** Free vs Paid. Free = capture + coaching + insights. Paid (₦/mo) = tax + FX +
     leak detection + unlimited history/exports. "Starts free. Upgrade when it's already saving you money." Clear
     single paid price. CTA under it.
 
-11. **SOCIAL PROOF slot:** testimonials / "join X Nigerians" / screenshots. (Use honest placeholders — do NOT
-    fabricate specific metrics or names; leave clearly-marked placeholder slots to fill post-launch.)
+11. **SOCIAL PROOF slot:** testimonials / "join X people getting their money right" / screenshots. (Use honest
+    placeholders — do NOT fabricate specific metrics or names; leave clearly-marked placeholder slots to fill
+    post-launch. Keep phrasing geo-neutral.)
 
 12. **FAQ:** "Is my data safe?" "Does it work with my bank?" "Do I need to type everything?" "How much?"
     "iPhone vs Android?" (answer the install question here too).
@@ -149,7 +162,7 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 
 ## 6. Copy voice (same brand as app — reuse)
 
-Bold, warm, direct, encouraging, Nigerian, world-class. Second person. Short lines. Big number first. Quantify
+Bold, warm, direct, encouraging, universal, world-class. Second person. Short lines. Big number first. Quantify
 value. Never guilt, never jargon, never fake urgency. Example CTA microcopy:
 - Mobile: **"Install app"** / after tap (iOS): *"Add [Brand] to your home screen — tap Share, then Add to Home Screen."*
 - Desktop: **"Get the app on your phone"** → *"Drop your email, we'll send the link. Open it on your phone to install."*
