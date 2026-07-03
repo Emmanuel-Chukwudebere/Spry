@@ -34,7 +34,8 @@ intelligence lives in the SYSTEM (account registry, dedup, learning, determinist
 ## Schema deltas required (Task R1)
 The current schema (profiles, accounts, categories, transactions, budgets, goals) is a foundation. Add:
 
-- `profiles.currency` default **`NGN`** (was USD).
+- `profiles.currency` default **`NGN`** (was USD); `profiles.country` (ISO, default `NG`);
+  `profiles.plan` (enum `['free','paid']`, default `free`) for feature gating.
 - **`accounts`** → add `institution` (text: "First Bank","Opay","Kuda"…), `account_ref` (masked number/id,
   e.g. "…491"), `is_own` (bool, default true). This is the **account registry** that powers self-transfer netting.
 - **`transactions`** → add:
@@ -98,9 +99,12 @@ Requires an embeddings model. TDD the upsert/lookup logic (embeddings mocked).
 spend-over-time, budget status, projection, FX position, subscription/leak detection, goals progress.
 Reads via RLS client. This is the "understand + plan" surface the UI renders.
 
-**R11 — Tax engine (WTP wedge).** `lib/tax/*`: from categorized txns, estimate tax under Nigeria Tax Act 2025
-(rates/exemption/deductions — **PENDING deep-research findings**), list deductible items + ₦ saved. TDD once
-rules are confirmed.
+**R11 — Tax estimator (WTP wedge, PAID tier). UNBLOCKED — rates confirmed by research.** `lib/tax/*`:
+from categorized txns, estimate tax under Nigeria Tax Act 2025 (effective 1 Jan 2026). Bands on chargeable
+income after reliefs: first ₦800,000 @0%; next ₦2,200,000 @15%; next ₦9,000,000 @18%; next ₦13,000,000 @21%;
+next ₦25,000,000 @23%; above ₦50,000,000 @25%. Rent relief = 20% of annual rent capped ₦500,000. Output =
+estimated tax owed + deductible items + ₦ saved, with a "estimate, not professional advice" disclaimer
+(software calculator, NOT filing-as-agent). Deterministic in our code. TDD.
 
 **R12 — Coach/Q&A API.** `/api/chat` — assistant-ui-compatible endpoint; tool-calling over the query API (R10)
 so the LLM answers "how much on food last month?" by calling typed read-only functions (never raw SQL; RLS backstop).
@@ -113,13 +117,36 @@ Vercel; production security advisor pass.
 
 ---
 
-## Research-blocked / pending (do not build until resolved)
-- **R11 Tax engine** — needs Tax Act 2025 rates/deductions/filing specifics (deep-research in flight).
-- **Savings deep-link/referral** — needs PiggyVest/Cowrywise API/affiliate reality (deep-research in flight).
-- **Regulatory confirmation** — lawyer sign-off that parse-only + advice-only stays license-free before monetizing.
-- **Bank format library** — collect more banks' alert formats (GTB, Access, Zenith, UBA, Kuda, PalmPay, Moniepoint).
+## Resolved since first draft (2026-07-03)
+- **R11 Tax estimator — UNBLOCKED:** research confirmed the Tax Act 2025 rates/relief (encoded in R11 above).
+- **Savings — DROPPED from scope entirely** (no auto-save/custody/deep-links/partners). No savings tasks.
+  "Grow wealth" is delivered via **goal tracking** (non-money) + insights only. `goals` table stays.
+- **Regulatory — NOT a build blocker.** De-risked by design: no custody, no FX margin (FX is info-only),
+  tax-as-calculator, consented user-forwarded data. NDPC self-registration is an ops task, not a code gate.
+- **Free vs paid gating (build in):** free = manual capture + basic insights; paid = tax estimator, FX
+  intelligence, subscription/leak detection, unlimited history/exports. The listener (auto-capture) is a
+  Phase-3/RN paid perk — NOT in this backend. Gate features by a `plan` flag on the profile.
 
-## Sequencing note
-R1–R8 are build-ready now (proven by the spikes) and form the ingestion+intelligence spine. R9–R10 follow.
-R11–R13 layer WTP features once research lands. R14 closes Phase 1. Each task keeps the SDD loop
-(implementer → task review → fix → ledger).
+## Cross-format parsing — validated 2026-07-03
+Ran 2 more real samples (Citi-style multi-line NEFT credit; First Bank CPY charge) through
+`mistral-small-latest` with ONE un-retuned prompt: money fields (direction/amount/balance/date) correct on
+both; rail codes (NEFT, CPY) caught; charge correctly categorized `bank_fee`. Weakness = `bank_guess`
+unreliable → **bank/account identity comes from the deterministic account registry (R4), not the LLM.**
+
+## Internationalization — architect global, launch Nigeria (owner req 2026-07-03)
+Build the backend **country-agnostic by design** so adding a country later is config+data, not a rewrite —
+but keep GTM focused on Nigeria (research warns multi-market-at-launch kills lean startups). The stack is
+already mostly global: LLM parsing is format/country-agnostic (parsed a NEFT/India rail code unprompted),
+money is integer minor units (any currency). Make the 4 NG-specific things DATA-DRIVEN, not hardcoded:
+- **`profiles.country`** (ISO code, default `NG`) + `profiles.currency` per-user (not a global default).
+- **Tax rules = config keyed by country** (`lib/tax/rules/ng.ts` etc.), not `if(country==='NG')`. NG first.
+- **Category packs = per-country seed data** (NG pack includes black tax, ajo/esusu), not hardcoded enums.
+- **Bank format fixtures = per-country library**, grown as samples arrive.
+NOT now (YAGNI until NG is won): multi-currency conversion within one user, non-Paystack payment rails,
+other-country tax logic, any other-country launch/marketing. Just leave the seams.
+
+## Scope for THIS build (finish the backend)
+Build **R1–R12** to complete the backend spine + WTP features + coach API. R13 (cron jobs) and R14
+(E2E + deploy) close it out. Savings tasks removed. FX = info-only (no margin code). Each task keeps the SDD
+loop (implementer → task review → fix → ledger). Still parallel-parallel (not blocking): collect more bank
+formats (GTB/Access/Zenith/Kuda/PalmPay/Moniepoint) to grow the fixture library as they come in.
