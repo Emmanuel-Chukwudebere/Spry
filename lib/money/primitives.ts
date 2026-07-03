@@ -1,3 +1,14 @@
+/**
+ * lib/money/primitives.ts
+ *
+ * String-based cents parsing/formatting primitives — PURE, no I/O.
+ * (Moved verbatim from the old lib/money.ts; existing imports of
+ *  `@/lib/money` continue to work via the barrel index.ts.)
+ *
+ * Money is ALWAYS integer minor units (kobo for NGN, cents for USD).
+ * NEVER use floats for money.
+ */
+
 export function parseAmountToCents(input: string): number | null {
   if (!input) return null
   const cleaned = input.replace(/[$,\s]/g, '')
