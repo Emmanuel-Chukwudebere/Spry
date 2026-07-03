@@ -11,6 +11,7 @@
    applied in step 3; the file documents them as a comment, does not re-run them in a txn)
 5. `0003_intelligence_rls.sql`  — apply_migration
 6. `0004_harden_functions.sql`  — execute_sql or apply_migration
+7. `0005_dedup_index.sql`        — apply_migration (R5; NOT yet applied live — partial unique index on (user_id, dedup_hash))
 
 Applied to project fkxqkfsfewukknkgkiiy (Cove MVP) on 2026-07-03. Verified: tx_source =
 manual,nl,voice,receipt,sms,whatsapp; 0 tables with RLS disabled; handle_new_user EXECUTE revoked.
