@@ -205,6 +205,14 @@ Respect prefers-reduced-motion (drop to fades).
 
 ## 6. Screens (design every one; tags = build phase)
 
+> **How to read §6:** the specific layouts, element orders, and component choices below are **strong
+> suggestions / design intent** — a starting point so nothing is missed, not rigid law. Use your craft: improve
+> layouts, propose better patterns, add delight. **What is NOT negotiable** (hold these firm): the *feature set*
+> and what each screen must let the user *do*; the design-system foundations (§2.5, §3 — colors, **Gabarito +
+> Plus Jakarta Sans**, mono+blue, money by sign+weight+icon never color); mobile-only; Home not "Dashboard";
+> capture = chat surface not FAB; calm never-nagging voice; every state designed (empty/loading/error/offline).
+> Everything else in §6 is a suggestion you may better.
+
 ### 6.1 Onboarding [MVP] — hybrid: quick core + optional deep
 Goal: reach the "aha" (first transaction parsed **live**) in under a minute, while collecting just enough to
 personalize the coach from message one. Feel: welcoming, momentum, a coach getting to know you (Cleo/Revolut-grade).
