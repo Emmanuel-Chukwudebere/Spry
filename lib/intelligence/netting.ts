@@ -241,6 +241,17 @@ export function linkTransferLegs(
       if (b.direction === a.direction) continue
       if (b.amountCents !== a.amountCents) continue
 
+      // Safety: a real self-transfer moves money between TWO DIFFERENT own accounts.
+      // If both legs carry the same accountId, they cannot form a transfer pair
+      // (that would be a circular A→A move which doesn't exist in reality).
+      if (
+        a.accountId != null &&
+        b.accountId != null &&
+        a.accountId === b.accountId
+      ) {
+        continue
+      }
+
       const tB = Date.parse(b.occurredAt)
       if (Number.isNaN(tB)) continue
 

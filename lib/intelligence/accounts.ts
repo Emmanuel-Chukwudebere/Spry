@@ -33,13 +33,16 @@ export interface OwnAccount {
 // ---------------------------------------------------------------------------
 
 /**
- * Lower-case, remove all non-alphanumeric characters, collapse whitespace.
- * Used so "EMMANUEL ONYINYECH" and "emmanuelonyinyech" compare identically.
+ * Lower-case, replace all non-alphanumeric characters with spaces, collapse
+ * whitespace.  We replace (not remove) so that separators like "/" and ":"
+ * become word boundaries — "FIP:MB:OPY/EMMANUEL" → "fip mb opy emmanuel".
+ * Removing them would merge adjacent tokens into a single long token, breaking
+ * the ≥2-token overlap check.
  */
 function normalize(s: string): string {
   return s
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -48,25 +51,31 @@ function normalize(s: string): string {
  * Extract the trailing decimal digit sequence from an account reference.
  *
  * Banks mask accounts like "315XXXX491" or "...491" — the meaningful
- * identifier is the LAST RUN of digits (3 significant chars minimum).
+ * identifier is the LAST RUN of digits (4 significant chars minimum).
  *
  * Examples:
- *   "3154061491"  → all digits "3154061491" → trailing segment "491" (last 3)
- *   "...491"      → digits "491"            → "491"
- *   "XXXX491"     → digits "491"            → "491"
- *   "315XXXX491"  → digits "315491"         → "491"  (last 3 of digit-run)
+ *   "3154061491"  → all digits "3154061491" → trailing segment "1491" (last 4)
+ *   "...491"      → digits "491"            → null  (only 3 digits — insufficient)
+ *   "XXXX491"     → digits "491"            → null  (only 3 digits — insufficient)
+ *   "315XXXX491"  → last digit-run "491"    → null  (only 3 digits — insufficient)
+ *
+ * SAFETY: A 3-digit suffix like "491" is shared by ~1-in-1000 10-digit account
+ * numbers — too common to be used alone as a match signal.  We require the last
+ * run to have ≥ 4 digits before treating it as meaningful.  This means masked
+ * refs that expose only 3 digits (e.g. "…491") return null and fall through to
+ * name-matching instead.
  *
  * We extract ALL digit groups and use the LAST continuous digit block, then
- * return the last `n` characters of that block (default 3).
+ * return the last `n` characters of that block (default 4).
  *
- * Returns null if fewer than 3 digits found in the trailing segment.
+ * Returns null if fewer than 4 digits found in the trailing segment.
  */
-function trailingDigits(ref: string, n = 3): string | null {
+function trailingDigits(ref: string, n = 4): string | null {
   // Find the last contiguous run of digits
   const match = ref.match(/(\d+)\D*$/)
   if (!match) return null
   const lastRun = match[1]
-  if (lastRun.length < 3) return null
+  if (lastRun.length < 4) return null
   return lastRun.slice(-n)
 }
 
@@ -157,18 +166,21 @@ export function deriveOwnerNameVariants(fullName: string): string[] {
  * Match rules (conservative — bias toward returning null when unsure):
  *
  * 1. ACCOUNT-REF MATCH (highest confidence):
- *    Both refs have ≥ 3 trailing digits and they are equal → match.
+ *    Both refs supply ≥ 4 trailing digits and those 4+ digits are equal → match.
+ *    3-digit suffixes (e.g. "…491") are too common (~1-in-1000 collision rate) and
+ *    are treated as insufficient on their own — return null for 3-digit-only refs.
  *
  * 2. OWNER-NAME MATCH (medium confidence):
- *    The normalised counterparty CONTAINS a meaningful name variant from the
- *    registry, OR a meaningful name variant CONTAINS the normalised counterparty.
- *    "Meaningful" = the variant has ≥ 2 tokens OR a single token of ≥ 8 chars.
- *    This prevents a single common first name ("Emmanuel") from forcing a match —
- *    the full pair "EMMANUEL ONYINYECHI" or the long token "ONYINYECHI" must be
- *    present.
+ *    The normalised counterparty must share ≥ 2 meaningful tokens with a name
+ *    variant in the registry (e.g. "EMMANUEL" AND "ONYINYECHI" must both appear).
+ *    A single token — regardless of length — is NOT sufficient.
+ *    Rationale: the code cannot tell a long first name from a surname; requiring
+ *    2+ shared tokens is the safe minimum.  A missed self-transfer merely
+ *    double-counts and is user-correctable; a false match silently hides income.
  *
- * Single-token short names are NOT sufficient. A match on "ADA" or "KEN" alone
- * would produce false positives on thousands of Nigerians — we reject those.
+ * Single-token variants (including long tokens like "ONYINYECHI") are NOT
+ * sufficient for a name match. A match on "ADA", "KEN", or even "EMMANUEL" alone
+ * would produce false positives — we reject all single-token matches.
  */
 export function matchesOwnAccount(
   counterparty: string | null,
@@ -192,25 +204,30 @@ export function matchesOwnAccount(
     }
 
     // --- Rule 2: owner-name match against counterparty text ---
+    // Requires ≥ 2 meaningful tokens shared between the counterparty and a
+    // name variant.  A lone single token — regardless of length — is NOT
+    // sufficient because first names and surnames are interchangeable in
+    // Nigerian naming conventions, and the code cannot tell them apart.
     if (counterparty) {
       const normCp = normalize(counterparty)
+      const cpTokens = normCp.split(' ').filter((t) => t.length >= 3)
+
+      // Build the set of all multi-token variants from this account's ownerNames,
+      // then check how many of their tokens appear in the counterparty.
       for (const variant of acct.ownerNames) {
         const normVariant = normalize(variant)
-        const tokens = normVariant.split(' ').filter(Boolean)
+        const variantTokens = normVariant.split(' ').filter((t) => t.length >= 3)
 
-        // Safety: skip trivially short single-token variants.
-        // A single token must be ≥ 7 chars (ONYINYECHI, CHUKWUDEBERE)
-        // to be considered meaningful on its own.
-        if (tokens.length === 1 && normVariant.length < 7) continue
+        // Single-token variants (regardless of length) are not safe to match alone.
+        if (variantTokens.length < 2) continue
 
-        // Multi-token variants: both tokens must be ≥ 3 chars
-        if (tokens.length > 1) {
-          const meaningful = tokens.every((t) => t.length >= 3)
-          if (!meaningful) continue
-        }
+        // All tokens in the variant must be ≥ 3 chars (already filtered above).
+        // Count how many variant tokens appear in the counterparty tokens.
+        const sharedCount = variantTokens.filter((vt) => cpTokens.includes(vt)).length
 
-        // Check containment in either direction
-        if (normCp.includes(normVariant) || normVariant.includes(normCp)) {
+        // Require ALL variant tokens to appear in the counterparty (i.e. the full
+        // multi-token variant is present), AND there must be ≥ 2 shared tokens.
+        if (sharedCount >= 2 && sharedCount === variantTokens.length) {
           return acct
         }
       }

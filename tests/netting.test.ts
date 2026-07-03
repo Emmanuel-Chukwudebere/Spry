@@ -261,6 +261,32 @@ describe('linkTransferLegs — time window', () => {
     })
     expect(groups).toHaveLength(1)
   })
+
+  it('window boundary is INCLUSIVE: legs exactly 10:00 min apart ARE paired', () => {
+    // Rule: delta <= windowMs (i.e. `delta > windowMs` is the exclusion condition).
+    // Exactly 10 minutes = exactly at boundary → should be paired (inclusive).
+    const base = new Date('2026-06-30T19:40:53+01:00').getTime()
+    const exactlyTenMin = new Date(base + 10 * 60 * 1000).toISOString()
+    const boundaryCredit: NettableTxn = {
+      ...OPAY_CREDIT_10K,
+      id: 'txn-boundary-credit',
+      occurredAt: exactlyTenMin,
+    }
+    const { groups } = linkTransferLegs([FB_DEBIT_10K, boundaryCredit], REGISTRY)
+    expect(groups).toHaveLength(1)
+  })
+
+  it('window boundary just over: 10:00 min + 1 ms is NOT paired', () => {
+    const base = new Date('2026-06-30T19:40:53+01:00').getTime()
+    const justOver = new Date(base + 10 * 60 * 1000 + 1).toISOString()
+    const overCredit: NettableTxn = {
+      ...OPAY_CREDIT_10K,
+      id: 'txn-over-boundary-credit',
+      occurredAt: justOver,
+    }
+    const { groups } = linkTransferLegs([FB_DEBIT_10K, overCredit], REGISTRY)
+    expect(groups).toHaveLength(0)
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -343,6 +369,84 @@ describe('linkTransferLegs — deterministic group id', () => {
     const r2 = linkTransferLegs([smallDebit, smallCredit], REGISTRY)
 
     expect(r1.groups[0]?.transferGroupId).not.toBe(r2.groups[0]?.transferGroupId)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// CRITICAL #2: unrelated "EMMANUEL" parties must NOT be netted
+// ---------------------------------------------------------------------------
+
+describe('linkTransferLegs — no false-match netting on shared first name', () => {
+  it('debit "EMMANUEL TAILOR" and credit "EMMANUEL ADEWALE" are NOT netted (unrelated parties)', () => {
+    // Both share the first name "EMMANUEL" with the account owner, but they are
+    // different third parties — neither should self-match, so they must not be netted.
+    // Income (credit) and expense (debit) must both be preserved in totals.
+    const debitToTailor: NettableTxn = {
+      id: 'txn-tailor-debit',
+      direction: 'debit',
+      amountCents: 200_000, // ₦2,000
+      counterparty: 'EMMANUEL TAILOR',
+      accountRef: null,
+      occurredAt: '2026-07-01T10:00:00+01:00',
+      accountId: 'acct-firstbank',
+    }
+    const creditFromAdewale: NettableTxn = {
+      id: 'txn-adewale-credit',
+      direction: 'credit',
+      amountCents: 200_000,
+      counterparty: 'EMMANUEL ADEWALE',
+      accountRef: null,
+      occurredAt: '2026-07-01T10:01:00+01:00',
+      accountId: 'acct-firstbank',
+    }
+    const { groups, annotated } = linkTransferLegs([debitToTailor, creditFromAdewale], REGISTRY)
+    // No transfer group — these are external parties sharing only one token with owner
+    expect(groups).toHaveLength(0)
+    // Both legs remain as non-transfer
+    const debit = annotated.find((t) => t.id === 'txn-tailor-debit')!
+    const credit = annotated.find((t) => t.id === 'txn-adewale-credit')!
+    expect(debit.isTransfer).toBe(false)
+    expect(credit.isTransfer).toBe(false)
+    // Totals: both income and expense are preserved
+    const totals = sumExcludingTransfers(annotated)
+    expect(totals.expenseCents).toBe(200_000)
+    expect(totals.incomeCents).toBe(200_000)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// CRITICAL #2 (guard): same-account legs must NOT be paired as a transfer
+// ---------------------------------------------------------------------------
+
+describe('linkTransferLegs — different-account guard', () => {
+  it('two legs on the SAME accountId are NOT paired even if amounts/directions match', () => {
+    // A→A transfer cannot exist in reality; pairing same-account legs would hide income.
+    const sameAccountDebit: NettableTxn = {
+      id: 'txn-same-acct-debit',
+      direction: 'debit',
+      amountCents: 500_000,
+      counterparty: 'EMMANUEL ONYINYECHI', // would match as self-transfer by name
+      accountRef: null,
+      occurredAt: '2026-07-01T10:00:00+01:00',
+      accountId: 'acct-firstbank',
+    }
+    const sameAccountCredit: NettableTxn = {
+      id: 'txn-same-acct-credit',
+      direction: 'credit',
+      amountCents: 500_000,
+      counterparty: 'CHUKWUDEBERE EMMANUEL ONYINYECHI',
+      accountRef: null,
+      occurredAt: '2026-07-01T10:01:00+01:00',
+      accountId: 'acct-firstbank', // SAME account — must NOT pair
+    }
+    const { groups } = linkTransferLegs([sameAccountDebit, sameAccountCredit], REGISTRY)
+    expect(groups).toHaveLength(0)
+  })
+
+  it('real ₦10,000 First Bank → Opay (different accountIds) still pairs correctly', () => {
+    // Regression: the different-account guard must not break legitimate transfers
+    const { groups } = linkTransferLegs([FB_DEBIT_10K, OPAY_CREDIT_10K], REGISTRY)
+    expect(groups).toHaveLength(1)
   })
 })
 

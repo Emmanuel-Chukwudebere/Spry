@@ -111,18 +111,21 @@ describe('matchesOwnAccount — positive matches', () => {
     expect(result).not.toBeNull()
   })
 
-  it('matches trailing digits: "…491" against stored "3154061491"', () => {
+  it('does NOT match "…491" alone (only 3 trailing digits — insufficient)', () => {
+    // 3-digit suffix matches ~1-in-1000 accounts — too ambiguous to use alone.
+    // A masked ref like "...491" must NOT auto-classify as self-transfer.
     const result = matchesOwnAccount(null, '...491', REGISTRY)
-    expect(result).not.toBeNull()
-    expect(result?.institution).toBe('First Bank')
+    expect(result).toBeNull()
   })
 
-  it('matches trailing digits: "315XXXX491" against stored "3154061491"', () => {
+  it('does NOT match "315XXXX491" alone (last digit run is "491", only 3 digits)', () => {
+    // The last contiguous digit block in "315XXXX491" is "491" (3 digits — XXXX breaks it).
+    // This is insufficient for a digit match on its own.
     const result = matchesOwnAccount(null, '315XXXX491', REGISTRY)
-    expect(result).not.toBeNull()
+    expect(result).toBeNull()
   })
 
-  it('matches trailing digits: full account number "3154061491"', () => {
+  it('matches trailing digits: full account number "3154061491" (10 digits → last 4 = "1491")', () => {
     const result = matchesOwnAccount(null, '3154061491', REGISTRY)
     expect(result).not.toBeNull()
   })
@@ -200,19 +203,35 @@ describe('matchesOwnAccount — negative matches (external parties)', () => {
     expect(result).toBeNull()
   })
 
-  it('conservative: single first name "EMMANUEL" alone does NOT match (too common)', () => {
-    // "EMMANUEL" is short enough to be common. Single 8-char token is ambiguous —
-    // We test our intentional conservatism here.
-    // NOTE: "EMMANUEL" = 8 chars. Our threshold is >= 7 chars for single tokens.
-    // This test DOCUMENTS the threshold behavior — single "EMMANUEL" MAY or MAY NOT match.
-    // What matters is that a TRULY COMMON short name (< 7 chars) does not.
+  it('near-miss: "EMMANUEL ADEWALE" does NOT match owner "CHUKWUDEBERE EMMANUEL ONYINYECHI"', () => {
+    // CRITICAL #1 scenario: two parties share first name "EMMANUEL" but are different people.
+    // Only 1 token ("emmanuel") overlaps — the second token ("adewale" vs "onyinyechi") differs.
+    // Requires ≥2 shared tokens → must return null (NOT a self-transfer match).
+    const result = matchesOwnAccount('EMMANUEL ADEWALE', null, REGISTRY)
+    expect(result).toBeNull()
+  })
+
+  it('genuine: "EMMANUEL ONYINYECHI" DOES match owner "CHUKWUDEBERE EMMANUEL ONYINYECHI"', () => {
+    // 2 shared tokens ("emmanuel", "onyinyechi") → safe to match.
+    const result = matchesOwnAccount('EMMANUEL ONYINYECHI', null, REGISTRY)
+    expect(result).not.toBeNull()
+  })
+
+  it('trailing-digit collision proof: "0000000491" does NOT match registry ref "3154061491"', () => {
+    // CRITICAL #3 scenario: different accounts sharing last 3 digits.
+    // "0000000491" → last 4 = "0491"; "3154061491" → last 4 = "1491". Different → null.
+    const result = matchesOwnAccount(null, '0000000491', REGISTRY)
+    expect(result).toBeNull()
+  })
+
+  it('conservative: single token "ADE"/"OBI"/"EME" does NOT match', () => {
     const shortAccount: OwnAccount = {
       id: 'acct-short',
       institution: 'Zenith',
       accountRef: null,
       ownerNames: ['ADE', 'OBI', 'EME'],
     }
-    // 3-char tokens below threshold — must not match
+    // Single-token variants — all rejected regardless of length.
     expect(matchesOwnAccount('ADE MERCHANT CO', null, [shortAccount])).toBeNull()
     expect(matchesOwnAccount('OBI STORAGE LTD', null, [shortAccount])).toBeNull()
   })
@@ -223,6 +242,8 @@ describe('matchesOwnAccount — negative matches (external parties)', () => {
 // ---------------------------------------------------------------------------
 
 describe('matchesOwnAccount — accountRef digit matching edge cases', () => {
+  // Registry with a fully-masked account (only 3-digit suffix known).
+  // With ≥4 digit requirement, "...491" exposes insufficient digits — no digit match.
   const registryWithMasked: OwnAccount[] = [
     {
       id: 'acct-masked',
@@ -232,21 +253,41 @@ describe('matchesOwnAccount — accountRef digit matching edge cases', () => {
     },
   ]
 
-  it('trailing digits "491" from masked "...491" matches incoming "3154061491"', () => {
+  it('masked "...491" registry ref (3 digits) does NOT match full incoming "3154061491"', () => {
+    // registryDigits = trailingDigits("...491") = null (only 3 digits < 4 threshold).
+    // Digit match skipped entirely → null (no name variants either).
     const result = matchesOwnAccount(null, '3154061491', registryWithMasked)
-    expect(result).not.toBeNull()
+    expect(result).toBeNull()
   })
 
-  it('trailing digits "491" matches incoming "XXXX491"', () => {
+  it('masked "...491" registry ref does NOT match incoming "XXXX491" (both only 3 digits)', () => {
     const result = matchesOwnAccount(null, 'XXXX491', registryWithMasked)
+    expect(result).toBeNull()
+  })
+
+  it('registry with full 10-digit ref matches incoming full ref (4 shared trailing digits)', () => {
+    // Both sides have ≥4 digits; last 4 of "3154061491" = "1491" on both sides → match.
+    const fullRefRegistry: OwnAccount[] = [
+      { id: 'acct-full', institution: 'First Bank', accountRef: '3154061491', ownerNames: [] },
+    ]
+    const result = matchesOwnAccount(null, '3154061491', fullRefRegistry)
     expect(result).not.toBeNull()
   })
 
-  it('ref with fewer than 3 digit chars does NOT trigger digit match', () => {
-    const sparseRef: OwnAccount[] = [
-      { id: 'acct-sparse', institution: 'GTB', accountRef: '1', ownerNames: [] },
+  it('trailing-digit collision: "0000000491" does NOT match "3154061491" (last 4 differ)', () => {
+    // "0000000491" → last 4 = "0491"; "3154061491" → last 4 = "1491".  Different → null.
+    const fullRefRegistry: OwnAccount[] = [
+      { id: 'acct-full', institution: 'First Bank', accountRef: '3154061491', ownerNames: [] },
     ]
-    const result = matchesOwnAccount(null, '1', sparseRef)
+    const result = matchesOwnAccount(null, '0000000491', fullRefRegistry)
+    expect(result).toBeNull()
+  })
+
+  it('ref with fewer than 4 digit chars does NOT trigger digit match', () => {
+    const sparseRef: OwnAccount[] = [
+      { id: 'acct-sparse', institution: 'GTB', accountRef: '123', ownerNames: [] },
+    ]
+    const result = matchesOwnAccount(null, '123', sparseRef)
     expect(result).toBeNull()
   })
 })
