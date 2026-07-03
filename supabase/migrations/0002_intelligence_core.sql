@@ -28,19 +28,14 @@ exception when duplicate_object then null;
 end $$;
 
 -- ---------------------------------------------------------------------------
--- Extend tx_source enum with new ingestion channels
--- ALTER TYPE … ADD VALUE is idempotent only in PG 14+ if you check pg_enum first.
--- We guard with a DO block to avoid "already exists" errors on re-run.
+-- Extend tx_source enum with new ingestion channels.
+-- IMPORTANT: ALTER TYPE ... ADD VALUE cannot run inside a transaction block.
+-- These two statements MUST be applied on their own, OUTSIDE any transaction
+-- (e.g. via Supabase execute_sql), BEFORE the rest of this migration.
+-- Do NOT wrap in DO/exception blocks — that silently swallows the txn error.
 -- ---------------------------------------------------------------------------
-do $$ begin
-  alter type tx_source add value if not exists 'sms';
-exception when others then null;
-end $$;
-
-do $$ begin
-  alter type tx_source add value if not exists 'whatsapp';
-exception when others then null;
-end $$;
+alter type tx_source add value if not exists 'sms';
+alter type tx_source add value if not exists 'whatsapp';
 
 -- ---------------------------------------------------------------------------
 -- profiles: NGN default, country, plan

@@ -10,11 +10,19 @@
 -- ---------------------------------------------------------------------------
 alter table raw_captures enable row level security;
 
-create policy "own raw_captures"
+-- raw_captures is APPEND-ONLY (AML: immutable, retained, producible in 72h).
+-- Users may INSERT and SELECT their own rows, but NOT update or delete them.
+create policy "raw_captures insert own"
   on raw_captures
-  for all
-  using  (auth.uid() = user_id)
+  for insert
   with check (auth.uid() = user_id);
+
+create policy "raw_captures select own"
+  on raw_captures
+  for select
+  using (auth.uid() = user_id);
+-- No update/delete policy: authenticated users cannot mutate audit rows.
+-- Service role (bypasses RLS) handles any admin correction.
 
 -- ---------------------------------------------------------------------------
 -- category_learning: owner-only
