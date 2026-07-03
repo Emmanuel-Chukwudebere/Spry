@@ -1,0 +1,16 @@
+# Live migration apply order (IMPORTANT)
+
+`ALTER TYPE ... ADD VALUE` cannot run inside a transaction. Apply in this exact order:
+
+1. `0000_init.sql`            — apply_migration (transactional)
+2. `0001_rls.sql`             — apply_migration
+3. **enum values (NON-transactional, via execute_sql, NOT apply_migration):**
+   `alter type tx_source add value if not exists 'sms';`
+   `alter type tx_source add value if not exists 'whatsapp';`
+4. `0002_intelligence_core.sql` — apply_migration (the two ALTER TYPE lines are already
+   applied in step 3; the file documents them as a comment, does not re-run them in a txn)
+5. `0003_intelligence_rls.sql`  — apply_migration
+6. `0004_harden_functions.sql`  — execute_sql or apply_migration
+
+Applied to project fkxqkfsfewukknkgkiiy (Cove MVP) on 2026-07-03. Verified: tx_source =
+manual,nl,voice,receipt,sms,whatsapp; 0 tables with RLS disabled; handle_new_user EXECUTE revoked.
