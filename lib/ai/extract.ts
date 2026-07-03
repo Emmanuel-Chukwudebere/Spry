@@ -103,7 +103,7 @@ export async function extractFromText(
   ctx: ExtractContext,
   deps: ExtractDeps = {},
 ): Promise<ExtractedTransaction[]> {
-  const { chatJSON = defaultChatJSON } = deps
+  const { chatJSON = defaultChatJSON, fetchImpl } = deps
 
   const system = buildExtractionSystemPrompt({
     today: ctx.today,
@@ -112,7 +112,7 @@ export async function extractFromText(
     country: ctx.country,
   })
 
-  const result = await chatJSON({ system, user: raw })
+  const result = await chatJSON({ system, user: raw, fetchImpl })
   return parseModelOutput(result)
 }
 
@@ -125,7 +125,7 @@ export async function extractFromImage(
   ctx: ExtractContext,
   deps: ExtractDeps = {},
 ): Promise<ExtractedTransaction[]> {
-  const { chatJSON = defaultChatJSON } = deps
+  const { chatJSON = defaultChatJSON, fetchImpl } = deps
 
   const system = buildExtractionSystemPrompt({
     today: ctx.today,
@@ -139,7 +139,7 @@ export async function extractFromImage(
     base64,
   )
 
-  const result = await chatJSON({ system, user: visionParts })
+  const result = await chatJSON({ system, user: visionParts, fetchImpl })
   return parseModelOutput(result)
 }
 
@@ -155,11 +155,12 @@ export async function extractFromAudio(
   const {
     transcribeAudio = defaultTranscribeAudio,
     chatJSON = defaultChatJSON,
+    fetchImpl,
   } = deps
 
   // Step 1: Transcribe audio → text
-  const transcript = await transcribeAudio(file)
+  const transcript = await transcribeAudio(file, { fetchImpl })
 
   // Step 2: Extract from transcript text (reuse text path but with explicit dep)
-  return extractFromText(transcript, ctx, { chatJSON })
+  return extractFromText(transcript, ctx, { chatJSON, fetchImpl })
 }
