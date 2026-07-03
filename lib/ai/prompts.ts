@@ -41,7 +41,7 @@ Common Nigerian bank/payment rail codes and what they mean:
 - Dial *xxx#      = Promotional trailer — IGNORE entirely
 - Pay with X      = Promotional trailer — IGNORE entirely`,
     dateFormats: `
-Supported Nigerian bank date formats (normalise ALL to ISO 8601 with ${'+01:00'} when no tz shown):
+Supported Nigerian bank date formats (normalise ALL to ISO 8601 with +01:00 when no tz shown):
 - DD-MON-YYYY HH:MM:SS      e.g. 02-JUL-2026 11:26:21
 - MM/DD/YYYY HH:MM:SS AM/PM e.g. 06/02/2026 06:57:44 PM
 - YYYY-MM-DD                standard

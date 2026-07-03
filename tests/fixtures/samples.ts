@@ -42,4 +42,9 @@ export const SAMPLE_CAPTURES: SampleCapture[] = [
     channel: 'voice',
     raw: 'I spent 5,000 Naira on transport to a client meeting and sent 10K to my mom.',
   },
+  {
+    label: 'OPay receipt screenshot (OWealth transfer)',
+    channel: 'receipt',
+    raw: 'IMAGE: OPay/OWealth receipt — Transfer to CHUKWUDEBERE EMMANUEL ONYINYECHI, NGN4,200.00, Successful, First Bank Of Nigeria 3154061491, Session ID 100004260702102620164199087292, Jul 2nd 2026 11:26:14, Payment Method OWealth',
+  },
 ]

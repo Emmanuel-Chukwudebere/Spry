@@ -93,6 +93,8 @@ describe('buildExtractionSystemPrompt', () => {
     expect(ngPrompt).toContain('NGN')
     expect(ngPrompt).toContain('WAT')
     expect(unknownPrompt).not.toContain('WAT')
+    // Unknown country context should fall back to USD
+    expect(unknownPrompt).toContain('USD')
   })
 
   it('instructs to return null for unknown fields, not empty string', () => {

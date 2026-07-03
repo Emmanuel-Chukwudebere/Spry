@@ -15,7 +15,7 @@ import { z } from 'zod'
 // Rejects informal strings like "02-JUL-2026 11:26:21".
 // ---------------------------------------------------------------------------
 const ISO8601_RE =
-  /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/
+  /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$/
 
 const iso8601String = z
   .string()
@@ -69,7 +69,7 @@ export const ExtractedTransactionSchema = z.object({
   counterparty: z.string().nullable(),
 
   /** Ingestion channel this extraction originated from */
-  channel: z.enum(['sms', 'receipt', 'voice', 'whatsapp', 'manual']),
+  channel: z.enum(['manual', 'nl', 'voice', 'receipt', 'sms', 'whatsapp']),
 
   /**
    * Bank/payment-system reference extracted from the source
