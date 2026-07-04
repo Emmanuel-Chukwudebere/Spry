@@ -1,5 +1,5 @@
 # Landing Page Brief — AI Money Coach
-## For Fable 5 → Framer · Working name: `[Brand]` (placeholder)
+## For Fable 5 → Framer · Name: **Spry** · domain usespry.xyz
 
 **Version 1.0 · 3 July 2026 · Separate from the app design brief.**
 Goal: a **marketing landing site** that goes *crazy* on craft AND *converts* — it must make **anyone who earns
@@ -72,6 +72,8 @@ universal, not tied to one nationality.
 
 ## 3. Visual system (align with the app, but the site can be BOLDER)
 
+> **AUTHORITATIVE TOKENS:** full color system (primitives -> semantics + descriptions), responsive typography (mobile/tablet/desktop), liquid-glass spec, spacing/motion live in **`Design-Tokens-and-Systems.md`** (aka "Spry — Design Tokens & Systems"). That doc is the SOURCE OF TRUTH and supersedes token values in this brief where they differ. Implement from it.
+
 Use the app's DNA so the brand is coherent, but the landing page may be more expressive/maximal than the app UI.
 
 - **Palette:** monochrome canvas (near-black `#0A0A0B` hero / white sections can alternate) + **one electric
@@ -111,11 +113,11 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 
 ## 5. Page structure (sections, in order) — every section earns the scroll toward CTA
 
-1. **Nav (sticky, minimal):** `[Brand]` wordmark (placeholder logo slot) + a single **Install app / Get the app**
+1. **Nav (sticky, minimal):** Spry wordmark + a single **Install app / Get the app**
    CTA (device-aware, §0). Transparent over hero, solidifies on scroll.
 
 2. **HERO — bold statement + motion.** Oversized Gabarito headline: *"Your money, finally making sense."*
-   Subhead: *"No spreadsheets. No stress. Snap it, say it, or forward your bank alert — [Brand] does the rest."*
+   Subhead: *"No spreadsheets. No stress. Snap it, say it, or forward your bank alert — Spry does the rest."*
    Primary CTA (device-aware). Animated phone/product moment. A trust nibble ("Your money, your data — always
    yours" — universal, not geo-specific).
 
@@ -126,7 +128,7 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
    SMS · snap a receipt · say it out loud.** Include the **"try it" paste-to-parse widget** here. Headline:
    *"It just knows."* This is the section that converts skeptics.
 
-5. **SCROLL-STORY: a day with `[Brand]`.** Sticky phone plays through: capture → auto-categorize → coach insight
+5. **SCROLL-STORY: a day with `Spry`.** Sticky phone plays through: capture → auto-categorize → coach insight
    → "you're on track" → goal fills → celebration. Shows the product doing the work.
 
 6. **KEEP MORE (why pay — concrete money).** Tax deductions found, wasted subscriptions killed, "it pays for
@@ -156,7 +158,7 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 13. **FINAL CTA — big finish.** Full-width, kinetic, celebratory. *"Ready to finally get your money?"* Device-aware
     CTA. Confetti/energy moment.
 
-14. **Footer:** links (privacy, terms, contact), socials, `[Brand]` mark. Privacy/data note.
+14. **Footer:** links (privacy, terms, contact), socials, `Spry` mark. Privacy/data note.
 
 ---
 
@@ -164,7 +166,7 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 
 Bold, warm, direct, encouraging, universal, world-class. Second person. Short lines. Big number first. Quantify
 value. Never guilt, never jargon, never fake urgency. Example CTA microcopy:
-- Mobile: **"Install app"** / after tap (iOS): *"Add [Brand] to your home screen — tap Share, then Add to Home Screen."*
+- Mobile: **"Install app"** / after tap (iOS): *"Add Spry to your home screen — tap Share, then Add to Home Screen."*
 - Desktop: **"Get the app on your phone"** → *"Drop your email, we'll send the link. Open it on your phone to install."*
   → success: *"Sent! Check your phone 📱"*
 
@@ -175,7 +177,7 @@ value. Never guilt, never jargon, never fake urgency. Example CTA microcopy:
 - Desktop MUST have a working path (email capture) — never a dead "download" that does nothing on desktop.
 - Fast on Nigerian networks; 60fps; reduced-motion fallback; accessible (contrast, alt text, keyboard).
 - **No fabricated stats/testimonials/logos** — use clearly-marked placeholders.
-- Consistent with the app brand (color, Gabarito + Plus Jakarta Sans, no green/red money, `[Brand]` placeholder).
+- Consistent with the app brand (color, Gabarito + Plus Jakarta Sans, no green/red money, `Spry` placeholder).
 
 ---
 

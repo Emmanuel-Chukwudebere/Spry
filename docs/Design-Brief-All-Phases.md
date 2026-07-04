@@ -3,7 +3,7 @@
 
 ## For AI design generation (Wonder.design → React + Tailwind)
 
-**Version 1.0 · 3 July 2026 · Working name: `[Brand]` (placeholder — swap later)**
+**Version 1.0 · 3 July 2026 · Name: **Spry** · domain usespry.xyz**
 
 ---
 
@@ -88,6 +88,8 @@ encouraging copy · design empty/loading/error/offline for everything.
 ---
 
 ## 3. Design system — TOKENS (install as Tailwind theme)
+
+> **AUTHORITATIVE TOKENS:** full color system (primitives -> semantics + descriptions), responsive typography (mobile/tablet/desktop), liquid-glass spec, spacing/motion live in **`Design-Tokens-and-Systems.md`** (aka "Spry — Design Tokens & Systems"). That doc is the SOURCE OF TRUTH and supersedes token values in this brief where they differ. Implement from it.
 
 ### 3.1 Color
 
@@ -344,7 +346,7 @@ price (₦/mo) + [Upgrade]. Never a hard wall with no context. Frame as "unlock,
 - **Sheets** spring up (`--ease-out`), drag-to-dismiss.
 - **Capture success:** satisfying check + toast; a subtle pop on the new transaction.
 - **Celebrations** (goal hit, money saved milestone, tax deduction found, first capture): confetti/scale pop +
-  a shareable moment card ("I saved ₦100k with [Brand]") — these drive word-of-mouth (our zero-CAC growth). Tasteful, brief.
+  a shareable moment card ("I saved ₦100k with Spry") — these drive word-of-mouth (our zero-CAC growth). Tasteful, brief.
 - **AI/coach "thinking":** a calm blue shimmer/typing indicator (never a jarring spinner).
 - **Haptics** on key confirmations (where PWA supports).
 - **prefers-reduced-motion:** replace movement with fades; keep it fully usable.
@@ -403,7 +405,7 @@ unobtrusive — most learning is invisible.
 - No desktop/tablet layouts. No "Dashboard" wording. No FAB for capture (it's the Coach tab/chat).
 - No green/red for money direction. No nagging/guilt copy. No exposing AI uncertainty as fact.
 - No money-movement/savings-custody UI (out of scope). No dense analytical dashboards — bold & simple.
-- Don't invent a final brand name — use the `[Brand]` placeholder in a defined logo slot + lockup.
+- Brand name is **Spry** (domain usespry.xyz) — use it in the wordmark/logo slot + lockup rules.
 
 ---
 
