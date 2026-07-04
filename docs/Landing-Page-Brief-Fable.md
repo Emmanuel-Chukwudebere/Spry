@@ -144,9 +144,18 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 9. **TRUST & SECURITY:** your data is yours, bank-grade security, no moving your money. Calm, credible.
    (Important for fintech — people must feel safe.) Keep it universal, not geo-branded.
 
-10. **PRICING (simple, honest):** Free vs Paid. Free = capture + coaching + insights. Paid (₦/mo) = tax + FX +
-    leak detection + unlimited history/exports. "Starts free. Upgrade when it's already saving you money." Clear
-    single paid price. CTA under it.
+10. **PRICING (4 tiers, honest, grow-framed):** Free · **Plus** · **Pro** · **Premium** (see PRD §12.1).
+    - Free = get your money clear (capture + coaching + basic insights, capped).
+    - Plus = find & grow your money (tax, leak detection, projections, unlimited history/export).
+    - Pro = power for the self-employed (unlimited AI, FX, proof-of-income, bulk upload).
+    - Premium = max automation (highest limits, earliest access).
+    Monthly⇄annual toggle (annual = **2 months free**, nudge it). Framing: "Starts free. Upgrade when it's
+    already saving you money." Copy per Brand Language (grow-wealth, "unlock" not "denied").
+    - **GEO-AWARE CURRENCY (build this):** detect visitor location → show **NGN in Nigeria, USD elsewhere.**
+      NGN: ₦500 / ₦1,500 / ₦3,000 per mo. USD: $2.99 / $5.99 / $9.99 per mo. Fixed anchors per currency (NOT
+      live FX conversion). Make the price component data-driven `{currency, tier→amount}` — the backend exposes
+      `GET /api/pricing?country=`; use it (or mirror its values). Design the currency-swap gracefully.
+    CTA under the table (device-aware, §0).
 
 11. **SOCIAL PROOF slot:** testimonials / "join X people getting their money right" / screenshots. (Use honest
     placeholders — do NOT fabricate specific metrics or names; leave clearly-marked placeholder slots to fill

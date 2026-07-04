@@ -112,8 +112,33 @@ so the LLM answers "how much on food last month?" by calling typed read-only fun
 **R13 — Background jobs.** Supabase Edge Functions + pg_cron: recurring-expense detection, FX refresh, nudges,
 monthly summaries.
 
-**R14 — E2E + deploy.** Playwright happy path (ingest a sample SMS via API → appears in insights); deploy to
-Vercel; production security advisor pass.
+**R-PRICE — Pricing, plans & entitlements (backend).** Implement the 4-tier ladder from PRD §12.1 in the
+backend (owner req 2026-07-04):
+- **Plan model:** extend `profiles.plan` enum → `['free','plus','pro','premium']` (migration; today it's
+  `['free','paid']`). Add `plan_renews_at`, `plan_period ('monthly'|'annual')` nullable.
+- **Entitlements config** (`lib/billing/entitlements.ts`, pure + data-driven, country-agnostic): a single source
+  mapping tier → limits/features: `aiParsesPerMonth` (free ~30, plus higher, pro/premium unlimited),
+  `chatPerDay` (free ~5), `historyDays` (free 90, paid ∞), `maxBudgets/maxGoals/maxAccounts` (free 1/1/2),
+  and feature flags `tax`, `fx`, `leakDetection`, `projections`, `bulkUpload`, `export`, `autoCapture`.
+  Export `can(profile, feature)` and `limit(profile, key)` + `isWithinLimit(...)`. TDD.
+- **Enforcement (server-side, the real gate):** every capability endpoint checks entitlements BEFORE acting —
+  parse routes count against `aiParsesPerMonth` (track usage in a `usage_counters` table: user_id, period,
+  metric, count; RLS owner-only); chat route against `chatPerDay`; tax/fx/leak/projection/export endpoints
+  gated by feature flag → return a structured **402-style "upgrade required"** payload `{ error:'upgrade_required',
+  feature, currentPlan, requiredPlan }` (NOT a generic 403) so the UI can render the right upgrade point.
+  RLS/`getUser()` still the tenant boundary; entitlements are an authorization layer on top.
+- **Geo-currency (display/pricing metadata):** a `lib/billing/pricing.ts` returning tier prices keyed by
+  currency — **NGN for Nigeria, USD elsewhere** (resolve from `profiles.country` or request geo). Prices are
+  fixed anchors per currency (NOT FX-converted): Free 0; Plus ₦500/$2.99; Pro ₦1,500/$5.99; Premium ₦3,000/$9.99;
+  annual = 10× monthly (2 months free). Expose `GET /api/pricing?country=` → tiers+prices for the UI/landing.
+- **Payments:** Paystack integration is **stubbed/deferred** in this task (webhook that sets `profiles.plan` on
+  successful charge is a thin follow-up) — but design the plan-set path so a Paystack webhook can flip the tier.
+  Do NOT hold card data; Paystack hosts checkout.
+- Tests: entitlement matrix (each tier → correct can/limit), usage-counter increment + reset per period,
+  enforcement returns `upgrade_required` with correct requiredPlan, geo-currency selection (NG→NGN, else USD).
+
+**R14 — E2E + deploy.** Playwright happy path (ingest a sample SMS via API → appears in insights; hit a free
+limit → get `upgrade_required`); deploy to Vercel; production security advisor pass.
 
 ---
 
@@ -146,7 +171,8 @@ NOT now (YAGNI until NG is won): multi-currency conversion within one user, non-
 other-country tax logic, any other-country launch/marketing. Just leave the seams.
 
 ## Scope for THIS build (finish the backend)
-Build **R1–R12** to complete the backend spine + WTP features + coach API. R13 (cron jobs) and R14
+Build **R1–R12** to complete the backend spine + WTP features + coach API, then **R-PRICE** (plans/entitlements/
+geo-currency — gates the paid features). R13 (cron jobs) and R14
 (E2E + deploy) close it out. Savings tasks removed. FX = info-only (no margin code). Each task keeps the SDD
 loop (implementer → task review → fix → ledger). Still parallel-parallel (not blocking): collect more bank
 formats (GTB/Access/Zenith/Kuda/PalmPay/Moniepoint) to grow the fixture library as they come in.

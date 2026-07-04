@@ -39,6 +39,11 @@ distinctive via a **monochrome + electric-blue** system and a **conversation-fir
 
 ## 2. Brand soul & voice
 
+> **⚠️ AUTHORITATIVE COPY/VOICE:** the full voice system — persona, the grow-wealth-not-budget-police language,
+> lexicon (say/don't-say), tone-by-moment, and reusable copy patterns — lives in **`Spry — Brand Language.md`**
+> (repo: `docs/Brand-Language.md`). That doc governs ALL copy across app + landing and supersedes the summary
+> below. Every string you write must follow it. Summary retained here for quick orientation.
+
 **Personality: bold, energetic, warm.** Confident and motivating, never clinical. A coach who celebrates wins,
 softens hard truths, and always points forward. **Universal + world-class** — warm and human for anyone,
 anywhere; not tied to one nationality in tone. (The product supports local specifics — currency, tax, culturally
@@ -328,10 +333,24 @@ Tone always calm/encouraging.
 - Currency/country, notifications prefs, privacy & data controls (export/delete), appearance (auto/dark/light),
   help, sign out.
 
-### 6.10 Paywall / Upgrade ⭐ [P2]
-Soft, value-first. Triggered when a free user taps a ⭐ feature (tax, FX, leak detection, unlimited history/export)
-or the auto-capture perk. **Paywall Sheet:** blurred real preview of the locked insight + one-line benefit +
-price (₦/mo) + [Upgrade]. Never a hard wall with no context. Frame as "unlock," not "denied."
+### 6.10 Pricing, Paywall & Upgrade Points ⭐ [P2] — design the full set
+**4-tier ladder** (see PRD §12.1): **Free · Plus ₦500/$2.99 · Pro ₦1,500/$5.99 · Premium ₦3,000/$9.99**
+(annual = 2 months free). **Geo-aware currency:** show **NGN in Nigeria, USD elsewhere** — design the price
+components so currency + amount are data-driven (a `PriceTag` component that takes {currency, amounts}), never
+hardcoded. Copy follows Brand Language (grow-wealth, "unlock" not "denied", no guilt).
+
+Design these surfaces:
+1. **Pricing screen / comparison** — the 4 tiers, feature comparison, monthly⇄annual toggle (annual nudged,
+   "2 months free"), geo currency. Clear "what you unlock" per tier, grow-wealth framing.
+2. **Paywall Sheet (the reusable upgrade moment)** — blurred real preview of the locked value + one-line
+   benefit + price + [Unlock] + subtle [Maybe later]. One component, reused at every upgrade point below.
+3. **The upgrade points — design the limit-reached moment for EACH** (these are the revenue surface, not
+   afterthoughts): AI-parse cap hit (free ~30/mo) · daily chat cap hit (~5/day) · tap Tax · tap FX · tap leak
+   detection · tap projections · add 2nd budget / 2nd goal / 3rd account · scroll past 90-day history · tap
+   export/proof-of-income · reach for unlimited AI / bulk upload / auto-capture listener. Each = a soft,
+   value-first modal/sheet/inline upsell showing what they'd GAIN. Never a bare "limit reached" wall, never guilt.
+4. **Post-upgrade success** + **manage-plan** states (upgrade, downgrade, annual/monthly switch).
+Frame everything as "unlock / go further," never "denied." Value-first, no pressure, no dark patterns.
 
 ### 6.11 [P3+] Native-app surfaces (design hooks now)
 - **Auto-capture (notification listener)** — the paid superpower; design the "turn on auto-capture" flow + its

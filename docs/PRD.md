@@ -1,8 +1,13 @@
 # Product Requirements Document (PRD)
-## AI Money Coach for Nigeria — working name: TBD
+## Spry — AI Money Coach (domain: usespry.xyz)
 
-**Version:** 1.0 · **Date:** 2 July 2026 · **Owner:** Emmanuel · **Status:** Strategy validated, pre-build
+**Version:** 1.1 · **Date:** 2 July 2026 (rev. 4 July) · **Owner:** Emmanuel · **Status:** Strategy validated, backend in build
 **Audience:** Founding team, designers, engineers, prospective collaborators.
+
+> **Name/audience note (4 July):** product is **Spry**. Audience is **universal** (anyone who earns & spends —
+> freelancers, salary earners, students, everyday people), **launching first in Nigeria** where bank/tax coverage
+> is fullest. Where this doc says "Nigerian," read it as *the launch market and the source of validated proof*,
+> not the audience ceiling. Copy is governed by `Brand-Language.md`; design tokens by `Design-Tokens-and-Systems.md`.
 
 > **How to read this doc:** Sections 1–6 are the *what & why* (product, market, strategy) — read for
 > shared understanding. Sections 7–9 are the *how* (architecture, security). **Section 10 is the UI/UX
@@ -377,12 +382,42 @@ nothing). Putting **automatic capture (the listener) behind the paywall** fixes 
 2. **Paid tier = the listener** ("it just knows your money") — a killer, non-grey perk that alone justifies
    $1.5/mo. Paid revenue covers the paid tier's higher COGS; a paid user contributes ~$0.50–1.00/mo.
 
-**Paid perks (all software features, no grey areas):** auto-capture listener · tax estimator · FX
-intelligence (info-only) · subscription/leak detection · unlimited history + exports/proof-of-income.
+### 12.1 Pricing ladder (LOCKED 2026-07-04) — Free + 3 paid, usage/AI-power axis, pure software (no legal surface)
+
+Four levels, differentiated primarily by **AI power + limits** (not user-type, not human/accountant services —
+those were dropped to avoid legal/partner surface). All paid tiers: **annual = 2 months free.**
+**Geo-aware currency:** show **NGN in Nigeria**, **USD elsewhere** (detect via geo/profile country; USD points
+are clean price anchors, NOT raw FX conversion since ₦500≈$0.31 isn't viable through international rails).
+
+| Tier | NGN/mo | USD/mo | The promise | Key unlocks |
+|---|---|---|---|---|
+| **Free** | ₦0 | $0 | "Get your money clear" | manual/voice/paste capture **~30 AI parses/mo**, coach chat **~5/day**, **90-day** history, **1 budget / 1 goal / 2 accounts**, basic breakdowns |
+| **Plus** | ₦500 | $2.99 | "Find & grow your money" | generous AI caps, **tax estimator**, **leak detection**, **projections**, unlimited budgets/goals/accounts, unlimited history + export |
+| **Pro** | ₦1,500 | $5.99 | "Power for the self-employed" | **unlimited** AI + chat, faster/smarter coaching, **FX intelligence**, **proof-of-income**, bulk receipt upload |
+| **Premium** | ₦3,000 | $9.99 | "Max automation" | most proactive/automated coaching, highest limits, earliest access (incl. auto-capture listener when it ships) |
+
+Honest note: research says WTP is low, so **most revenue = Free→Plus**; Pro/Premium exist to capture the few
+higher-WTP users (esp. USD-earning freelancers via FX/proof-of-income), not as the main line. **Every Free limit
+is a designed UPGRADE POINT** (see §12.2). Payment fees: ₦500/mo loses ~20% to Paystack's flat fee → **push
+annual** to amortize it.
+
+### 12.2 Upgrade points (Wonder must design the limit-reached moments)
+
+Each of these is a **soft, value-first upgrade moment** (modal / bottom-sheet / inline upsell — blurred preview
+of the locked value + one-line benefit + price, never a hard wall, never guilt; brand-language §"soft paywall"):
+- Hit the **AI-parse cap** (free ~30/mo) · hit the **daily chat cap** (free ~5/day)
+- Tap **Tax** · tap **FX** · tap **leak detection** · tap **projections** (Plus+)
+- Add a **2nd budget / 2nd goal / 3rd account** (free limits)
+- Scroll past **90-day history** · tap **export / proof-of-income**
+- (Pro/Premium) reach for **unlimited AI**, **bulk upload**, or the **auto-capture listener**
+These are designed screens/interactions, not afterthoughts — they are the revenue surface.
+
+**Paid perks (all software features, no grey areas):** tax estimator · FX intelligence (info-only) ·
+subscription/leak detection · projections · unlimited history + exports/proof-of-income · unlimited AI/chat ·
+(P3) auto-capture listener.
 
 **Freemium over free-trial:** a trial caps top-of-funnel and starves the data moat, which needs volume.
-Permanent free tier maximizes users → data → the intelligence flywheel. (The COGS fear that usually favors
-trials is neutralized by the listener-paywall.)
+Permanent free tier maximizes users → data → the intelligence flywheel.
 
 **CAC must be ~zero — organic/WhatsApp/referral only.** Paid B2C CAC ($166–258) is impossible here; paid LTV
 is only ~$8 (~$1/mo × ~8 mo). Growth is viral/organic or the math never closes. **Scale reality:** absolute
