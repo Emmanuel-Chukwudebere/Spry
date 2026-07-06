@@ -15,3 +15,7 @@
 
 Applied to project fkxqkfsfewukknkgkiiy (Cove MVP) on 2026-07-03. Verified: tx_source =
 manual,nl,voice,receipt,sms,whatsapp; 0 tables with RLS disabled; handle_new_user EXECUTE revoked.
+
+7. 0005_dedup_index.sql — apply_migration
+8. 0006_match_category_learning.sql — apply_migration, then ALTER FUNCTION ... SET search_path=public (advisor fix)
+Applied to fkxqkfsfewukknkgkiiy on 2026-07-06.

@@ -96,3 +96,10 @@ as $$
   order by cl.embedding <=> query_embedding
   limit greatest(match_count, 1);
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Harden search_path (advisor 0011_function_search_path_mutable, applied 2026-07-06).
+-- A mutable search_path lets a caller's role shadow objects; pin it. Applied live.
+-- ---------------------------------------------------------------------------
+alter function public.upsert_category_learning(uuid, text, uuid, vector) set search_path = public;
+alter function public.match_category_learning(uuid, vector, int) set search_path = public;
