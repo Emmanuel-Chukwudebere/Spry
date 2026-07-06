@@ -74,7 +74,7 @@ familiar money habits — but the *voice* is human-universal, not geo-branded.)
 ## 2.5 DESIGN SYSTEM — summary (build this whole system BEFORE any screen)
 
 This app must read as **one coherent system**, not a set of one-off screens. Establish, in order:
-1. **Foundations** — color tokens (§3.1), typography (§3.2: **Gabarito + Plus Jakarta Sans**, no Inter),
+1. **Foundations** — color tokens (§3.1), typography (§3.2: **Syne + Plus Jakarta Sans**, no Inter),
    spacing/radius/elevation/motion (§3.3), iconography (below).
 2. **Primitives** — Button, AmountText, Pill/Chip, Toggle, SegmentedControl, Input, Sheet, Card.
 3. **Composite components** (§4) — TxnRow, StatCard/BalanceHero, InsightCard, GoalCard, chat components,
@@ -129,32 +129,32 @@ Design **both dark and light** (theme = auto/follows system). Dark is the hero �
 **Money amounts:** income = `+₦X` in **semibold**, up-caret icon; expense = `−₦X` in **regular** weight,
 down-caret icon. Both in `--text` (mono). Emphasis by weight, not hue.
 
-### 3.2 Typography — LOCKED: Gabarito (display) + Plus Jakarta Sans (body). Both Google Fonts. NO Inter.
+### 3.2 Typography — LOCKED: Syne (display) + Plus Jakarta Sans (body). Both Google Fonts. NO Inter.
 
-**Gabarito** = headlines, hero balances, big celebration numbers (rounded, warm, characterful — carries the
+**Syne** = headlines, hero balances, big celebration numbers (rounded, warm, characterful — carries the
 energy). **Plus Jakarta Sans** = all body, UI, labels, and **all money amounts** (modern, rounded, excellent
 **tabular** numerals). Load both from Google Fonts. Do not substitute Inter or any other family.
 
 ```
---font-display: "Gabarito", ui-rounded, system-ui;      /* headlines + big numbers */
+--font-display: "Syne", ui-rounded, system-ui;      /* headlines + big numbers */
 --font-sans:    "Plus Jakarta Sans", ui-rounded, system-ui;  /* body, UI, labels */
 --font-num:     "Plus Jakarta Sans";  font-variant-numeric: tabular-nums;  /* ALL money is tabular */
 /* Google Fonts import:
-   Gabarito: wght 400–900 ; Plus Jakarta Sans: wght 400–800 */
+   Syne: wght 400–900 ; Plus Jakarta Sans: wght 400–800 */
 
 Type scale (mobile). "font" column = which family:
 name      size/line  weight  font        use
-display   40/44      800     Gabarito     hero balances, celebration numbers
-h1        30/36      800     Gabarito     screen titles, big values
-h2        24/30      700     Gabarito     section headers
-h3        20/26      700     Gabarito     card titles
+display   40/44      800     Syne     hero balances, celebration numbers
+h1        30/36      800     Syne     screen titles, big values
+h2        24/30      700     Syne     section headers
+h3        20/26      700     Syne     card titles
 body-lg   17/26      500     Jakarta      lead paragraphs, coach messages
 body      15/22      500     Jakarta      default body/UI
 label     13/18      600     Jakarta      nav, chips, meta
 caption   12/16      600     Jakarta      eyebrows (uppercase +tracking)
-amount    (varies)   —       Jakarta      ALWAYS tabular-nums; big balances use display size + Gabarito 800
+amount    (varies)   —       Jakarta      ALWAYS tabular-nums; big balances use display size + Syne 800
 ```
-Rule of thumb: **Gabarito for anything big/bold** (headlines + hero money), **Plus Jakarta Sans for everything
+Rule of thumb: **Syne for anything big/bold** (headlines + hero money), **Plus Jakarta Sans for everything
 else**, and **tabular-nums on every amount** so digits align in columns. Headlines 700–800; body weight 500.
 
 ### 3.3 Spacing, radius, elevation, motion
@@ -222,7 +222,7 @@ Respect prefers-reduced-motion (drop to fades).
 > **How to read §6:** the specific layouts, element orders, and component choices below are **strong
 > suggestions / design intent** — a starting point so nothing is missed, not rigid law. Use your craft: improve
 > layouts, propose better patterns, add delight. **What is NOT negotiable** (hold these firm): the *feature set*
-> and what each screen must let the user *do*; the design-system foundations (§2.5, §3 — colors, **Gabarito +
+> and what each screen must let the user *do*; the design-system foundations (§2.5, §3 — colors, **Syne +
 > Plus Jakarta Sans**, mono+blue, money by sign+weight+icon never color); mobile-only; Home not "Dashboard";
 > capture = chat surface not FAB; calm never-nagging voice; every state designed (empty/loading/error/offline).
 > Everything else in §6 is a suggestion you may better.

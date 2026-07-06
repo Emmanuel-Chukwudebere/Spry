@@ -80,8 +80,8 @@ Use the app's DNA so the brand is coherent, but the landing page may be more exp
   blue `#2E6BFF`** as the accent (CTAs, highlights, motion accents, AI moments). The site may use blue more
   expressively than the app — gradients, glows, a blue "energy" motif — but keep mono dominant so it stays
   premium, not busy. Money figures shown on-site use sign+weight, not green/red (brand consistency).
-- **Typography (LOCKED, Google Fonts — same as app):** **Gabarito** for huge kinetic headlines & big numbers;
-  **Plus Jakarta Sans** for body/UI. Go BIG on Gabarito in the hero — oversized, confident, kinetic. No Inter.
+- **Typography (LOCKED, Google Fonts — same as app):** **Syne** for huge kinetic headlines & big numbers;
+  **Plus Jakarta Sans** for body/UI. Go BIG on Syne in the hero — oversized, confident, kinetic. No Inter.
 - **Numbers:** tabular; make money figures feel satisfying and alive (count-ups, tickers).
 - **Imagery:** real, relatable, **diverse** people (varied ages/looks/settings — universal, not one nationality;
   no flags) + crisp app UI mockups (phones). Avoid generic stock. Show the product a lot — this is a novel
@@ -116,7 +116,7 @@ The user wants it to *go crazy* — do all three, layered, but never at the cost
 1. **Nav (sticky, minimal):** Spry wordmark + a single **Install app / Get the app**
    CTA (device-aware, §0). Transparent over hero, solidifies on scroll.
 
-2. **HERO — bold statement + motion.** Oversized Gabarito headline: *"Your money, finally making sense."*
+2. **HERO — bold statement + motion.** Oversized Syne headline: *"Your money, finally making sense."*
    Subhead: *"No spreadsheets. No stress. Snap it, say it, or forward your bank alert — Spry does the rest."*
    Primary CTA (device-aware). Animated phone/product moment. A trust nibble ("Your money, your data — always
    yours" — universal, not geo-specific).
@@ -186,7 +186,7 @@ value. Never guilt, never jargon, never fake urgency. Example CTA microcopy:
 - Desktop MUST have a working path (email capture) — never a dead "download" that does nothing on desktop.
 - Fast on Nigerian networks; 60fps; reduced-motion fallback; accessible (contrast, alt text, keyboard).
 - **No fabricated stats/testimonials/logos** — use clearly-marked placeholders.
-- Consistent with the app brand (color, Gabarito + Plus Jakarta Sans, no green/red money, `Spry` placeholder).
+- Consistent with the app brand (color, Syne + Plus Jakarta Sans, no green/red money, `Spry` placeholder).
 
 ---
 

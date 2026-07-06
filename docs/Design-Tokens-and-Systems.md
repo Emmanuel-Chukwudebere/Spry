@@ -55,6 +55,12 @@ TOKEN                 ROLE / DESCRIPTION                                   DARK 
 --accent-press        active-press accent                                 blue-600      blue-700
 --accent-subtle       accent tint bg (AI bubbles, selected chips)         rgba(46,107,255,.16)  rgba(46,107,255,.10)
 --accent-contrast     text/icon ON an accent fill                         white         white
+[STATUS SCALES] each status = 5 roles: surface / text / border / fill / on-fill (built in Figma DS)
+success/*   goal hit, verified, positive status   surface green-900|50 · text green-300|700 · border green-700|100 · fill green-500 · on-fill white
+warning/*   gentle over-budget nudge               surface amber-900|50 · text amber-300|700 · border amber-700|100 · fill amber-500 · on-fill white
+danger/*    destructive + errors                   surface red-900|50   · text red-300|700   · border red-700|100   · fill red-500   · on-fill white
+info/*      informational (uses blue accent)       surface blue-900|50  · text blue-300|700  · border blue-700|100  · fill blue-500  · on-fill white
+(pattern: "error on error" = danger/surface bg + danger/text + danger/border; solid = danger/fill + danger/on-fill)
 --on-accent           same as accent-contrast (alias)                     white         white
 --success             goal hit, verified, success tick (icon/badge only)  green-500     #17855A
 --warning             gentle over-budget nudge (never alarm-red)          amber-500     #B37E12
@@ -81,7 +87,7 @@ focused category (not a rainbow). Never encode +/− money as green/red in chart
 
 ## 2. TYPOGRAPHY — responsive scale (mobile · tablet · desktop)
 
-**Fonts (LOCKED, Google Fonts, NO Inter):** **Gabarito** (display: headlines, hero balances, big numbers) +
+**Fonts (LOCKED, Google Fonts, NO Inter):** **Syne** (display: headlines, hero balances, big numbers) +
 **Plus Jakarta Sans** (body, UI, labels, **all money** — tabular numerals). All amounts use
 `font-variant-numeric: tabular-nums`.
 
@@ -96,19 +102,19 @@ room — NOT a desktop multi-column app). The **landing site (Framer)** uses all
 
 ```
 TOKEN        MOBILE          TABLET          DESKTOP         FAMILY / USE
-display-xl   44/48 800       56/60 800       72/76 800       Gabarito · landing hero only
-display      36/40 800       44/48 800       56/60 800       Gabarito · app hero balance, big celebration #
-h1           28/34 800       32/38 800       40/46 800       Gabarito · screen titles, section heroes
-h2           22/28 700       25/32 700       30/38 700       Gabarito · section headers
-h3           18/24 700       20/27 700       22/30 700       Gabarito · card titles
+display-xl   44/48 800       56/60 800       72/76 800       Syne · landing hero only
+display      36/40 800       44/48 800       56/60 800       Syne · app hero balance, big celebration #
+h1           28/34 800       32/38 800       40/46 800       Syne · screen titles, section heroes
+h2           22/28 700       25/32 700       30/38 700       Syne · section headers
+h3           18/24 700       20/27 700       22/30 700       Syne · card titles
 body-lg      17/26 500       18/28 500       18/28 500       Plus Jakarta · coach messages, lead paragraphs
 body         15/22 500       16/24 500       16/24 500       Plus Jakarta · default UI/body
 label        13/18 600       13/18 600       14/20 600       Plus Jakarta · nav, chips, meta, buttons
 caption      12/16 600       12/16 600       12/16 600       Plus Jakarta · eyebrows (UPPERCASE +2% tracking)
-amount-hero  use display size, Gabarito 800, tabular-nums   — the big balance number
+amount-hero  use display size, Syne 800, tabular-nums   — the big balance number
 amount       inherit context size, Plus Jakarta 600, tabular-nums — inline amounts in rows/cards
 ```
-Rules: **Gabarito for anything big/bold** (headlines + hero money); **Plus Jakarta for everything else**;
+Rules: **Syne for anything big/bold** (headlines + hero money); **Plus Jakarta for everything else**;
 **tabular-nums on every amount** so digits align in columns. Headlines 700–800, body 500, labels/buttons 600.
 Scale type UP at tablet/desktop per table; keep line-length comfortable (max ~65ch body).
 
@@ -202,7 +208,7 @@ This keeps the marketing site and the app pixel-consistent and avoids two diverg
 
 ## 7. HANDOFF CHECKLIST (both agents)
 - [ ] Install primitives + semantic tokens (§1) as theme values; components reference SEMANTICS only.
-- [ ] Load Gabarito + Plus Jakarta Sans (Google Fonts); apply the responsive scale (§2); tabular-nums on money.
+- [ ] Load Syne + Plus Jakarta Sans (Google Fonts); apply the responsive scale (§2); tabular-nums on money.
 - [ ] Money direction = sign+weight+icon, never color. Blue = brand/interactive only.
 - [ ] Liquid glass on tab bar + sheets (§3) WITH the opaque performance fallback.
 - [ ] Dark + light both resolve from semantics; dark is the hero.
