@@ -14,9 +14,15 @@
 
 import type { OwnAccount } from '@/lib/intelligence/accounts'
 import { deriveOwnerNameVariants } from '@/lib/intelligence/accounts'
+import type { EngineTxn, Budget, FxRate } from '@/lib/money'
 
 // ---------------------------------------------------------------------------
 // Minimal structural Supabase surface (kept local so tests pass a tiny fake).
+//
+// `SelectChain` is itself a PromiseLike<QueryResult> so a chain can be awaited
+// at any point (`await from(t).select().gte().lte()`), exactly like the real
+// PostgREST filter builder. eq/gte/lte/order all return the same chain type so
+// filters compose; single/maybeSingle terminate to a single row.
 // ---------------------------------------------------------------------------
 
 export interface QueryResult<T> {
@@ -27,16 +33,39 @@ export interface SingleResult<T> {
   data: T | null
   error: { message?: string; code?: string } | null
 }
-export interface SelectChain {
-  eq: (column: string, value: unknown) => SelectChain & PromiseLike<QueryResult<Record<string, unknown>>>
+export interface SelectChain
+  extends PromiseLike<QueryResult<Record<string, unknown>>> {
+  eq: (column: string, value: unknown) => SelectChain
+  gte: (column: string, value: unknown) => SelectChain
+  lte: (column: string, value: unknown) => SelectChain
+  order: (column: string, opts?: { ascending?: boolean }) => SelectChain
   single: () => Promise<SingleResult<Record<string, unknown>>>
   maybeSingle: () => Promise<SingleResult<Record<string, unknown>>>
 }
 export interface QueryTableBuilder {
-  select: (columns?: string) => SelectChain & PromiseLike<QueryResult<Record<string, unknown>>>
+  select: (columns?: string) => SelectChain
+}
+/** Write surface (goals create/update) — insert/update terminate to one row. */
+export interface WriteSelectBuilder {
+  single: () => Promise<SingleResult<Record<string, unknown>>>
+}
+export interface WriteInsertBuilder {
+  select: (columns?: string) => WriteSelectBuilder
+}
+export interface WriteUpdateBuilder {
+  eq: (column: string, value: unknown) => WriteUpdateBuilder & {
+    select: (columns?: string) => WriteSelectBuilder
+  }
+}
+export interface WriteTableBuilder extends QueryTableBuilder {
+  insert: (values: Record<string, unknown>) => WriteInsertBuilder
+  update: (values: Record<string, unknown>) => WriteUpdateBuilder
 }
 export interface QuerySupabaseClient {
   from: (table: string) => QueryTableBuilder
+}
+export interface WriteSupabaseClient {
+  from: (table: string) => WriteTableBuilder
 }
 
 // ---------------------------------------------------------------------------
@@ -127,4 +156,253 @@ export async function getIngestContext(
   const timezone = timezoneForCountry(country)
 
   return { ownAccounts, categories, timezone }
+}
+
+// ===========================================================================
+// R10 — Analytics / insights reads (RLS-scoped).
+//
+// Every read below goes through the request-scoped client, so RLS
+// (`auth.uid() = user_id`) is the ONLY tenant boundary — we never pass a
+// service role and never trust a caller-supplied user_id. On a read error we
+// throw a generic Error (the route wraps it into a friendly 500) rather than
+// silently returning wrong money.
+// ===========================================================================
+
+/**
+ * An insight transaction: the EngineTxn shape the money engine consumes, plus
+ * the identity fields (id/merchant/counterparty/accountId) that the recurring
+ * detector and client rows need. It IS assignable to EngineTxn, so it can be
+ * passed straight into rollupByCategory/periodTotals/etc.
+ */
+export interface QueriedTxn extends EngineTxn {
+  id: string
+  merchant: string | null
+  counterparty: string | null
+  accountId: string | null
+}
+
+/** Raise a generic error on a failed read (no leak of DB internals to callers). */
+function throwOnError(
+  table: string,
+  error: { message?: string; code?: string } | null,
+): void {
+  if (error) {
+    throw new Error(`query ${table} failed: ${error.code ?? error.message ?? 'unknown'}`)
+  }
+}
+
+/** Fetch the user's categories as an id→name map (RLS-scoped). */
+async function categoryNameMap(
+  supabase: QuerySupabaseClient,
+): Promise<Map<string, string>> {
+  const res = await supabase.from('categories').select('id, name')
+  throwOnError('categories', res.error)
+  const map = new Map<string, string>()
+  for (const row of res.data ?? []) {
+    const r = row as { id?: string; name?: string }
+    if (r.id) map.set(r.id, r.name ?? '')
+  }
+  return map
+}
+
+/**
+ * Transactions whose `occurred_on` falls in the inclusive [from, to] window,
+ * mapped to QueriedTxn (EngineTxn-shaped). Category NAME is resolved from the
+ * user's categories (no FK/embedded join exists, so we map in code — same
+ * approach as getIngestContext). RLS scopes rows to the caller.
+ *
+ * `from`/`to` are YYYY-MM-DD (inclusive). Omit either for an open bound.
+ */
+export async function getTransactionsInRange(
+  supabase: QuerySupabaseClient,
+  range: { from?: string; to?: string } = {},
+): Promise<QueriedTxn[]> {
+  const names = await categoryNameMap(supabase)
+
+  let chain = supabase
+    .from('transactions')
+    .select(
+      'id, amount_cents, currency, type, category_id, is_transfer, occurred_on, merchant, counterparty, account_id',
+    )
+  if (range.from !== undefined) chain = chain.gte('occurred_on', range.from)
+  if (range.to !== undefined) chain = chain.lte('occurred_on', range.to)
+
+  const res = await chain
+  throwOnError('transactions', res.error)
+
+  return (res.data ?? []).map((row) => {
+    const r = row as {
+      id: string
+      amount_cents: number
+      currency?: string | null
+      type: 'income' | 'expense'
+      category_id?: string | null
+      is_transfer?: boolean | null
+      occurred_on: string
+      merchant?: string | null
+      counterparty?: string | null
+      account_id?: string | null
+    }
+    const categoryId = r.category_id ?? null
+    return {
+      id: r.id,
+      amountCents: r.amount_cents,
+      currency: r.currency ?? 'NGN',
+      type: r.type,
+      categoryId,
+      categoryName: categoryId ? (names.get(categoryId) ?? null) : null,
+      isTransfer: r.is_transfer === true,
+      occurredOn: r.occurred_on,
+      merchant: r.merchant ?? null,
+      counterparty: r.counterparty ?? null,
+      accountId: r.account_id ?? null,
+    }
+  })
+}
+
+/**
+ * Budgets for a given YYYY-MM month, mapped to the engine's Budget shape
+ * (categoryId, monthYYYYMM, limitCents). RLS-scoped.
+ */
+export async function getBudgets(
+  supabase: QuerySupabaseClient,
+  month: string,
+): Promise<Budget[]> {
+  const res = await supabase
+    .from('budgets')
+    .select('category_id, month, limit_cents')
+    .eq('month', month)
+  throwOnError('budgets', res.error)
+  return (res.data ?? []).map((row) => {
+    const r = row as { category_id: string; month: string; limit_cents: number }
+    return {
+      categoryId: r.category_id,
+      monthYYYYMM: r.month,
+      limitCents: r.limit_cents,
+    }
+  })
+}
+
+/** A goal as returned to the client (integer cents; client formats). */
+export interface GoalRow {
+  id: string
+  name: string
+  targetCents: number
+  savedCents: number
+  targetDate: string | null
+  createdAt: string | null
+}
+
+/** All of the user's goals (RLS-scoped), newest first. */
+export async function getGoals(
+  supabase: QuerySupabaseClient,
+): Promise<GoalRow[]> {
+  const res = await supabase
+    .from('goals')
+    .select('id, name, target_cents, saved_cents, target_date, created_at')
+    .order('created_at', { ascending: false })
+  throwOnError('goals', res.error)
+  return (res.data ?? []).map(mapGoalRow)
+}
+
+function mapGoalRow(row: Record<string, unknown>): GoalRow {
+  const r = row as {
+    id: string
+    name: string
+    target_cents: number
+    saved_cents?: number | null
+    target_date?: string | null
+    created_at?: string | null
+  }
+  return {
+    id: r.id,
+    name: r.name,
+    targetCents: r.target_cents,
+    savedCents: r.saved_cents ?? 0,
+    targetDate: r.target_date ?? null,
+    createdAt: r.created_at ?? null,
+  }
+}
+
+/**
+ * FX rates whose `quote` currency matches the requested one, mapped to the
+ * engine's FxRate shape. Shared reference data (no user_id); RLS lets any
+ * authenticated user read.
+ */
+export async function getFxRates(
+  supabase: QuerySupabaseClient,
+  quote: string,
+): Promise<FxRate[]> {
+  const res = await supabase
+    .from('fx_rates')
+    .select('base, quote, rate_cents')
+    .eq('quote', quote)
+  throwOnError('fx_rates', res.error)
+  return (res.data ?? []).map((row) => {
+    const r = row as { base: string; quote: string; rate_cents: number }
+    return { base: r.base, quote: r.quote, rateCents: r.rate_cents }
+  })
+}
+
+/** The caller's profile currency (defaults to NGN when absent). */
+export async function getProfileCurrency(
+  supabase: QuerySupabaseClient,
+): Promise<string> {
+  const res = await supabase.from('profiles').select('currency').maybeSingle()
+  const currency = (res.data as { currency?: string | null } | null)?.currency
+  return currency ?? 'NGN'
+}
+
+// --- Goal writes (RLS-scoped; user_id stamped by the caller) -----------------
+
+/** Insert a goal and return the created row. */
+export async function createGoal(
+  supabase: WriteSupabaseClient,
+  userId: string,
+  input: { name: string; targetCents: number; savedCents?: number; targetDate?: string | null },
+): Promise<GoalRow> {
+  const res = await supabase
+    .from('goals')
+    .insert({
+      user_id: userId,
+      name: input.name,
+      target_cents: input.targetCents,
+      saved_cents: input.savedCents ?? 0,
+      target_date: input.targetDate ?? null,
+    })
+    .select('id, name, target_cents, saved_cents, target_date, created_at')
+    .single()
+  throwOnError('goals', res.error)
+  if (!res.data) throw new Error('createGoal: no row returned')
+  return mapGoalRow(res.data)
+}
+
+/**
+ * Update a goal by id (RLS ensures the row belongs to the caller — a non-owner
+ * id simply matches no row). Only provided fields are written.
+ */
+export async function updateGoal(
+  supabase: WriteSupabaseClient,
+  id: string,
+  patch: { name?: string; targetCents?: number; savedCents?: number; targetDate?: string | null },
+): Promise<GoalRow | null> {
+  const values: Record<string, unknown> = {}
+  if (patch.name !== undefined) values.name = patch.name
+  if (patch.targetCents !== undefined) values.target_cents = patch.targetCents
+  if (patch.savedCents !== undefined) values.saved_cents = patch.savedCents
+  if (patch.targetDate !== undefined) values.target_date = patch.targetDate
+
+  const res = await supabase
+    .from('goals')
+    .update(values)
+    .eq('id', id)
+    .select('id, name, target_cents, saved_cents, target_date, created_at')
+    .single()
+  if (res.error) {
+    // PGRST116 = "no rows" from .single() when the id matched nothing (RLS or
+    // wrong id). That's a not-found, not a server error.
+    if (res.error.code === 'PGRST116') return null
+    throwOnError('goals', res.error)
+  }
+  return res.data ? mapGoalRow(res.data) : null
 }
