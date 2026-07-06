@@ -98,25 +98,41 @@ room — NOT a desktop multi-column app). The **landing site (Framer)** uses all
 
 **Breakpoints:** mobile `<640px` · tablet `640–1024px` · desktop `>1024px`.
 
-### 2.1 Type scale (px / line-height / weight / family)
+### 2.1 Type scale — comprehensive, breakpoint-aware (22 tokens × 3 breakpoints = 66 styles)
+
+Columns are **size/line-height** in px. Weight & family fixed per token (rightmost). Letter-spacing (tracking)
+in %; UPPER = uppercased. In Figma these exist as text styles named `Mobile/…`, `Tablet/…`, `Desktop/…`
+(e.g. `Mobile/Heading/H1`). In Tailwind, implement per breakpoint (`text-[..]`/responsive variants) — never hardcode.
 
 ```
-TOKEN        MOBILE          TABLET          DESKTOP         FAMILY / USE
-display-xl   44/48 800       56/60 800       72/76 800       Syne · landing hero only
-display      36/40 800       44/48 800       56/60 800       Syne · app hero balance, big celebration #
-h1           28/34 800       32/38 800       40/46 800       Syne · screen titles, section heroes
-h2           22/28 700       25/32 700       30/38 700       Syne · section headers
-h3           18/24 700       20/27 700       22/30 700       Syne · card titles
-body-lg      17/26 500       18/28 500       18/28 500       Plus Jakarta · coach messages, lead paragraphs
-body         15/22 500       16/24 500       16/24 500       Plus Jakarta · default UI/body
-label        13/18 600       13/18 600       14/20 600       Plus Jakarta · nav, chips, meta, buttons
-caption      12/16 600       12/16 600       12/16 600       Plus Jakarta · eyebrows (UPPERCASE +2% tracking)
-amount-hero  use display size, Syne 800, tabular-nums   — the big balance number
-amount       inherit context size, Plus Jakarta 600, tabular-nums — inline amounts in rows/cards
+TOKEN            MOBILE     TABLET     DESKTOP    WT   TRACK  FAMILY · USE
+Display/2XL       40/44      56/60      76/80     800  -2%    Syne · landing MEGA hero only
+Display/XL        36/40      48/52      64/68     800  -2%    Syne · landing hero / big marketing #
+Display/L         30/36      38/44      52/58     800  -1%    Syne · APP hero balance, celebration #
+Heading/H1        26/32      30/38      40/46     800  -1%    Syne · screen titles, section heroes
+Heading/H2        22/28      26/32      32/40     700  -0.5%  Syne · section headers
+Heading/H3        18/24      20/28      24/32     700   0     Syne · card titles
+Heading/H4        16/22      17/24      20/28     600   0     Syne · sub-card / group titles
+Title             16/22      16/22      18/26     700   0     Plus Jakarta · list/section titles (body-family)
+Body/Large        17/26      18/28      18/28     500   0     Plus Jakarta · coach messages, lead paragraphs
+Body/Base         15/22      16/24      16/24     400   0     Plus Jakarta · default UI/body
+Body/Small        13/18      14/20      14/20     400   0     Plus Jakarta · secondary/dense body
+Label/Large       15/20      15/20      16/22     600   0     Plus Jakarta · large buttons
+Label/Base        13/18      13/18      14/20     600   0     Plus Jakarta · buttons, nav, chips
+Label/Small       12/16      12/16      12/16     600  +0.5%  Plus Jakarta · small chips/tags
+Caption           12/16      12/16      12/16     500   0     Plus Jakarta · meta, timestamps, helper
+Overline          11/14      11/14      12/16     600  +8%    Plus Jakarta · eyebrows (UPPER)
+Link              15/22      16/24      16/24     600   0     Plus Jakarta · inline links (color = --accent)
+Amount/Hero       36/40      44/48      56/60     800  -1%    Syne · big balance (tabular-nums)
+Amount/Large      22/28      24/30      28/34     700   0     Syne · stat cards (tabular-nums)
+Amount/Base       15/22      16/24      16/24     600   0     Plus Jakarta · txn rows (tabular-nums)
+Amount/Small      13/18      13/18      14/20     600   0     Plus Jakarta · dense/meta amounts (tabular-nums)
+Code/Mono         13/20      13/20      13/20     500   0     Plus Jakarta* · refs/session-ids (*swap to a mono if one is added)
 ```
-Rules: **Syne for anything big/bold** (headlines + hero money); **Plus Jakarta for everything else**;
-**tabular-nums on every amount** so digits align in columns. Headlines 700–800, body 500, labels/buttons 600.
-Scale type UP at tablet/desktop per table; keep line-length comfortable (max ~65ch body).
+Rules: **Syne** for display/headings/hero+large amounts; **Plus Jakarta Sans** for everything else. **tabular-nums
+on EVERY amount** (all `Amount/*`) so digits align in columns. Scale UP at tablet/desktop per table; keep body
+line-length ≤ ~65ch. Weights: Syne ExtraBold(800)/Bold(700)/SemiBold(600); Jakarta Bold/SemiBold(600)/Medium(500)/Regular(400).
+**Bind to the text styles / responsive tokens — never hardcode sizes.**
 
 ---
 
