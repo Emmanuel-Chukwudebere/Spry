@@ -92,6 +92,7 @@ export interface RawCapture {
  */
 export interface PreparedTxn {
   userId: string
+  accountId: string | null
   amountCents: number
   currency: string
   type: 'income' | 'expense'
@@ -136,6 +137,8 @@ export interface IngestContext {
   today: string
   /** Confidence gate; defaults to DEFAULT_AUTO_SAVE_THRESHOLD (0.85). */
   autoSaveThreshold?: number
+  /** User's timezone (IANA, e.g. 'Africa/Lagos') for occurredOn date extraction; defaults to 'Africa/Lagos'. */
+  timezone?: string
 }
 
 type TextExtractor = (
@@ -173,6 +176,24 @@ export interface IngestResult {
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------
+
+/**
+ * Convert an ISO 8601 timestamp to YYYY-MM-DD in the given IANA timezone.
+ * If the input is already a bare YYYY-MM-DD (length 10), return it as-is.
+ * Pure/deterministic; uses Intl.DateTimeFormat (locale en-CA → YYYY-MM-DD).
+ */
+function isoToLocalDate(iso: string, timeZone: string): string {
+  if (iso.length === 10 && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    return iso
+  }
+  const dt = new Date(iso)
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(dt)
+}
 
 /**
  * Map a category NAME (from the model) to a category id in the user's list.
@@ -237,6 +258,7 @@ export async function ingest(
   } = deps
 
   const threshold = ctx.autoSaveThreshold ?? DEFAULT_AUTO_SAVE_THRESHOLD
+  const timezone = ctx.timezone ?? 'Africa/Lagos'
   const extractCtx = toExtractContext(ctx)
 
   // --- Step 1: route by channel to the right extractor ---
@@ -332,13 +354,14 @@ export async function ingest(
 
     return {
       userId: raw.userId,
+      accountId: null,
       amountCents: ex.amount_cents,
       currency: ex.currency,
       type,
       categoryId,
       counterparty: ex.counterparty,
       merchant: ex.counterparty,
-      occurredOn: ex.occurred_at.slice(0, 10),
+      occurredOn: isoToLocalDate(ex.occurred_at, timezone),
       source: raw.channel,
       isTransfer: ann.isTransfer,
       transferGroupId: ann.transferGroupId,

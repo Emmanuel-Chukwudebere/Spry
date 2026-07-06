@@ -368,7 +368,68 @@ describe('ingest — persistence delegation', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 9. Channel routing + input validation (guards)
+// 9. Self-transfer-uncertain routing: unpaired single leg → review even at high confidence
+// ---------------------------------------------------------------------------
+
+describe('ingest — self-transfer-uncertain routing', () => {
+  it('routes a single high-conf leg with self-transfer signal to pending when unpaired', async () => {
+    // A single leg, high confidence, counterparty matches own account → self-transfer signal
+    // but NO opposite leg in batch → no pairing → uncertain. Must route to review.
+    const leg = makeExtracted({
+      direction: 'debit',
+      amount_cents: 500_000,
+      counterparty: 'CHUKWUDEBERE EMMANUEL ONYINYECHI', // matches OWNER_NAMES
+      confidence: 0.95, // above threshold
+      occurred_at: '2026-07-02T14:00:00+01:00',
+    })
+    const raw: RawCapture = { userId: 'u', channel: 'sms', rawText: 't' }
+    const result = await ingest(raw, BASE_CTX, textDeps([leg]))
+
+    expect(result.prepared).toHaveLength(1)
+    expect(result.prepared[0].confidence).toBe(0.95)
+    expect(result.prepared[0].isTransfer).toBe(false) // NOT paired
+    expect(result.prepared[0].reviewStatus).toBe('pending') // conservative: force review
+    expect(result.autoSaved).toHaveLength(0)
+    expect(result.pending).toHaveLength(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 10. occurredOn timezone conversion — near-midnight cross-tz case
+// ---------------------------------------------------------------------------
+
+describe('ingest — occurredOn timezone conversion', () => {
+  it('converts occurred_at to the user timezone for occurredOn extraction', async () => {
+    // 2026-07-02T23:30:00-05:00 (CDT) → Africa/Lagos (WAT, +01:00) → 2026-07-03 (next day)
+    const t = makeExtracted({
+      direction: 'debit',
+      amount_cents: 10_000,
+      counterparty: 'MERCHANT',
+      occurred_at: '2026-07-02T23:30:00-05:00', // 23:30 in CDT → 05:30 next day in WAT
+      confidence: 0.9,
+    })
+    const raw: RawCapture = { userId: 'u', channel: 'sms', rawText: 't' }
+    const ctx: IngestContext = { ...BASE_CTX, timezone: 'Africa/Lagos' }
+    const result = await ingest(raw, ctx, textDeps([t]))
+
+    expect(result.prepared).toHaveLength(1)
+    expect(result.prepared[0].occurredOn).toBe('2026-07-03') // next day in WAT
+  })
+
+  it('returns a bare YYYY-MM-DD occurred_at as-is', async () => {
+    const t = makeExtracted({
+      occurred_at: '2026-07-05', // bare date, no time/tz
+      confidence: 0.9,
+    })
+    const raw: RawCapture = { userId: 'u', channel: 'sms', rawText: 't' }
+    const result = await ingest(raw, BASE_CTX, textDeps([t]))
+
+    expect(result.prepared[0].occurredOn).toBe('2026-07-05')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 11. Channel routing + input validation (guards)
 // ---------------------------------------------------------------------------
 
 describe('ingest — channel routing', () => {
