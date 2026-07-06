@@ -20,3 +20,8 @@ BarTrend · DonutSpend · LineProjection · Sparkline
 EmptyState · ErrorState · OfflineBanner · PaywallSheet (blurred preview) · UpgradePrompt (inline)
 
 NOTE: docs page currently uses hardcoded hex — REBUILD bound to variables/styles when resuming (owner: nothing hardcoded even in docs).
+
+## Figma DS build status (2026-07-06)
+DONE in Figma: 44 primitive color vars · 38 semantic tokens ×2 (Light+Dark, incl status scales surface/text/border/fill/on-fill) · 66 text styles (22 tokens × mobile/tablet/desktop) · 44-swatch palette via `variables visualize`.
+GOTCHA: figma-cli Safe Mode TRUNCATES long multi-node `run`/`eval` scripts — only the tool's OWN batched commands (`variables visualize`) and atomic single-node evals persist reliably. Daemon `restart` drops the Safe-Mode plugin (must re-run FigCli). For the custom bound docs frame + components: use Yolo mode (if 9222 opens) OR the tool's native batch commands OR atomic calls. Set text fontName BEFORE characters (Inter default is unloaded → silent fail).
+NEXT (deferred): bound swatch+specimen docs frame; component library (tiers 1-6).
