@@ -353,6 +353,36 @@ export async function getProfileCurrency(
   return currency ?? 'NGN'
 }
 
+/** The caller's profile country (ISO code, defaults to NG when absent). RLS-scoped. */
+export async function getProfileCountry(
+  supabase: QuerySupabaseClient,
+): Promise<string> {
+  const res = await supabase.from('profiles').select('country').maybeSingle()
+  const country = (res.data as { country?: string | null } | null)?.country
+  return country ?? 'NG'
+}
+
+/** Ids of the caller's tax-deductible transactions in [from,to]. RLS-scoped.
+ *  Used by the R11 tax estimator to know which expenses reduce chargeable income. */
+export async function getDeductibleTxnIds(
+  supabase: QuerySupabaseClient,
+  range: { from?: string; to?: string } = {},
+): Promise<Set<string>> {
+  let chain = supabase
+    .from('transactions')
+    .select('id, tax_deductible, occurred_on')
+  if (range.from !== undefined) chain = chain.gte('occurred_on', range.from)
+  if (range.to !== undefined) chain = chain.lte('occurred_on', range.to)
+  const res = await chain
+  throwOnError('transactions', res.error)
+  const ids = new Set<string>()
+  for (const row of res.data ?? []) {
+    const r = row as { id?: string; tax_deductible?: boolean | null }
+    if (r.id && r.tax_deductible === true) ids.add(r.id)
+  }
+  return ids
+}
+
 // --- Goal writes (RLS-scoped; user_id stamped by the caller) -----------------
 
 /** Insert a goal and return the created row. */
