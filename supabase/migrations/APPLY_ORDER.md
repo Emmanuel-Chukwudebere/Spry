@@ -32,3 +32,7 @@ Applied to fkxqkfsfewukknkgkiiy on 2026-07-06.
     in a txn). Adds profiles.plan_period + profiles.plan_renews_at, the usage_counters table
     (+ owner-only RLS), and the increment_usage RPC (SECURITY INVOKER, search_path pinned).
 R-PRICE authored 2026-07-08 — NOT yet applied live.
+
+9. enum plan values plus/pro/premium — execute_sql (NON-transactional), BEFORE 0007
+10. 0007_plans_entitlements.sql (rest: profile cols, usage_counters+RLS, increment_usage RPC) — apply_migration
+Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. Advisors clean of R-PRICE issues (increment_usage search_path pinned).
