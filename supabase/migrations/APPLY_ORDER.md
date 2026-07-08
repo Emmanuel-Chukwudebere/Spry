@@ -36,3 +36,10 @@ R-PRICE authored 2026-07-08 — NOT yet applied live.
 9. enum plan values plus/pro/premium — execute_sql (NON-transactional), BEFORE 0007
 10. 0007_plans_entitlements.sql (rest: profile cols, usage_counters+RLS, increment_usage RPC) — apply_migration
 Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. Advisors clean of R-PRICE issues (increment_usage search_path pinned).
+
+11. 0008_jobs.sql — apply_migration (FULLY TRANSACTIONAL — no ALTER TYPE, so one shot; the
+    fx_rates dedup DELETE runs in the same txn before the unique index). Adds detected_subscriptions,
+    nudges, monthly_summaries (owner-READ RLS + nudges owner-UPDATE; NO authenticated insert/delete —
+    the R13 service-role cron sweeps are the only writers) and the fx_rates (base,quote) unique index.
+Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. All 3 new tables RLS-enabled; advisors clean of new
+issues (only pre-existing vector-in-public + rls_auto_enable WARNs remain).
