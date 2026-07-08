@@ -33,6 +33,14 @@ import {
   type CoachHistoryMessage,
 } from './agent'
 import type { ToolContext } from './tools'
+import {
+  checkRateLimit as checkRateLimitImpl,
+  type RateLimitResult,
+} from '@/lib/ingest/ratelimit'
+import {
+  rateLimitDepsFor,
+  type EnforceSupabaseClient,
+} from '@/lib/billing/enforce'
 
 // ---------------------------------------------------------------------------
 // Types + injectable deps
@@ -51,6 +59,15 @@ export interface CoachDeps {
   agentDeps?: AgentDeps
   /** ToolContext seams (queries / tax / clock) forwarded into the agent's ctx. */
   toolContext?: Partial<Pick<ToolContext, 'queries' | 'estimateTaxForUser' | 'getDeductibleTxnIds'>>
+  /**
+   * Per-day chat-cap seam (R-PRICE chatPerDay). Defaults to the real
+   * entitlements + usage-counter check bound to the request's RLS client; tests
+   * inject a fake. May be sync or async — the handler always `await`s it.
+   */
+  checkRateLimit?: (
+    userId: string,
+    metric: 'chat',
+  ) => RateLimitResult | Promise<RateLimitResult>
   /** Injected clock for deterministic tool defaults. */
   now?: () => Date
 }
@@ -132,7 +149,26 @@ export async function handleChat(request: Request, deps: CoachDeps = {}): Promis
   const user = data?.user ?? null
   if (!user) return json(401, { error: 'unauthorized' })
 
-  // R-PRICE HOOK: per-day chat-cap (chatPerDay) check goes here → 402 upgrade_required.
+  // --- R-PRICE: per-day chat-cap (chatPerDay). Over the cap → 402 upgrade_required
+  //     with the tier that lifts it, so the UI can render the right upsell. ---
+  const checkRateLimit =
+    deps.checkRateLimit ??
+    ((userId: string, metric: 'chat') =>
+      checkRateLimitImpl(
+        userId,
+        metric,
+        rateLimitDepsFor(supabase as unknown as EnforceSupabaseClient),
+      ))
+  const rl = await checkRateLimit(user.id, 'chat')
+  if (!rl.ok) {
+    return json(402, {
+      error: 'upgrade_required',
+      feature: 'chatPerDay',
+      currentPlan: rl.currentPlan,
+      requiredPlan: rl.requiredPlan,
+      ...(rl.retryAfter !== undefined ? { retryAfter: rl.retryAfter } : {}),
+    })
+  }
 
   // --- 2. Parse + validate body ---
   let parsed: { message: string; history: CoachHistoryMessage[] }

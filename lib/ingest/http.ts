@@ -41,9 +41,13 @@ import {
   type QuerySupabaseClient,
 } from '@/lib/db/queries'
 import {
-  checkRateLimit as defaultCheckRateLimit,
+  checkRateLimit as checkRateLimitImpl,
   type RateLimitResult,
 } from './ratelimit'
+import {
+  rateLimitDepsFor,
+  type EnforceSupabaseClient,
+} from '@/lib/billing/enforce'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -94,7 +98,15 @@ export interface CaptureDeps {
     userId: string,
     result: IngestResult,
   ) => Promise<PersistResult>
-  checkRateLimit?: (userId: string, metric: 'ingest') => RateLimitResult
+  /**
+   * Rate-limit seam. Defaults to the real entitlements + usage-counter check
+   * (R-PRICE) bound to the request-scoped RLS client. Tests inject a fake. May
+   * be sync or async — the handler always `await`s it.
+   */
+  checkRateLimit?: (
+    userId: string,
+    metric: 'ingest',
+  ) => RateLimitResult | Promise<RateLimitResult>
   /** Pipeline deps (injected extractors in tests; undefined → real Mistral). */
   pipelineDeps?: PipelineDeps
   /** Injected clock for deterministic `today`. */
@@ -143,7 +155,6 @@ export async function handleCapture(
     getIngestContext = defaultGetIngestContext,
     ingest = defaultIngest,
     persistIngest = defaultPersistIngest,
-    checkRateLimit = defaultCheckRateLimit,
     pipelineDeps,
     now = () => new Date(),
   } = deps
@@ -156,13 +167,24 @@ export async function handleCapture(
     return json(401, { error: 'unauthorized' })
   }
 
-  // --- 2. Rate-limit seam (R-PRICE fills this in; stub allows for now) ---
-  const rl = checkRateLimit(user.id, 'ingest')
+  // --- 2. Rate-limit seam (R-PRICE: aiParsesPerMonth entitlement + counter) ---
+  // Default binds the real check to this request's RLS client; tests inject a fake.
+  const checkRateLimit =
+    deps.checkRateLimit ??
+    ((userId: string, metric: 'ingest') =>
+      checkRateLimitImpl(
+        userId,
+        metric,
+        rateLimitDepsFor(supabase as unknown as EnforceSupabaseClient),
+      ))
+  const rl = await checkRateLimit(user.id, 'ingest')
   if (!rl.ok) {
     return json(429, {
       error: 'rate_limited',
       message: 'You have hit your capture limit. Please try again later.',
       ...(rl.retryAfter !== undefined ? { retryAfter: rl.retryAfter } : {}),
+      ...(rl.currentPlan !== undefined ? { currentPlan: rl.currentPlan } : {}),
+      ...(rl.requiredPlan !== undefined ? { requiredPlan: rl.requiredPlan } : {}),
     })
   }
 

@@ -19,3 +19,16 @@ manual,nl,voice,receipt,sms,whatsapp; 0 tables with RLS disabled; handle_new_use
 7. 0005_dedup_index.sql — apply_migration
 8. 0006_match_category_learning.sql — apply_migration, then ALTER FUNCTION ... SET search_path=public (advisor fix)
 Applied to fkxqkfsfewukknkgkiiy on 2026-07-06.
+
+9. **plan enum values (NON-transactional, via execute_sql, NOT apply_migration):**
+   `alter type plan add value if not exists 'plus';`
+   `alter type plan add value if not exists 'pro';`
+   `alter type plan add value if not exists 'premium';`
+   (Legacy 'free' + 'paid' already exist; 'paid' STAYS as a legacy value — do NOT remove.
+   Like tx_source in step 3, these ADD VALUEs cannot run in a txn. Do NOT wrap in
+   DO/exception blocks — that swallows the txn error.)
+10. 0007_plans_entitlements.sql — apply_migration (the three ALTER TYPE lines above are
+    already applied in step 9; the file documents them as a comment, does NOT re-run them
+    in a txn). Adds profiles.plan_period + profiles.plan_renews_at, the usage_counters table
+    (+ owner-only RLS), and the increment_usage RPC (SECURITY INVOKER, search_path pinned).
+R-PRICE authored 2026-07-08 — NOT yet applied live.

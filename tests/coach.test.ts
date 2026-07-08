@@ -250,9 +250,16 @@ describe('handleChat — route (fakes)', () => {
       body: JSON.stringify(body),
     })
 
+  // R-PRICE: chat is a per-day rate-limit (chatPerDay), NOT a feature gate. The
+  // route now calls checkRateLimit before parsing; inject an ok seam so the
+  // existing behavioral tests exercise auth/parse/agent as before. Dedicated
+  // cap tests below assert the 429/402-style path.
+  const okChat = async () => ({ ok: true as const, currentPlan: 'free' as const })
+
   it('401 when unauthenticated', async () => {
     const res = await handleChat(req({ message: 'hi' }), {
       createClient: async () => authed(null) as never,
+      checkRateLimit: okChat,
     })
     expect(res.status).toBe(401)
   })
@@ -261,6 +268,7 @@ describe('handleChat — route (fakes)', () => {
     const res = await handleChat(req({ message: '   ' }), {
       createClient: async () => authed('u1') as never,
       answer: vi.fn(),
+      checkRateLimit: okChat,
     })
     expect(res.status).toBe(400)
   })
@@ -274,6 +282,7 @@ describe('handleChat — route (fakes)', () => {
     const res = await handleChat(badReq, {
       createClient: async () => authed('u1') as never,
       answer: vi.fn(),
+      checkRateLimit: okChat,
     })
     expect(res.status).toBe(400)
   })
@@ -282,6 +291,7 @@ describe('handleChat — route (fakes)', () => {
     const res = await handleChat(req({ message: 'hi', history: [{ role: 'bogus', content: 'x' }] }), {
       createClient: async () => authed('u1') as never,
       answer: vi.fn(),
+      checkRateLimit: okChat,
     })
     expect(res.status).toBe(400)
   })
@@ -291,6 +301,7 @@ describe('handleChat — route (fakes)', () => {
     const res = await handleChat(req({ message: 'How am I doing?' }), {
       createClient: async () => authed('session-user') as never,
       answer: fakeAnswer as never,
+      checkRateLimit: okChat,
     })
     expect(res.status).toBe(200)
     const body = await res.json()
@@ -306,6 +317,7 @@ describe('handleChat — route (fakes)', () => {
     await handleChat(req({ message: 'hi', userId: 'attacker' }), {
       createClient: async () => authed('session-user') as never,
       answer: fakeAnswer as never,
+      checkRateLimit: okChat,
     })
     const ctxArg = fakeAnswer.mock.calls[0][2] as ToolContext
     expect(ctxArg.userId).toBe('session-user')
@@ -318,9 +330,34 @@ describe('handleChat — route (fakes)', () => {
     const res = await handleChat(req({ message: 'hi' }), {
       createClient: async () => authed('u1') as never,
       answer: boom as never,
+      checkRateLimit: okChat,
     })
     expect(res.status).toBe(500)
     const text = await res.text()
     expect(text).not.toContain('SECRET_INTERNAL_DETAIL_xyz')
+  })
+
+  it('402 upgrade_required when a free user is over the daily chat cap (agent NOT run)', async () => {
+    const fakeAnswer = vi.fn()
+    const res = await handleChat(req({ message: 'hi' }), {
+      createClient: async () => authed('u1') as never,
+      answer: fakeAnswer as never,
+      // over the free chatPerDay cap → blocked with the tier that lifts it
+      checkRateLimit: async () => ({
+        ok: false as const,
+        currentPlan: 'free' as const,
+        requiredPlan: 'plus' as const,
+        retryAfter: 3600,
+      }),
+    })
+    expect(res.status).toBe(402)
+    const body = await res.json()
+    expect(body).toMatchObject({
+      error: 'upgrade_required',
+      feature: 'chatPerDay',
+      currentPlan: 'free',
+      requiredPlan: 'plus',
+    })
+    expect(fakeAnswer).not.toHaveBeenCalled()
   })
 })

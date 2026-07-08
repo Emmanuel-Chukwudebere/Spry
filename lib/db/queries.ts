@@ -362,6 +362,46 @@ export async function getProfileCountry(
   return country ?? 'NG'
 }
 
+/**
+ * The caller's RAW profile plan value (the DB enum string, may be legacy 'paid').
+ * Returns null when absent — callers normalize via billing/entitlements. RLS-scoped.
+ */
+export async function getProfilePlan(
+  supabase: QuerySupabaseClient,
+): Promise<string | null> {
+  const res = await supabase.from('profiles').select('plan').maybeSingle()
+  const plan = (res.data as { plan?: string | null } | null)?.plan
+  return plan ?? null
+}
+
+/**
+ * Set a user's plan (+ optional billing period / renewal). R-PRICE billing writer.
+ *
+ * SECURITY: a Paystack webhook has NO user session, so it cannot use the normal
+ * RLS anon client — the owner-only `profiles` policy (auth.uid() = id) would
+ * reject the write. In production this MUST run under the SERVICE ROLE (or a
+ * signed, verified mapping), and the caller MUST have verified the Paystack
+ * signature first. This helper only performs the update; wiring a real
+ * service-role client is a deliberate TODO in the webhook stub, NOT done here.
+ */
+export async function setPlan(
+  supabase: WriteSupabaseClient,
+  userId: string,
+  plan: string,
+  period: 'monthly' | 'annual' | null = null,
+  renewsAt: string | null = null,
+): Promise<void> {
+  const res = await supabase
+    .from('profiles')
+    .update({ plan, plan_period: period, plan_renews_at: renewsAt })
+    .eq('id', userId)
+    .select('id')
+    .single()
+  if (res.error && res.error.code !== 'PGRST116') {
+    throwOnError('profiles', res.error)
+  }
+}
+
 /** Ids of the caller's tax-deductible transactions in [from,to]. RLS-scoped.
  *  Used by the R11 tax estimator to know which expenses reduce chargeable income. */
 export async function getDeductibleTxnIds(

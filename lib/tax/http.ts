@@ -23,6 +23,9 @@ import {
   type QuerySupabaseClient,
 } from '@/lib/db/queries'
 import { estimateTaxForUser, UnsupportedCountryError } from './service'
+import { readPlan, type EnforceSupabaseClient } from '@/lib/billing/enforce'
+import { requireFeature } from '@/lib/billing/gate'
+import type { Plan } from '@/lib/billing/entitlements'
 
 export interface TaxSupabaseClient {
   auth: { getUser: () => Promise<{ data: { user: { id: string } | null } }> }
@@ -35,6 +38,8 @@ export interface TaxDeps {
   now?: () => Date
   // Injected service seam (defaults to the real one); lets tests avoid the query layer.
   estimate?: typeof estimateTaxForUser
+  /** Plan reader seam (R-PRICE). Defaults to reading the profile via the RLS client. */
+  readPlan?: (supabase: TaxSupabaseClient) => Promise<Plan>
 }
 
 function json(status: number, body: unknown): Response {
@@ -86,7 +91,20 @@ export async function handleTaxEstimate(
   const user = data?.user ?? null
   if (!user) return json(401, { error: 'unauthorized' })
 
-  // R-PRICE HOOK: paid-tier entitlement check for 'tax' goes here → 402 upgrade_required.
+  // --- R-PRICE: tax is a paid feature (Plus+). Free → 402 upgrade_required. ---
+  const readUserPlan =
+    deps.readPlan ??
+    ((sb: TaxSupabaseClient) => readPlan(sb as unknown as EnforceSupabaseClient))
+  const plan = await readUserPlan(supabase)
+  const gate = requireFeature(plan, 'tax')
+  if (!gate.ok) {
+    return json(402, {
+      error: 'upgrade_required',
+      feature: gate.upgrade.feature,
+      currentPlan: gate.upgrade.currentPlan,
+      requiredPlan: gate.upgrade.requiredPlan,
+    })
+  }
 
   const parsed = parseParams(new URL(request.url), now)
   if ('error' in parsed) return json(400, { error: 'bad_request', message: parsed.error })

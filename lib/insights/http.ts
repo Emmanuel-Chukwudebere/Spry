@@ -30,6 +30,9 @@ import {
   type WriteSupabaseClient,
   type GoalRow,
 } from '@/lib/db/queries'
+import { readPlan, type EnforceSupabaseClient } from '@/lib/billing/enforce'
+import { requireFeature } from '@/lib/billing/gate'
+import type { Feature, Plan } from '@/lib/billing/entitlements'
 
 // ---------------------------------------------------------------------------
 // Types + injectable deps
@@ -45,6 +48,11 @@ export interface InsightsDeps {
   queries?: InsightQueries
   createGoal?: typeof defaultCreateGoal
   updateGoal?: typeof defaultUpdateGoal
+  /**
+   * Plan reader seam (R-PRICE). Defaults to reading the profile via the RLS
+   * client. Only used by feature-gated insights (fx, leaks). Tests inject a fake.
+   */
+  readPlan?: (supabase: InsightsSupabaseClient) => Promise<Plan>
   /** Injected clock for deterministic month/asOf defaults. */
   now?: () => Date
 }
@@ -158,6 +166,30 @@ async function withAuth(
   }
 }
 
+/**
+ * R-PRICE feature gate for a paid insight. Reads the caller's plan and, when the
+ * feature is not entitled, returns a 402 upgrade_required Response; otherwise
+ * null (caller proceeds). Runs INSIDE withAuth so it's already past the 401 gate.
+ */
+async function gateInsightFeature(
+  deps: InsightsDeps,
+  supabase: QuerySupabaseClient,
+  feature: Feature,
+): Promise<Response | null> {
+  const read =
+    deps.readPlan ??
+    ((sb: InsightsSupabaseClient) => readPlan(sb as unknown as EnforceSupabaseClient))
+  const plan = await read(supabase as unknown as InsightsSupabaseClient)
+  const gate = requireFeature(plan, feature)
+  if (gate.ok) return null
+  return json(402, {
+    error: 'upgrade_required',
+    feature: gate.upgrade.feature,
+    currentPlan: gate.upgrade.currentPlan,
+    requiredPlan: gate.upgrade.requiredPlan,
+  })
+}
+
 // ---------------------------------------------------------------------------
 // Insight GET handlers
 // ---------------------------------------------------------------------------
@@ -209,6 +241,9 @@ export function handleBudgets(request: Request, deps: InsightsDeps = {}): Promis
 
 export function handleFx(request: Request, deps: InsightsDeps = {}): Promise<Response> {
   return withAuth(deps, async (supabase, _userId, queries, now) => {
+    // R-PRICE: FX intelligence is a Pro+ feature. Free/Plus → 402 upgrade_required.
+    const gated = await gateInsightFeature(deps, supabase, 'fx')
+    if (gated) return gated
     const url = new URL(request.url)
     const quote = paramCurrency(url, 'quote', 'NGN')
     const range = paramRange(url, now)
@@ -218,6 +253,9 @@ export function handleFx(request: Request, deps: InsightsDeps = {}): Promise<Res
 
 export function handleLeaks(request: Request, deps: InsightsDeps = {}): Promise<Response> {
   return withAuth(deps, async (supabase, _userId, queries, now) => {
+    // R-PRICE: leak detection is a Plus+ feature. Free → 402 upgrade_required.
+    const gated = await gateInsightFeature(deps, supabase, 'leakDetection')
+    if (gated) return gated
     const url = new URL(request.url)
     // Leaks look back further than a month by default (need >=3 cycles to detect).
     const to = paramDate(url, 'to') ?? dateOf(now)

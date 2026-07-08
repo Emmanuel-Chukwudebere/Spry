@@ -518,11 +518,16 @@ describe('route: budgets', () => {
 })
 
 describe('route: fx', () => {
+  // R-PRICE: FX intelligence is a Pro+ feature. Success/400 cases inject a Pro
+  // plan via the readPlan seam; the free-user 402 gate has its own test.
+  const proPlan = async () => 'pro' as const
+
   it('returns positions converted to the quote currency', async () => {
     const rows: QueriedTxn[] = [txn({ currency: 'USD', type: 'income', amountCents: 100_000, occurredOn: '2026-07-01' })]
     const rates: FxRate[] = [{ base: 'USD', quote: 'NGN', rateCents: 161_200 }]
     const d = deps({
       queries: fakeQueries({ getTransactionsInRange: async () => rows, getFxRates: async () => rates }),
+      readPlan: proPlan,
     })
     const res = await handleFx(req('http://localhost/api/insights/fx?quote=NGN&from=2026-07-01&to=2026-07-31'), d)
     expect(res.status).toBe(200)
@@ -532,8 +537,26 @@ describe('route: fx', () => {
   })
 
   it('rejects a malformed quote currency with 400', async () => {
-    const res = await handleFx(req('http://localhost/api/insights/fx?quote=NAIRA'), deps())
+    const res = await handleFx(req('http://localhost/api/insights/fx?quote=NAIRA'), deps({ readPlan: proPlan }))
     expect(res.status).toBe(400)
+  })
+
+  it('402 upgrade_required for a free user (fx → requiredPlan pro; no query run)', async () => {
+    const spy = vi.fn(async () => [] as QueriedTxn[])
+    const d = deps({
+      queries: fakeQueries({ getTransactionsInRange: spy }),
+      readPlan: async () => 'free',
+    })
+    const res = await handleFx(req('http://localhost/api/insights/fx?quote=NGN'), d)
+    expect(res.status).toBe(402)
+    const body = await res.json()
+    expect(body).toMatchObject({
+      error: 'upgrade_required',
+      feature: 'fx',
+      currentPlan: 'free',
+      requiredPlan: 'pro',
+    })
+    expect(spy).not.toHaveBeenCalled()
   })
 })
 
@@ -578,19 +601,38 @@ describe('route: server error → 500 with no leak', () => {
 })
 
 describe('route: leaks', () => {
+  // R-PRICE: leak detection is a Plus+ feature. Success case injects a Plus plan;
+  // the free-user 402 gate has its own test.
+  const plusPlan = async () => 'plus' as const
+
   it('detects a monthly subscription over the default look-back', async () => {
     const rows: QueriedTxn[] = [
       txn({ counterparty: 'NETFLIX', amountCents: 440_000, occurredOn: '2026-04-05' }),
       txn({ counterparty: 'NETFLIX', amountCents: 440_000, occurredOn: '2026-05-05' }),
       txn({ counterparty: 'NETFLIX', amountCents: 440_000, occurredOn: '2026-06-05' }),
     ]
-    const d = deps({ queries: fakeQueries({ getTransactionsInRange: async () => rows }) })
+    const d = deps({ queries: fakeQueries({ getTransactionsInRange: async () => rows }), readPlan: plusPlan })
     const res = await handleLeaks(req('http://localhost/api/insights/leaks'), d)
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.subscriptions).toHaveLength(1)
     expect(body.subscriptions[0].merchantKey).toBe('netflix')
     expect(body.monthlyByCurrency).toEqual([{ currency: 'NGN', monthlyCents: 440_000 }])
+  })
+
+  it('402 upgrade_required for a free user (leakDetection → requiredPlan plus; no query run)', async () => {
+    const spy = vi.fn(async () => [] as QueriedTxn[])
+    const d = deps({ queries: fakeQueries({ getTransactionsInRange: spy }), readPlan: async () => 'free' })
+    const res = await handleLeaks(req('http://localhost/api/insights/leaks'), d)
+    expect(res.status).toBe(402)
+    const body = await res.json()
+    expect(body).toMatchObject({
+      error: 'upgrade_required',
+      feature: 'leakDetection',
+      currentPlan: 'free',
+      requiredPlan: 'plus',
+    })
+    expect(spy).not.toHaveBeenCalled()
   })
 })
 

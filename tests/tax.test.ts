@@ -173,15 +173,42 @@ describe('handleTaxEstimate — route (fakes)', () => {
     auth: { getUser: async () => ({ data: { user: userId ? { id: userId } : null } }) },
     from: () => ({}),
   })
+  // R-PRICE: tax is a paid feature (Plus+). The route reads the plan and returns
+  // 402 for free BEFORE doing any work. Success/400/422/500 cases inject a paid
+  // plan via the readPlan seam so they exercise the tax logic as before; the
+  // free-user 402 gate has its own test.
+  const paid = async () => 'plus' as const
+
   it('401 when unauthenticated', async () => {
     const res = await handleTaxEstimate(new Request('http://x/api/tax/estimate'), {
       createClient: async () => authed(null) as never,
+      readPlan: paid,
     })
     expect(res.status).toBe(401)
+  })
+  it('402 upgrade_required for a free user (before parsing/estimating)', async () => {
+    const estimate = vi.fn()
+    const res = await handleTaxEstimate(new Request('http://x/api/tax/estimate?year=abc'), {
+      createClient: async () => authed('u1') as never,
+      readPlan: async () => 'free',
+      estimate: estimate as never,
+      getDeductibleTxnIds: vi.fn(async () => new Set<string>()),
+    })
+    expect(res.status).toBe(402)
+    const body = await res.json()
+    expect(body).toMatchObject({
+      error: 'upgrade_required',
+      feature: 'tax',
+      currentPlan: 'free',
+      requiredPlan: 'plus',
+    })
+    // gate short-circuits before validation/estimation
+    expect(estimate).not.toHaveBeenCalled()
   })
   it('400 on invalid year', async () => {
     const res = await handleTaxEstimate(new Request('http://x/api/tax/estimate?year=abc'), {
       createClient: async () => authed('u1') as never,
+      readPlan: paid,
       estimate: vi.fn(),
       getDeductibleTxnIds: vi.fn(async () => new Set<string>()),
     })
@@ -191,6 +218,7 @@ describe('handleTaxEstimate — route (fakes)', () => {
     const estimate = vi.fn(async () => ({ year: 2025, grossIncomeCents: 0, totalTaxCents: 0, currency: 'NGN' }))
     const res = await handleTaxEstimate(new Request('http://x/api/tax/estimate'), {
       createClient: async () => authed('u1') as never,
+      readPlan: paid,
       getDeductibleTxnIds: vi.fn(async () => new Set<string>()),
       estimate: estimate as never,
       now: () => new Date('2026-05-01T00:00:00Z'),
@@ -203,6 +231,7 @@ describe('handleTaxEstimate — route (fakes)', () => {
     const estimate = vi.fn(async () => { throw new UnsupportedCountryError('US') })
     const res = await handleTaxEstimate(new Request('http://x/api/tax/estimate'), {
       createClient: async () => authed('u1') as never,
+      readPlan: paid,
       getDeductibleTxnIds: vi.fn(async () => new Set<string>()),
       estimate: estimate as never,
     })
@@ -212,6 +241,7 @@ describe('handleTaxEstimate — route (fakes)', () => {
     const estimate = vi.fn(async () => { throw new Error('SECRET_DB_DETAIL') })
     const res = await handleTaxEstimate(new Request('http://x/api/tax/estimate'), {
       createClient: async () => authed('u1') as never,
+      readPlan: paid,
       getDeductibleTxnIds: vi.fn(async () => new Set<string>()),
       estimate: estimate as never,
     })

@@ -49,7 +49,16 @@ export const txSource = pgEnum('tx_source', [
 
 export const acctType = pgEnum('acct_type', ['cash', 'card', 'bank', 'other'])
 
-export const planEnum = pgEnum('plan', ['free', 'paid'])
+// R-PRICE: 4-tier ladder (PRD §12.1). 'paid' is a LEGACY value kept for existing
+// rows (maps to 'plus' at the app layer via billing/entitlements.normalizePlan);
+// it is not removed. New values added via ALTER TYPE ... ADD VALUE in 0007.
+export const planEnum = pgEnum('plan', [
+  'free',
+  'paid',
+  'plus',
+  'pro',
+  'premium',
+])
 
 export const reviewStatus = pgEnum('review_status', [
   'auto',
@@ -67,6 +76,10 @@ export const profiles = pgTable('profiles', {
   currency: text('currency').notNull().default('NGN'),
   country: text('country').notNull().default('NG'),
   plan: planEnum('plan').notNull().default('free'),
+  /** R-PRICE billing period for a paid plan; null on free / never-subscribed. */
+  planPeriod: text('plan_period'), // 'monthly' | 'annual'
+  /** R-PRICE next renewal instant (set by the Paystack webhook); null on free. */
+  planRenewsAt: timestamp('plan_renews_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 
@@ -220,6 +233,24 @@ export const fxRates = pgTable('fx_rates', {
 })
 
 // ---------------------------------------------------------------------------
+// usage_counters  (NEW, R-PRICE)
+// Per-period usage metering for entitlement enforcement. One row per
+// (user_id, metric, period): metric ∈ {'ingest','chat'}; period is a month key
+// 'YYYY-MM' (aiParsesPerMonth) or a day key 'YYYY-MM-DD' (chatPerDay). The app
+// increments atomically via the increment_usage RPC (0007) and compares the
+// returned count to the plan's limit. RLS owner-only (auth.uid() = user_id).
+// ---------------------------------------------------------------------------
+export const usageCounters = pgTable('usage_counters', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull(),
+  metric: text('metric').notNull(),
+  /** 'YYYY-MM' for monthly metrics, 'YYYY-MM-DD' for daily metrics. */
+  period: text('period').notNull(),
+  count: integer('count').notNull().default(0),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+// ---------------------------------------------------------------------------
 // Inferred types
 // ---------------------------------------------------------------------------
 export type Transaction = typeof transactions.$inferSelect
@@ -240,3 +271,5 @@ export type CategoryLearning = typeof categoryLearning.$inferSelect
 export type NewCategoryLearning = typeof categoryLearning.$inferInsert
 export type FxRate = typeof fxRates.$inferSelect
 export type NewFxRate = typeof fxRates.$inferInsert
+export type UsageCounter = typeof usageCounters.$inferSelect
+export type NewUsageCounter = typeof usageCounters.$inferInsert
