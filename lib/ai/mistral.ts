@@ -26,6 +26,8 @@ const TRANSCRIPTION_URL = 'https://api.mistral.ai/v1/audio/transcriptions'
 
 export const DEFAULT_EXTRACTION_MODEL = 'mistral-small-latest'
 export const DEFAULT_TRANSCRIPTION_MODEL = 'voxtral-mini-2602'
+/** Model used by the coach (R12) tool-calling chat. */
+export const DEFAULT_CHAT_MODEL = 'mistral-small-latest'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -113,6 +115,117 @@ export async function chatJSON(opts: ChatJSONOpts): Promise<unknown> {
   }
 
   return JSON.parse(raw)
+}
+
+// ---------------------------------------------------------------------------
+// chatWithTools — tool-calling chat (R12 coach)
+//
+// A single round-trip to Mistral chat/completions in tool-calling mode. The
+// caller (lib/coach/agent) orchestrates multiple rounds: it inspects the
+// returned tool_calls, executes them server-side, appends the results as `tool`
+// messages, and calls again. This function does NO orchestration and holds NO
+// state — it just does one authenticated POST. Never logs the API key.
+// ---------------------------------------------------------------------------
+
+/** A function tool definition (OpenAI/Mistral-compatible JSON-schema shape). */
+export interface ChatTool {
+  type: 'function'
+  function: {
+    name: string
+    description: string
+    parameters: Record<string, unknown>
+  }
+}
+
+/** A tool call the model asked us to execute (arguments is a JSON string). */
+export interface ChatToolCall {
+  id: string
+  type: 'function'
+  function: { name: string; arguments: string }
+}
+
+/** One chat message in the running transcript. */
+export interface ChatMessage {
+  role: 'system' | 'user' | 'assistant' | 'tool'
+  content: string | null
+  tool_calls?: ChatToolCall[]
+  /** Present on `tool` messages: the id of the tool call this answers. */
+  tool_call_id?: string
+  /** Optional name (tool name on `tool` messages). */
+  name?: string
+}
+
+/** The assistant's reply for one round: prose and/or requested tool calls. */
+export interface ChatAssistantMessage {
+  content: string | null
+  tool_calls?: ChatToolCall[]
+}
+
+export interface ChatWithToolsOpts {
+  messages: ChatMessage[]
+  tools?: ChatTool[]
+  model?: string
+  apiKey?: string
+  fetchImpl?: FetchLike
+}
+
+/**
+ * POST one round to Mistral chat/completions with optional function tools.
+ * Returns the assistant message (content and/or tool_calls). Throws a
+ * descriptive (secret-free) error on non-2xx or unexpected shapes.
+ */
+export async function chatWithTools(
+  opts: ChatWithToolsOpts,
+): Promise<ChatAssistantMessage> {
+  const {
+    messages,
+    tools,
+    model = DEFAULT_CHAT_MODEL,
+    apiKey = process.env.MISTRAL_API_KEY,
+    fetchImpl = fetch,
+  } = opts
+
+  if (!apiKey) {
+    throw new Error('MISTRAL_API_KEY is not set')
+  }
+
+  const payload: Record<string, unknown> = {
+    model,
+    temperature: 0.2,
+    messages,
+  }
+  if (tools && tools.length > 0) {
+    payload.tools = tools
+    payload.tool_choice = 'auto'
+  }
+
+  const response = await fetchImpl(CHAT_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      `Mistral chat API error: HTTP ${response.status} ${response.statusText}`,
+    )
+  }
+
+  const data = (await response.json()) as {
+    choices?: Array<{
+      message?: { content?: string | null; tool_calls?: ChatToolCall[] }
+    }>
+  }
+
+  const msg = data.choices?.[0]?.message
+  if (!msg) {
+    throw new Error('Mistral chat API returned unexpected response shape')
+  }
+
+  return { content: msg.content ?? null, tool_calls: msg.tool_calls }
 }
 
 // ---------------------------------------------------------------------------
