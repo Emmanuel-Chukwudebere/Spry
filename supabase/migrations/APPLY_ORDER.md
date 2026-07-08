@@ -43,3 +43,10 @@ Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. Advisors clean of R-PRICE issues 
     the R13 service-role cron sweeps are the only writers) and the fx_rates (base,quote) unique index.
 Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. All 3 new tables RLS-enabled; advisors clean of new
 issues (only pre-existing vector-in-public + rls_auto_enable WARNs remain).
+
+12. 0009_harden_rls_auto_enable.sql — apply_migration (R14 hardening; fully transactional). Revokes
+    EXECUTE on public.rls_auto_enable() from anon/authenticated/public. SAFE: it's an EVENT TRIGGER
+    function (not RPC-callable; fired by DDL machinery, not role EXECUTE), so revoking does NOT affect
+    auto-RLS-on-new-tables. Clears the two 0028/0029 SECURITY DEFINER advisor WARNs.
+Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. Security advisor now shows a SINGLE WARN
+(extension_in_public/vector — benign; moving the extension breaks category_learning's vector column).
