@@ -168,6 +168,11 @@ Live tests against **real** data using Mistral confirm the core is viable:
   disclaimer ("estimate, not professional advice"). Software feature, NOT regulated tax advice/filing.
 - Subscription/leak detection.
 - **Goal tracking** (non-money targets/progress — the "grow wealth" story as insight + behavior, NOT custody).
+- **Loan/debt tracking** — money the user is OWED and money they OWE (informal lending: family/friends,
+  ajo/esusu, "who owes me"), with due-date + overdue reminders. An EXPLICIT ledger the user creates
+  (or, later, confirms from an AI suggestion) — NEVER auto-inferred from a transfer (a gift ≠ a loan;
+  mislabeling would nag the wrong person). Direction (owed-to-me / I-owe), partial repayments, settle /
+  write-off. "Keep more" leverage: recovering owed money. Free feature (like goals). NO custody / money movement.
 - Wealth-forward dashboard + AI chat ("how much on food last month?", "am I on track?").
 
 ### 7.1a Free vs Paid tiers (freemium — NOT free trial)
@@ -333,6 +338,11 @@ Every screen should answer "am I okay / am I growing?" before "what did I spend?
 7. **Grow / Goals** — goal targets with progress (NON-money tracking — no custody, no deep-links);
    "black tax" and ajo/esusu tracking. The "grow wealth" story delivered as insight + behavior change,
    not savings custody. (Savings features are out of scope — §7.2.)
+7a. **Debts / "Who owes me"** — two lists (owed to me / I owe), each row showing counterparty, outstanding
+   balance (large numeral), due date, and status (open / partial / settled / overdue). Add-debt is an
+   explicit form (direction, who, amount, optional due date); a row supports "record a payment" (partial or
+   full) and "write off". Due/overdue items surface as coach nudges. Direction shown by icon + label, never
+   by color-as-meaning (money direction = sign+weight+icon per the design system). No money movement.
 8. **AI Chat** — conversational Q&A over the user's own money ("how much on food last month?", "am I on
    track for my goal?"). assistant-ui thread; answers cite the underlying data.
 9. **Settings** — capture channels, WhatsApp link, wallets/accounts, currency, privacy/data controls,
