@@ -33,9 +33,10 @@ Without it every `/api/cron/*` request (including Vercel's own) gets 401.
 
 ## 2. Rotate the Mistral key
 
-The 90-day test key `1JJZDFb1rcAZFBIe2HxYdVqrDFVhFd8i` was pasted in chat. Issue
-a new key in the Mistral console, set `MISTRAL_API_KEY` in Vercel, and revoke
-the old one. Do NOT commit any key (`.env*` is gitignored except `.env.example`).
+The 90-day test key (the one pasted in chat during development — value intentionally
+NOT written here) must be treated as compromised. Issue a new key in the Mistral
+console, set `MISTRAL_API_KEY` in Vercel, and revoke the old one. Do NOT commit any
+key (`.env*` is gitignored except `.env.example`).
 
 ## 3. Deploy
 
