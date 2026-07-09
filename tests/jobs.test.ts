@@ -210,6 +210,7 @@ function makeFakeStore(over: Partial<SweepStore> = {}): {
     getUserTransactionsInRange: async () => [],
     getUserBudgets: async () => [],
     getExistingSubscriptionKeys: async () => new Set<string>(),
+    getRemindableDebts: async () => [],
     upsertSubscriptions: async (_c, userId, rows) => { subs.push({ userId, rows }) },
     insertNudges: async (_c, userId, rows) => { inserted.push({ userId, rows }) },
     upsertMonthlySummary: async (_c, userId, row) => { summaries.push({ userId, row }) },

@@ -24,8 +24,10 @@ import {
   planMonthlySummary,
   monthlyRecapNudge,
   toSubscriptionRow,
+  type NudgeRow,
 } from './plan'
 import { detectRecurring } from '@/lib/insights/recurring'
+import { planDebtReminders, type DebtReminder } from '@/lib/debts/model'
 
 // ---------------------------------------------------------------------------
 // Shared shapes
@@ -46,6 +48,7 @@ export interface SweepStore {
   getUserTransactionsInRange: typeof store.getUserTransactionsInRange
   getUserBudgets: typeof store.getUserBudgets
   getExistingSubscriptionKeys: typeof store.getExistingSubscriptionKeys
+  getRemindableDebts: typeof store.getRemindableDebts
   upsertSubscriptions: typeof store.upsertSubscriptions
   insertNudges: typeof store.insertNudges
   upsertMonthlySummary: typeof store.upsertMonthlySummary
@@ -212,6 +215,71 @@ export async function runMonthlySummary(
     // Only nudge users who actually had activity (avoid empty-recap noise).
     if (summary.income_cents > 0 || summary.expense_cents > 0) {
       await st.insertNudges(deps.client, userId, [monthlyRecapNudge(summary)])
+    }
+  })
+}
+
+// ---------------------------------------------------------------------------
+// 3b. Debt-reminder sweep (R15 — rides on the R13 nudge infra)
+// ---------------------------------------------------------------------------
+
+/**
+ * Map a pure DebtReminder → an R13 NudgeRow. dedup_key = (kind, debtId, dueDate)
+ * so a reminder for a given debt + due date fires at most once (idempotent
+ * across daily runs via ON CONFLICT DO NOTHING). Copy carries NO currency
+ * symbol (client formats); amounts + direction go in `data`.
+ */
+export function debtReminderNudge(r: DebtReminder): NudgeRow {
+  const owedToMe = r.direction === 'owed_to_me'
+  const overdue = r.kind === 'debt_overdue'
+  const title = owedToMe
+    ? overdue
+      ? 'Someone owes you (overdue)'
+      : 'Money owed to you is due soon'
+    : overdue
+      ? 'A debt you owe is overdue'
+      : 'A debt you owe is due soon'
+  const body = owedToMe
+    ? 'A loan you gave is due for repayment. Nudge them?'
+    : 'A loan you owe is coming due. Plan to settle it?'
+  return {
+    // NudgeRow.kind is typed to the budget/subscription kinds; debt kinds are a
+    // superset carried through as the free-text nudges.kind DB column.
+    kind: r.kind as unknown as NudgeRow['kind'],
+    title,
+    body,
+    dedup_key: `${r.kind}:${r.debtId}:${r.dueDate}`,
+    data: {
+      debtId: r.debtId,
+      direction: r.direction,
+      counterparty: r.counterparty,
+      currency: r.currency,
+      outstandingCents: r.outstandingCents,
+      dueDate: r.dueDate,
+      daysUntilDue: r.daysUntilDue,
+    },
+  }
+}
+
+/**
+ * For each user, emit reminders for active, dated debts that are overdue or due
+ * within `dueSoonDays` (default 3). Deterministic (planDebtReminders is pure) +
+ * idempotent (dedup_key per debt+dueDate). Runs daily.
+ */
+export async function runDebtReminders(
+  deps: SweepDeps,
+  opts: { dueSoonDays?: number } = {},
+): Promise<SweepSummary> {
+  const st = deps.store ?? defaultStore
+  const now = (deps.now ?? (() => new Date()))()
+  const today = dateKey(now)
+
+  return forEachUser('debt-reminders', deps.client, st, async (userId) => {
+    const debts = await st.getRemindableDebts(deps.client, userId)
+    if (debts.length === 0) return
+    const reminders = planDebtReminders(debts, today, { dueSoonDays: opts.dueSoonDays })
+    if (reminders.length > 0) {
+      await st.insertNudges(deps.client, userId, reminders.map(debtReminderNudge))
     }
   })
 }

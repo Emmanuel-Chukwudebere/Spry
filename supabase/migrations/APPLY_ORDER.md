@@ -50,3 +50,10 @@ issues (only pre-existing vector-in-public + rls_auto_enable WARNs remain).
     auto-RLS-on-new-tables. Clears the two 0028/0029 SECURITY DEFINER advisor WARNs.
 Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. Security advisor now shows a SINGLE WARN
 (extension_in_public/vector — benign; moving the extension breaks category_learning's vector column).
+
+13. 0010_debts.sql — apply_migration (R15; fully transactional — CREATE TYPE in DO/exception blocks is
+    fine in a txn, unlike ALTER TYPE ADD VALUE). Adds enums debt_direction/debt_status, the debts table
+    (owner-only RLS, full CRUD like goals; CHECK constraints principal>0/paid>=0/paid<=principal) and a
+    (user_id,status,due_date) index for the reminder sweep.
+Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. debts RLS-enabled; advisor unchanged (still the single
+benign vector WARN).

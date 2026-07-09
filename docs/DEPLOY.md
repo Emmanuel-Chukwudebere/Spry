@@ -54,9 +54,9 @@ command is the default (`next build`); it already passes locally.
   (no bearer). Then with the secret:
   `curl -i -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/nudges`
   → **200 { ok, summary }**. Confirms fail-closed + the gate opens with the secret.
-- **Cron schedules:** Vercel dashboard → Project → Cron Jobs shows the 4 jobs
-  from `vercel.json` (fx-refresh 06:00, nudges 07:00, recurring-scan Mon 03:00,
-  monthly-summary 1st 05:00 — all UTC).
+- **Cron schedules:** Vercel dashboard → Project → Cron Jobs shows the 5 jobs
+  from `vercel.json` (fx-refresh 06:00, nudges 07:00, debt-reminders 08:00,
+  recurring-scan Mon 03:00, monthly-summary 1st 05:00 — all UTC).
 - **Auth-gated API:** hit any `/api/insights/*` without a session → **401**.
 - **Production Supabase advisor pass:** run `get_advisors` (security) on
   `fkxqkfsfewukknkgkiiy`. Expected: clean of RLS/errors; only the pre-existing
