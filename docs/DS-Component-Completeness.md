@@ -70,9 +70,10 @@ Per-component recipe:
 - **Primitives:** `neutral/*` `blue/*` `green/*` `amber/*` `red/*` ramps.
 - **Text styles (66):** `{Mobile|Tablet|Desktop}/{Display/2XL..L, Heading/H1..H4, Body/Large.., Title, Caption, Overline, Link}`.
 - **No radius/spacing FLOAT vars** → use px (pill = 999; card = 16–20; input = 12).
-- **Icon library:** "Vuesax Icons" section (node `38:92`) — `vuesax/{linear|bold|outline}/<name>` COMPONENTS.
-  Money-relevant names seen: wallet-add, empty-wallet(-add/-remove/-check), receipt-item/-discount/-minus.
-  Use **linear** as the default UI weight; instance-swap to bold/outline as needed.
+- **Icon library:** FULL Vuesax set in-file (~6005 comps; ~875 unique glyphs × 6 weights:
+  linear/bold/outline/twotone/bulk/broken). Default weight = **twotone** (brand: monochrome via
+  opacity, inverts in dark mode); use **bulk** for active/emphasis. Reference `vuesax/twotone/<name>`
+  as instance-swap defaults. (An earlier "only 10 icons" note was a `find`-truncation error — corrected.)
 
 ## 5. Build order (for our use case — highest product value first)
 Per the refreshed [[Component-List]] tiers, sequence by what the app can't ship without:
@@ -102,6 +103,6 @@ icons via instance-swap; never color-as-sole-meaning for money.
   --measure` (screenshot+dims), `find`, `var list`, `node tree`. Mutating evals (append instance, set
   props) DO execute (verified by screenshot) even though they return nothing. Verify VISUALLY + via CLI
   native reads, never via eval return. See [[figma-cli-how-to]].
-- Icon library reality: only ~10 Vuesax linear icons exist in-file (money set: wallet-add,
-  empty-wallet*, wallet-check/-search, receipt-item/-discount/-minus, strongbox-2). May need to import
-  more icons before UI components that need other glyphs (search/close/chevron/mic/camera).
+- Icon library CORRECTED: the FULL Vuesax set is present (~875 unique glyphs ×6 weights, twotone default).
+  No import needed — search/close/chevron/mic/camera/home/chart/message/magicpen etc. all exist. The
+  earlier "~10 icons" was a `find`-command truncation; count via `figma.root.findAllWithCriteria`.
