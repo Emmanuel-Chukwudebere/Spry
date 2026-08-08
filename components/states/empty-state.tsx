@@ -3,6 +3,12 @@
  *
  *   Context = NoTxns | NoDebts | NoGoals | NoResults
  *
+ * Per the Figma CSS: 32px/24px padding, 12px gap, no fill.
+ *   IconWrap  56×56 `bg-elevated` circle holding a 26px glyph
+ *   Title     `Mobile/Heading/H3` / `text`
+ *   Body      `Mobile/Body/Base` / `text-muted`
+ *   Action    a full-width Button(Primary, Medium)
+ *
  * Every empty state names the next action rather than only reporting absence —
  * "log your first expense" beats "no data". NoResults is the exception: nothing
  * is broken and there's nothing to create, so it offers a way back instead.
@@ -19,7 +25,7 @@ export type EmptyStateProps = {
   /** Overrides the default copy. */
   title?: string
   body?: string
-  /** Typically a Button. */
+  /** Typically a Button. Rendered full-width, per Figma. */
   action?: React.ReactNode
   className?: string
 }
@@ -31,7 +37,7 @@ const DEFAULTS: Record<
   noTxns: {
     icon: <Receipt />,
     title: "No transactions yet",
-    body: "Log your first expense and Spry will start spotting patterns.",
+    body: "Log your first expense or connect a source to get started.",
   },
   noDebts: {
     icon: <Users />,
@@ -64,21 +70,19 @@ function EmptyState({
       data-slot="empty-state"
       data-context={context}
       className={cn(
-        "flex flex-col items-center gap-3 px-6 py-10 text-center",
+        "flex flex-col items-center gap-3 px-6 py-8 text-center",
         className,
       )}
     >
       <span
         aria-hidden
-        className="grid size-14 place-items-center rounded-full bg-bg-elevated text-text-faint [&_svg]:size-6"
+        className="grid size-14 shrink-0 place-items-center rounded-full bg-bg-elevated text-text-faint [&_svg]:size-6"
       >
         {defaults.icon}
       </span>
-      <h2 className="text-h4 text-text">{title ?? defaults.title}</h2>
-      <p className="max-w-xs text-body-sm text-text-muted">
-        {body ?? defaults.body}
-      </p>
-      {action && <div className="mt-1">{action}</div>}
+      <h2 className="text-h3 text-text">{title ?? defaults.title}</h2>
+      <p className="text-body text-text-muted">{body ?? defaults.body}</p>
+      {action && <div className="w-full [&>*]:w-full">{action}</div>}
     </div>
   )
 }

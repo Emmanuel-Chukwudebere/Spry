@@ -3,22 +3,28 @@
  *
  *   Type = Stat | Insight
  *
- * Stat is a bare number with a caption. Insight adds a coach line and the
- * sparkle glyph — the one place a card announces that a machine wrote the
- * sentence, which matters because a user should always be able to tell.
+ * Per the Figma CSS both are a `bg-elevated` card at radius 16 with 16px padding
+ * — NOT the Card primitive's shell-plus-Content structure.
+ *
+ *   Stat     6px gap · `Mobile/Caption` title (text-muted) · `Mobile/Heading/H4`
+ *            value (text) · `Mobile/Caption` caption (text-faint)
+ *   Insight  8px gap · a header row first: 16px magicpen glyph + the word
+ *            "Insight" in `accent`, then the same title/value/caption
+ *
+ * That header is the one place a card admits a machine wrote the sentence, which
+ * matters because a user should always be able to tell.
  */
 import * as React from "react"
 import { Sparkles } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Card } from "@/components/ui/card"
 
 export type StatCardProps = {
   title: string
   /** Pre-formatted value, e.g. "₦84,200". */
   value: string
   caption?: string
-  /** Present ⇒ renders as an InsightCard (coach line + sparkle). */
+  /** Present ⇒ renders as an InsightCard: the coach header + this line. */
   insight?: string
   /** Optional action, typically a Button. */
   action?: React.ReactNode
@@ -33,35 +39,33 @@ function StatCard({
   action,
   className,
 }: StatCardProps) {
-  return (
-    <Card
-      data-slot="stat-card"
-      data-type={insight ? "insight" : "stat"}
-      className={cn("gap-3", className)}
-    >
-      <div className="flex flex-col gap-1">
-        <p className="text-caption text-text-muted">{title}</p>
-        <p className="text-amount-lg text-text">{value}</p>
-        {caption && <p className="text-caption text-text-faint">{caption}</p>}
-      </div>
+  const isInsight = Boolean(insight)
 
-      {insight && (
-        <div className="flex items-start gap-2 rounded-xl bg-bg-elevated p-3">
-          <span
-            aria-hidden
-            className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-on-accent"
-          >
-            <Sparkles className="size-3.5" />
-          </span>
-          <p className="text-body-sm text-text-muted">
-            <span className="sr-only">Coach insight: </span>
-            {insight}
-          </p>
+  return (
+    <div
+      data-slot="stat-card"
+      data-type={isInsight ? "insight" : "stat"}
+      className={cn(
+        "flex flex-col items-start rounded-2xl bg-bg-elevated p-4",
+        isInsight ? "gap-2" : "gap-1.5",
+        className,
+      )}
+    >
+      {isInsight && (
+        <div className="flex items-center gap-1.5">
+          <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
+          <span className="text-caption text-accent">Insight</span>
         </div>
       )}
 
+      <p className="w-full text-caption text-text-muted">{title}</p>
+      <p className="w-full text-h4 text-text">{value}</p>
+      {caption && <p className="w-full text-caption text-text-faint">{caption}</p>}
+
+      {insight && <p className="w-full text-body-sm text-text-muted">{insight}</p>}
+
       {action}
-    </Card>
+    </div>
   )
 }
 

@@ -55,14 +55,13 @@ function ProductPreview({ className }: { className?: string }) {
             <CoachAvatar size="sm" />
           </div>
 
-          {/* `size="md"`: the device frame is a fixed 280px at every viewport,
-              so the hero style's desktop step-up would overflow it. */}
+          {/* `scale="compact"`: the device frame is a fixed 280px at every
+              viewport, so Display/2XL's desktop step-up would overflow it. */}
           <BalanceHero
-            balance="482,050"
+            balance="₦482,050"
             income="145,000"
             expense="62,400"
-            label="This month"
-            size="md"
+            scale="compact"
           />
 
           <BarTrend

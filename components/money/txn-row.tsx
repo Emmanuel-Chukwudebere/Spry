@@ -3,11 +3,20 @@
  *
  *   State = Default | Pending | Transfer | Duplicate
  *
- * A single transaction line: category badge, merchant + date, amount. Transfer
- * and Duplicate are de-emphasised (`text-faint`) AND labelled, because both mean
- * "this is real but must not be counted twice" — a self-transfer or a
- * double-captured receipt should never inflate a total, and the row has to say
- * so rather than merely look faded.
+ * Per the Figma CSS this is TWO stacked rows inside a 12px-padded container,
+ * not a single line:
+ *
+ *   Top    18px source glyph + `Mobile/Body/Large` merchant (flex-1)
+ *   Meta   space-between: a CategoryChip on the left, and a right-aligned
+ *          column holding AmountText(Medium) over a `Mobile/Caption` date
+ *
+ * The amount sits ABOVE the date, right-aligned — the figure is what a user
+ * scans for, so it gets the stronger position.
+ *
+ * Transfer and Duplicate are de-emphasised AND labelled, because both mean "this
+ * is real but must not be counted twice" — a self-transfer or a double-captured
+ * receipt should never inflate a total, and the row has to say so rather than
+ * merely look faded.
  */
 import * as React from "react"
 
@@ -60,60 +69,60 @@ function TxnRow({
     <div
       data-slot="txn-row"
       data-state={state}
-      className={cn(
-        "flex items-center gap-3 py-3",
-        muted && "opacity-70",
-        className,
-      )}
+      className={cn("flex w-full items-center gap-3 p-3", className)}
     >
-      {category ? (
-        // Badge only: the row's own text carries the merchant, and the category
-        // name would compete with it for the same horizontal space.
-        <CategoryChip
-          name={category.name}
-          icon={category.icon}
-          rank={category.rank}
-          badgeOnly
-        />
-      ) : (
-        <span className="size-8 shrink-0 rounded-full bg-bg-elevated" />
-      )}
-
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+        {/* Top: source glyph + merchant */}
+        <div className="flex w-full min-w-0 items-center gap-2">
+          {sourceIcon && (
+            <span
+              aria-hidden
+              className="grid size-[1.125rem] shrink-0 place-items-center text-text-faint [&_svg]:size-[1.125rem]"
+            >
+              {sourceIcon}
+            </span>
+          )}
           <span
             className={cn(
-              // `min-w-0` on the flex child, or the truncate never engages and
-              // the row pushes the amount off the edge instead.
-              "min-w-0 truncate text-label",
+              "min-w-0 flex-1 truncate text-body-lg",
               muted ? "text-text-faint" : "text-text",
             )}
           >
             {merchant}
           </span>
-          {sourceIcon && (
-            <span aria-hidden className="shrink-0 text-text-faint [&_svg]:size-3.5">
-              {sourceIcon}
-            </span>
-          )}
         </div>
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 text-caption text-text-muted">{date}</span>
-          {badge && (
-            <Badge scale={badge.scale} variant="subtle">
-              {badge.label}
-            </Badge>
-          )}
+
+        {/* Meta: category on the left, amount over date on the right */}
+        <div className="flex w-full min-w-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {category && (
+              <CategoryChip
+                name={category.name}
+                icon={category.icon}
+                rank={category.rank}
+              />
+            )}
+            {badge && (
+              <Badge scale={badge.scale} variant="subtle">
+                {badge.label}
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <AmountText
+              amount={amount}
+              currency={currency}
+              direction={direction}
+              size="md"
+              className={muted ? "text-text-faint" : undefined}
+            />
+            <span className="text-right text-caption text-text-muted">
+              {date}
+            </span>
+          </div>
         </div>
       </div>
-
-      <AmountText
-        amount={amount}
-        currency={currency}
-        direction={direction}
-        size="md"
-        className={cn("shrink-0", muted && "text-text-faint")}
-      />
     </div>
   )
 }

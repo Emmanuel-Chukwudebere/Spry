@@ -1,14 +1,20 @@
 /**
  * GoalCard — Figma: `GoalCard` (COMPONENT)
  *
- * A savings goal: name, progress bar, saved-of-target, and a projected date. The
- * projection is the point of the card — "on track for December" is actionable in
- * a way that a percentage is not.
+ * Per the Figma CSS: a `bg-elevated` card at radius 16, 16px padding, 10px gap.
+ *   Name       `Mobile/Heading/H4` / `text`
+ *   Progress   8px track at radius 4, `border-strong` — a DARKER track than
+ *              BudgetBar's `border`, so the accent fill reads at a glance
+ *   Amounts    space-between: saved (`text-muted`) and target (`text-faint`),
+ *              both `Mobile/Body/Small`
+ *   Nudge      14px tick-circle + `Mobile/Caption` projected date (`text-muted`)
+ *
+ * The projection is the point of the card — "on track for December" is actionable
+ * in a way a percentage is not, which is why Figma shows no percentage here.
  */
-import { Check } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Card } from "@/components/ui/card"
 
 export type GoalCardProps = {
   name: string
@@ -34,13 +40,14 @@ function GoalCard({
   const pct = Math.max(0, Math.min(1, ratio)) * 100
 
   return (
-    <Card data-slot="goal-card" className={cn("gap-3", className)}>
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="text-h4 text-text">{name}</p>
-        <p className="text-label-sm text-text-muted tabular-nums">
-          {Math.round(pct)}%
-        </p>
-      </div>
+    <div
+      data-slot="goal-card"
+      className={cn(
+        "flex flex-col items-start gap-2.5 rounded-2xl bg-bg-elevated p-4",
+        className,
+      )}
+    >
+      <p className="w-full text-h4 text-text">{name}</p>
 
       <div
         role="progressbar"
@@ -48,25 +55,26 @@ function GoalCard({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`${name}: ${saved} ${target}`}
-        className="h-2.5 w-full overflow-hidden rounded-full bg-bg-elevated"
+        className="h-2 w-full overflow-hidden rounded bg-border-strong"
       >
         <span
-          className="block h-full rounded-full bg-accent"
+          className="block h-full rounded bg-accent transition-[width] duration-(--duration-slow) ease-out motion-reduce:transition-none"
           style={{ width: `${pct}%` }}
         />
       </div>
 
-      <p className="text-body-sm text-text-muted">
-        <span className="text-text">{saved}</span> {target}
-      </p>
+      <div className="flex w-full items-center justify-between gap-2">
+        <span className="text-body-sm text-text-muted">{saved}</span>
+        <span className="text-body-sm text-text-faint">{target}</span>
+      </div>
 
       {projectedDate && (
-        <p className="flex items-center gap-1.5 text-caption text-text-muted">
-          <Check className="size-3.5 shrink-0 text-accent" aria-hidden />
+        <p className="flex w-full items-center gap-1.5 text-caption text-text-muted">
+          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
           {projectedDate}
         </p>
       )}
-    </Card>
+    </div>
   )
 }
 

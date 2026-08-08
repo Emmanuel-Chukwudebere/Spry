@@ -3,11 +3,23 @@
  *
  *   State = Under | Near | Over
  *
- * A category's spend against its limit. The fill tint steps accent → warning →
- * danger, but the state is ALSO named in a badge and the numbers are always
- * shown, so "over budget" survives greyscale, colourblindness, and a screen
- * reader. Tint + label, never tint alone.
+ * Per the Figma CSS: a 240-wide column, 8px gap, NO card — it sits on whatever
+ * surface hosts it.
+ *   Header  space-between: `Mobile/Label/Large` category, and spent + limit as
+ *           two `Mobile/Body/Small` runs (both `text-muted`)
+ *   Track   8px at radius 4, `border`, with the fill tinted per state
+ *   Badge   a real Badge(Subtle) WITH an icon, labelled in words
+ *
+ *   Under  fill `accent`        Badge Success  "Under budget"  tick-square
+ *   Near   fill `warning-fill`  Badge Warning  "Nearly spent"  warning-2
+ *   Over   fill `danger-fill`   Badge Danger   "Over budget"   close-circle
+ *
+ * Tint + icon + label, never tint alone: "over budget" has to survive greyscale,
+ * colour blindness and a screen reader.
  */
+import * as React from "react"
+import { CheckSquare, TriangleAlert, XCircle } from "lucide-react"
+
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 
@@ -33,11 +45,27 @@ const FILL: Record<BudgetState, string> = {
 
 const BADGE: Record<
   BudgetState,
-  { label: string; scale: "neutral" | "warning" | "danger" }
+  {
+    label: string
+    scale: "success" | "warning" | "danger"
+    icon: React.ReactNode
+  }
 > = {
-  under: { label: "On track", scale: "neutral" },
-  near: { label: "Nearly spent", scale: "warning" },
-  over: { label: "Over budget", scale: "danger" },
+  under: {
+    label: "Under budget",
+    scale: "success",
+    icon: <CheckSquare />,
+  },
+  near: {
+    label: "Nearly spent",
+    scale: "warning",
+    icon: <TriangleAlert />,
+  },
+  over: {
+    label: "Over budget",
+    scale: "danger",
+    icon: <XCircle />,
+  },
 }
 
 /** Derive the state from the ratio when the caller doesn't pass one. */
@@ -63,12 +91,12 @@ function BudgetBar({
     <div
       data-slot="budget-bar"
       data-state={resolved}
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex w-full flex-col items-start gap-2", className)}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-label text-text">{category}</span>
-        <span className="text-amount-sm text-text-muted">
-          <span className="text-text">{spent}</span> / {limit}
+      <div className="flex w-full items-center justify-between gap-2">
+        <span className="text-label-lg text-text">{category}</span>
+        <span className="text-body-sm text-text-muted tabular-nums">
+          {spent} / {limit}
         </span>
       </div>
 
@@ -78,15 +106,20 @@ function BudgetBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`${category} budget: ${spent} of ${limit}, ${badge.label}`}
-        className="h-2 w-full overflow-hidden rounded-full bg-border"
+        className="h-2 w-full overflow-hidden rounded bg-border"
       >
         <span
-          className={cn("block h-full rounded-full", FILL[resolved])}
+          className={cn(
+            "block h-full rounded transition-[width] duration-(--duration-slow) ease-out",
+            "motion-reduce:transition-none",
+            FILL[resolved],
+          )}
           style={{ width: `${pct}%` }}
         />
       </div>
 
-      <Badge scale={badge.scale} variant="subtle" className="self-start">
+      <Badge scale={badge.scale} variant="subtle">
+        {badge.icon}
         {badge.label}
       </Badge>
     </div>

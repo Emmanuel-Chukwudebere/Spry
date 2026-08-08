@@ -5,13 +5,18 @@
  *   Currency = NGN | USD
  *   Period   = Monthly | Annual
  *
- * Renders a tier's price in the geo ladder. Prices arrive as integer minor units
- * (kobo / cents) from `/api/pricing` and are formatted here, so a rounding error
- * can't creep in from the server side. Annual is 10× monthly (two months free),
- * and the card says so rather than making the user divide.
+ * Per the Figma CSS: a 140-wide card — 16px padding, radius 16, `bg-elevated`
+ * fill with a 1px `border`, 4px gap.
+ *   Tier    `Mobile/Caption` / `text-muted`
+ *   Price   a 4px-gap row: `Mobile/Heading/H3` amount (`text`) beside a
+ *           `Mobile/Body/Small` period suffix (`text-faint`)
+ *
+ * Prices arrive as integer minor units (kobo / cents) from `/api/pricing` and are
+ * formatted HERE, so a rounding error can't creep in server-side. Annual is 10×
+ * monthly (two months free) and the card says so rather than making the user
+ * divide.
  */
 import { cn } from "@/lib/utils"
-import { Badge } from "@/components/ui/badge"
 
 export type PriceTier = "free" | "plus" | "pro" | "premium"
 export type PriceCurrency = "NGN" | "USD"
@@ -23,7 +28,7 @@ export type PriceTagProps = {
   amountMinor: number
   currency: PriceCurrency
   period: PricePeriod
-  /** Marks the recommended tier. */
+  /** Marks the recommended tier with an accent border. */
   highlighted?: boolean
   className?: string
 }
@@ -64,25 +69,22 @@ function PriceTag({
     <div
       data-slot="price-tag"
       data-tier={tier}
-      className={cn("flex flex-col gap-1.5", className)}
+      className={cn(
+        "flex flex-col items-start gap-1 rounded-2xl border bg-bg-elevated p-4",
+        highlighted ? "border-accent" : "border-border",
+        className,
+      )}
     >
-      <div className="flex items-center gap-2">
-        <span className="text-overline text-text-muted">
-          {TIER_LABEL[tier]}
-        </span>
-        {highlighted && (
-          <Badge scale="info" variant="solid">
-            Recommended
-          </Badge>
-        )}
-      </div>
+      <p className="w-full text-caption text-text-muted">{TIER_LABEL[tier]}</p>
 
-      <p className="flex items-baseline gap-1">
-        <span className="text-amount-lg text-text">
-          {free ? "Free" : `${SYMBOL[currency]}${formatMinor(amountMinor, currency)}`}
+      <p className="flex items-center gap-1">
+        <span className="text-h3 text-text tabular-nums">
+          {free
+            ? "Free"
+            : `${SYMBOL[currency]}${formatMinor(amountMinor, currency)}`}
         </span>
         {!free && (
-          <span className="text-caption text-text-muted">
+          <span className="text-body-sm text-text-faint">
             {period === "monthly" ? "/mo" : "/yr"}
           </span>
         )}

@@ -3,11 +3,18 @@
  *
  *   Rank = Primary | Secondary | Other
  *
- * A category label with an icon badge. The badge is MONOCHROME by rank — blue
- * for the top category, Ink for the second, muted for the rest — cycling
- * through those three. Deliberately not a multicolour palette: with 20+
- * categories a colour-per-category degrades into noise, and rank is the only
- * thing worth encoding visually. The name always reads out in full.
+ * Per the Figma CSS: an `inline-flex` pill — 6px/10px padding, 999px radius,
+ * `bg-elevated` fill, 6px gap — holding a 20×20 round icon badge and a
+ * `Mobile/Label/Small` name. The PILL is always `bg-elevated`; only the inner
+ * BADGE changes with rank:
+ *
+ *   Primary    badge `accent`
+ *   Secondary  badge `primary` (Ink)
+ *   Other      badge `text-faint`
+ *
+ * Monochrome by rank, deliberately not a colour-per-category: with 20+
+ * categories a hue each degrades into noise, and rank is the only thing worth
+ * encoding visually. The name always reads out in full.
  */
 import * as React from "react"
 import { Tag } from "lucide-react"
@@ -18,22 +25,23 @@ export type CategoryRank = "primary" | "secondary" | "other"
 
 export type CategoryChipProps = {
   name: string
-  /** Category glyph. Defaults to a generic tag. */
+  /** Category glyph, rendered at 12px inside the badge. */
   icon?: React.ReactNode
   rank?: CategoryRank
   /**
-   * Render only the icon badge, with the name as the badge's accessible name.
-   * For rows (TxnRow) that already show the category in their own text — the
-   * name still reaches a screen reader, but stops taking horizontal space.
+   * Render only the icon badge, with the name as its accessible name. For rows
+   * that already show the category in their own text — the name still reaches a
+   * screen reader but stops taking horizontal space.
    */
   badgeOnly?: boolean
   className?: string
 }
 
+/** Only the inner badge is tinted; the surrounding pill never is. */
 const BADGE_TONE: Record<CategoryRank, string> = {
   primary: "bg-accent text-on-accent",
   secondary: "bg-ink text-on-ink",
-  other: "bg-bg-elevated text-text-faint",
+  other: "bg-text-faint text-bg",
 }
 
 function CategoryChip({
@@ -47,7 +55,7 @@ function CategoryChip({
     <span
       aria-hidden
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-full [&_svg]:size-4",
+        "grid size-5 shrink-0 place-items-center rounded-full [&_svg]:size-3",
         BADGE_TONE[rank],
       )}
     >
@@ -72,10 +80,14 @@ function CategoryChip({
     <span
       data-slot="category-chip"
       data-rank={rank}
-      className={cn("inline-flex items-center gap-2", className)}
+      className={cn(
+        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full",
+        "bg-bg-elevated px-2.5 py-1.5",
+        className,
+      )}
     >
       {badge}
-      <span className="text-label text-text">{name}</span>
+      <span className="text-label-sm text-text">{name}</span>
     </span>
   )
 }

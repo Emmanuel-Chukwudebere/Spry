@@ -42,16 +42,25 @@ export type AmountTextProps = {
   className?: string
 }
 
+/**
+ * Per the Figma variants:
+ *   Small   Mobile/Amount/Small · 14px icon · 4px gap
+ *   Medium  Mobile/Amount/Base  · 16px icon · 4px gap
+ *   Large   Mobile/Amount/Large · 20px icon · 6px gap
+ *
+ * Note `Large` is Amount/LARGE, not Amount/Hero — the hero style belongs to
+ * BalanceHero, which reaches for it explicitly.
+ */
 const SIZE_STYLE: Record<NonNullable<AmountTextProps["size"]>, string> = {
-  sm: "text-amount-sm",
-  md: "text-amount",
-  lg: "text-amount-hero",
+  sm: "gap-1 text-amount-sm",
+  md: "gap-1 text-amount",
+  lg: "gap-1.5 text-amount-lg",
 }
 
 const ICON_SIZE: Record<NonNullable<AmountTextProps["size"]>, string> = {
   sm: "size-3.5",
   md: "size-4",
-  lg: "size-6",
+  lg: "size-5",
 }
 
 const SIGN: Record<AmountDirection, string> = {
@@ -84,22 +93,20 @@ function AmountText({
       data-slot="amount-text"
       data-direction={direction}
       className={cn(
-        "inline-flex items-baseline gap-1 tabular-nums",
+        // Figma centres the icon against the figure rather than baseline-aligning
+        // it, so the glyph reads as a unit with the number.
+        "inline-flex items-center tabular-nums",
         SIZE_STYLE[size],
         // In reads heavier than Out — weight is a direction cue.
         direction === "in" && "font-semibold",
-        // Numerals stay ink unless a caller explicitly opts into reinforcement.
-        tint && direction === "in" && "text-success-text",
-        tint && direction === "out" && "text-text",
-        !tint && "text-text",
+        // Numerals stay `text` in every Figma variant. A tint is opt-in
+        // reinforcement only, never the signal.
+        tint && direction === "in" ? "text-success-text" : "text-text",
         className,
       )}
     >
       {showIcon && direction !== "neutral" && (
-        <Icon
-          aria-hidden
-          className={cn("self-center shrink-0", ICON_SIZE[size])}
-        />
+        <Icon aria-hidden className={cn("shrink-0", ICON_SIZE[size])} />
       )}
       {direction !== "neutral" && (
         <span className="sr-only">{SR_LABEL[direction]}</span>
