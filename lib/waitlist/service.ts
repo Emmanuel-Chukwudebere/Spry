@@ -50,7 +50,7 @@ export type SendConfirmation = (args: {
 export interface WaitlistConfig {
   /** Resend audience the contact is added to. */
   audienceId: string
-  /** Verified sender, e.g. "Spry <hello@spry.app>". */
+  /** Verified sender, e.g. "Spry <hello@usespry.xyz>". */
   from: string
 }
 
@@ -80,7 +80,7 @@ export function normalizeEmail(value: string): string {
 
 /** The confirmation email body. Plain-text twin included for text-only clients. */
 export function confirmationEmail(appUrl?: string): { subject: string; html: string; text: string } {
-  const baseUrl = appUrl || process.env.NEXT_PUBLIC_APP_URL || 'https://spry.app'
+  const baseUrl = appUrl || process.env.NEXT_PUBLIC_APP_URL || 'https://usespry.xyz'
   const logoUrl = `${baseUrl.replace(/\/$/, '')}/spry-logo.png`
 
   const subject = "You're on the Spry waitlist"

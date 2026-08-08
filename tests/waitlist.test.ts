@@ -52,14 +52,14 @@ function makeDeps(opts: FakeOptions = {}) {
       if (opts.sendThrows) throw new Error('smtp down')
       sent.push({ to, subject })
     }),
-    config: { audienceId: 'aud-1', from: 'Spry <hello@spry.app>' },
+    config: { audienceId: 'aud-1', from: 'Spry <hello@usespry.xyz>' },
   }
 
   return { deps, added, sent }
 }
 
 function postRequest(body: unknown, ip = '203.0.113.1'): Request {
-  return new Request('https://spry.app/api/waitlist', {
+  return new Request('https://usespry.xyz/api/waitlist', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
     body: typeof body === 'string' ? body : JSON.stringify(body),

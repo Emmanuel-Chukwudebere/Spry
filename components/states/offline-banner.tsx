@@ -39,7 +39,7 @@ function OfflineBanner({
         className,
       )}
     >
-      <Icon name="wifi-square" className="size-[1.125rem] text-warning-text" />
+      <Icon name="wifi" className="size-[1.125rem] text-warning-text" />
       <p className="min-w-0 flex-1 text-body-sm text-warning-text">{message}</p>
     </div>
   )

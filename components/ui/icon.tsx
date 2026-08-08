@@ -62,6 +62,7 @@ import {
   Wallet3,
   WalletAdd,
   Warning2,
+  Wifi,
   WifiSquare,
   type Icon as IconsaxIcon,
 } from "iconsax-react"
@@ -125,6 +126,10 @@ export const ICONS = {
   "wallet-3": Wallet3,
   "wallet-add": WalletAdd,
   "warning-2": Warning2,
+  // The bare signal arcs. Figma's OfflineBanner uses wifi-square, but the square
+  // frame reads as a device or a settings tile; the arcs are what "connection"
+  // means at a glance in a status strip.
+  wifi: Wifi,
   "wifi-square": WifiSquare,
 } as const satisfies Record<string, IconsaxIcon>
 

@@ -26,7 +26,7 @@ const syne = Syne({
   display: "swap",
 })
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://spry.app"
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://usespry.xyz"
 
 export const viewport: Viewport = {
   themeColor: [

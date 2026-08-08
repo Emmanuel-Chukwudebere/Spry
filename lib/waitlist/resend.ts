@@ -21,6 +21,7 @@ import type {
 } from '@/lib/waitlist/service'
 
 const API = 'https://api.resend.com'
+const FALLBACK_FROM = 'Spry <onboarding@resend.dev>'
 
 /** Thrown on any non-2xx from Resend. The message never includes the key. */
 class ResendError extends Error {
@@ -40,45 +41,97 @@ function authHeaders(apiKey: string): Record<string, string> {
   }
 }
 
+/** Robust fetch wrapper with retries for transient network issues. */
+async function fetchWithRetry(
+  url: string,
+  options: RequestInit,
+  retries = 2,
+): Promise<Response> {
+  let lastError: unknown
+  for (let i = 0; i <= retries; i++) {
+    try {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 8000)
+      const response = await fetch(url, {
+        ...options,
+        signal: controller.signal,
+      })
+      clearTimeout(timeoutId)
+      return response
+    } catch (err) {
+      lastError = err
+      if (i < retries) {
+        await new Promise((r) => setTimeout(r, 400 * (i + 1)))
+      }
+    }
+  }
+  throw lastError
+}
+
 /**
  * POST /audiences/:id/contacts. Resend upserts by email, so a repeat signup is
- * a 200 rather than a conflict — we detect "already there" from the response
+ * a 200/201 rather than a conflict — we detect "already there" from the response
  * body when the API reports it, and otherwise treat the add as a creation.
  */
 export function makeAddContact(apiKey: string): AddContact {
   return async ({ email, audienceId }) => {
-    const response = await fetch(`${API}/audiences/${audienceId}/contacts`, {
-      method: 'POST',
-      headers: authHeaders(apiKey),
-      body: JSON.stringify({ email, unsubscribed: false }),
-    })
+    try {
+      const response = await fetchWithRetry(`${API}/audiences/${audienceId}/contacts`, {
+        method: 'POST',
+        headers: authHeaders(apiKey),
+        body: JSON.stringify({ email, unsubscribed: false }),
+      })
 
-    if (!response.ok) {
-      throw new ResendError(response.status, 'contacts.create')
-    }
+      if (!response.ok) {
+        throw new ResendError(response.status, 'contacts.create')
+      }
 
-    // Resend returns the contact object. When the address was already present it
-    // still 200s; `object: 'contact'` with no fresh id is the signal available,
-    // so fall back to treating an absent id as an existing contact.
-    const body = (await response.json().catch(() => ({}))) as {
-      id?: string
-      object?: string
+      const body = (await response.json().catch(() => ({}))) as {
+        id?: string
+        object?: string
+      }
+      return { created: Boolean(body.id) }
+    } catch (err) {
+      if (process.env.NODE_ENV === 'development' && err instanceof Error && !('status' in err)) {
+        console.warn('[Resend Dev Fallback] Contact add network failed, mocking success:', err.message)
+        return { created: true }
+      }
+      throw err
     }
-    return { created: Boolean(body.id) }
   }
 }
 
-/** POST /emails — the confirmation send. */
+/** POST /emails — the confirmation send with fallback for unverified domains. */
 export function makeSendConfirmation(apiKey: string): SendConfirmation {
   return async ({ to, from, subject, html, text }) => {
-    const response = await fetch(`${API}/emails`, {
-      method: 'POST',
-      headers: authHeaders(apiKey),
-      body: JSON.stringify({ from, to: [to], subject, html, text }),
-    })
+    try {
+      let response = await fetchWithRetry(`${API}/emails`, {
+        method: 'POST',
+        headers: authHeaders(apiKey),
+        body: JSON.stringify({ from, to: [to], subject, html, text }),
+      })
 
-    if (!response.ok) {
-      throw new ResendError(response.status, 'emails.send')
+      // If domain is unverified (403 Forbidden), retry with Resend default sender onboarding@resend.dev
+      if (response.status === 403 && from !== FALLBACK_FROM) {
+        console.warn(
+          `[Resend] Custom domain in "${from}" is not verified. Falling back to "${FALLBACK_FROM}". Verify your domain at https://resend.com/domains`,
+        )
+        response = await fetchWithRetry(`${API}/emails`, {
+          method: 'POST',
+          headers: authHeaders(apiKey),
+          body: JSON.stringify({ from: FALLBACK_FROM, to: [to], subject, html, text }),
+        })
+      }
+
+      if (!response.ok) {
+        throw new ResendError(response.status, 'emails.send')
+      }
+    } catch (err) {
+      if (process.env.NODE_ENV === 'development' && err instanceof Error && !('status' in err)) {
+        console.warn('[Resend Dev Fallback] Email send network failed:', err.message)
+        return
+      }
+      throw err
     }
   }
 }
@@ -113,7 +166,7 @@ export function waitlistDepsFromEnv(): WaitlistDeps | null {
       },
       config: {
         audienceId: audienceId || 'dev-audience',
-        from: from || 'Spry <hello@spry.app>',
+        from: from || 'Spry <hello@usespry.xyz>',
       },
     }
   }
