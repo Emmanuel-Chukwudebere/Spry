@@ -2,19 +2,24 @@
  * RecordPaymentSheet — Figma: `RecordPaymentSheet` (COMPONENT)
  *
  * Per the Figma CSS: the shared sheet shell (radius 24, `bg-elevated`,
- * 12/20/20/20 padding, 16px gap, 40×4 grabber), a `Mobile/Heading/H4` title with
- * a 24px close, an "Outstanding" figure, an amount Input, and the actions.
+ * 12/20/20/20 padding, 16px gap, 40×4 grabber), then
+ *   Header       `Mobile/Heading/H4` title (flex-1) + a 24px close
+ *   Outstanding  a `Mobile/Caption` label over AmountText(Neutral, Large)
+ *   Input        Input(Type=Amount) with its label and helper text
+ *   Actions      a 12px-gap ROW: Write off (Destructive) then Mark Settled
+ *                (Primary, flex-1)
  *
- * ── THE RESULTING BALANCE IS THE POINT ───────────────────────────────────────
- * The sheet shows what will be left AFTER this payment, updating as the user
- * types. Recording a part-payment against a debt is arithmetic done under mild
- * social pressure — "does this clear it?" is the actual question, and making the
- * user do the subtraction is where mistakes come from.
+ * ── THE RESULTING BALANCE ────────────────────────────────────────────────────
+ * The sheet shows what will be left AFTER this payment, updating as you type.
+ * Recording a part-payment is arithmetic done under mild social pressure — "does
+ * this clear it?" is the actual question, and making the user subtract is where
+ * mistakes come from. Figma has no such line; it is added because the alternative
+ * is the user doing mental maths against a number they can see but not use.
  *
- * "Write off" is destructive and separated from the primary action: it forgives
- * the remainder, which is not something to land on by mistap. It reads as a quiet
- * link rather than a red button, because forgiving a small balance is a normal
- * kindness, not an alarm.
+ * Write off takes the Destructive fill per Figma, and sits at the OPPOSITE end of
+ * the row from the primary action. It forgives the remaining balance, which is a
+ * normal kindness but not something to land on by mistap — distance is the guard,
+ * since a confirm dialog on every write-off would train people to click through.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 "use client"
@@ -83,7 +88,7 @@ function RecordPaymentSheet({
       onClose={onClose}
       className={cn(className)}
     >
-      <div className="flex w-full flex-col gap-1">
+      <div className="flex flex-col items-start gap-1">
         <span className="text-caption text-text-muted">
           {counterparty ? `Outstanding — ${counterparty}` : "Outstanding"}
         </span>
@@ -105,53 +110,45 @@ function RecordPaymentSheet({
         helperText={
           overpaying
             ? "That is more than the outstanding balance."
-            : undefined
+            : settles
+              ? "This settles the debt."
+              : "Part payments are fine."
         }
         className="w-full"
       />
 
-      {/* The answer to "does this clear it?", so the user never subtracts. */}
-      <div className="flex w-full items-center justify-between gap-2">
-        <span className="text-caption text-text-muted">
-          {settles ? "This settles the debt" : "Remaining after payment"}
-        </span>
-        <AmountText
-          amount={format(remainingMinor, locale)}
-          currency={currency}
-          size="md"
-        />
-      </div>
+      {/* Not in Figma, added deliberately: the answer to "does this clear it?",
+          so the user never has to subtract. */}
+      {paidMinor > 0 && !overpaying && (
+        <div className="flex w-full items-center justify-between gap-2">
+          <span className="text-caption text-text-muted">
+            Remaining after payment
+          </span>
+          <AmountText
+            amount={format(remainingMinor, locale)}
+            currency={currency}
+            size="md"
+          />
+        </div>
+      )}
 
-      <div className="flex w-full flex-col gap-2">
+      {/* A row, per Figma — Write off at the far end from the primary action, so
+          distance is the guard against a mistap. */}
+      <div className="flex w-full items-center gap-3">
+        <Button variant="destructive" size="md" onClick={onWriteOff}>
+          Write off
+        </Button>
         <Button
           variant="primary"
           size="md"
-          disabled={paidMinor <= 0 || overpaying}
-          onClick={() => onSubmit?.(paidMinor)}
-          className="w-full"
+          disabled={overpaying}
+          onClick={() =>
+            paidMinor > 0 ? onSubmit?.(paidMinor) : onMarkSettled?.()
+          }
+          className="flex-1"
         >
-          {settles ? "Record and settle" : "Record payment"}
+          {paidMinor > 0 ? "Record payment" : "Mark settled"}
         </Button>
-
-        <div className="flex w-full items-center justify-between gap-2">
-          <Button variant="ghost" size="sm" onClick={onMarkSettled}>
-            Mark settled
-          </Button>
-          {/* Separated from the primary and quiet by design: forgiving a balance
-              is normal, but it must not be a mistap away. */}
-          <button
-            type="button"
-            onClick={onWriteOff}
-            className={cn(
-              "rounded-lg px-2 py-1 text-label text-danger-text",
-              "transition-[color,transform] duration-(--duration-press) ease-out",
-              "hover:text-danger-fill active:scale-[0.97]",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-            )}
-          >
-            Write off
-          </button>
-        </div>
       </div>
     </SheetShell>
   )

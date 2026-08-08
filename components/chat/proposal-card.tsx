@@ -1,23 +1,24 @@
 /**
  * ProposalCard — Figma: `ProposalCard` (COMPONENT)
  *
- * Per the Figma CSS: radius 16, `bg-elevated`, 1px `border`, 16px padding, 24px
- * gap between the details block and the actions.
- *   Label     `Mobile/Caption` / `text-muted` — "New transaction detected"
- *   Info row  a `Mobile/Body/Large` merchant (flex-1) beside a CategoryChip
- *   Amount    AmountText, right-aligned
- *   Actions   Confirm / Edit / Reject
+ * Per the Figma CSS: 300 wide, radius 16, `bg-elevated`, 16px padding, 24px gap
+ * between the details block and the actions.
+ *   Top       12px gap: a `Mobile/Caption` label over the details
+ *   Details   12px gap: the `Mobile/Body/Large` merchant on its OWN line, then a
+ *             row with the CategoryChip on the left and AmountText on the right
+ *   Actions   a 8px-gap COLUMN of three FULL-WIDTH Buttons(Small) —
+ *             Confirm (Primary) · Edit (Ghost) · Reject (Destructive)
  *
  * ── REVIEW BEFORE SAVE ───────────────────────────────────────────────────────
- * This is the card that stands between the AI's guess and the user's ledger.
- * Everything the model inferred — merchant, amount, category — is shown as
- * EDITABLE-looking data, and nothing is written until Confirm. The extraction is
- * a proposal, not a result, and the card has to look like one.
+ * This is the card between the AI's guess and the user's ledger. Nothing is
+ * written until Confirm; the extraction is a proposal, not a result.
  *
- * Confirm is the Primary; Reject is a quiet ghost rather than a destructive red.
- * Rejecting a bad guess is the normal, expected path — it costs nothing and
- * deletes nothing — so styling it as a danger would make the safe action feel
- * risky and push people toward accepting wrong data.
+ * The three actions are stacked and full-width rather than sitting in a row. That
+ * is deliberate in the design and it is right: all three are real destinations,
+ * they read in priority order top to bottom, and each is a full-width target on a
+ * phone. Reject IS destructive here — it discards a captured transaction — so it
+ * takes the danger fill, and its distance from Confirm at the far end of the stack
+ * is what protects against a mistap.
  * ─────────────────────────────────────────────────────────────────────────────
  *
  * Enters with a fade + scale, because it appears mid-conversation and must not
@@ -61,8 +62,7 @@ function ProposalCard({
     <div
       data-slot="proposal-card"
       className={cn(
-        "flex w-full flex-col items-start gap-6 rounded-2xl",
-        "border border-border bg-bg-elevated p-4",
+        "flex w-full flex-col items-start gap-6 rounded-2xl bg-bg-elevated p-4",
         "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95",
         "motion-safe:duration-200 motion-safe:ease-out",
         className,
@@ -71,11 +71,13 @@ function ProposalCard({
       <div className="flex w-full flex-col items-start gap-3">
         <p className="w-full text-caption text-text-muted">{label}</p>
 
-        <div className="flex w-full flex-col items-end gap-3">
-          <div className="flex w-full min-w-0 items-center gap-1">
-            <span className="min-w-0 flex-1 truncate text-body-lg text-text">
-              {merchant}
-            </span>
+        <div className="flex w-full flex-col items-start gap-3">
+          {/* The merchant owns its own line — it is the longest string here, and
+              sharing a row with the chip would truncate the one field the user
+              most needs to recognise. */}
+          <p className="w-full text-body-lg text-text">{merchant}</p>
+
+          <div className="flex w-full min-w-0 items-center justify-between gap-1">
             {category && (
               <CategoryChip
                 name={category.name}
@@ -83,28 +85,32 @@ function ProposalCard({
                 rank={category.rank}
               />
             )}
+            <AmountText
+              amount={amount}
+              currency={currency}
+              direction={direction}
+              size="md"
+            />
           </div>
-
-          <AmountText
-            amount={amount}
-            currency={currency}
-            direction={direction}
-            size="md"
-          />
         </div>
       </div>
 
-      <div className="flex w-full items-center gap-2">
-        <Button variant="primary" size="sm" onClick={onConfirm} className="flex-1">
+      {/* Stacked and full-width, per Figma: three real destinations in priority
+          order, each a full-width target on a phone. Reject's distance from
+          Confirm is what protects against a mistap. */}
+      <div className="flex w-full flex-col gap-2">
+        <Button variant="primary" size="sm" onClick={onConfirm} className="w-full">
           Confirm
         </Button>
-        <Button variant="ghost" size="sm" onClick={onEdit}>
+        <Button variant="ghost" size="sm" onClick={onEdit} className="w-full">
           Edit
         </Button>
-        {/* Ghost, not destructive: rejecting a wrong guess is the expected path
-            and destroys nothing. Styling it as danger would make the safe choice
-            look risky. */}
-        <Button variant="ghost" size="sm" onClick={onReject}>
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={onReject}
+          className="w-full"
+        >
           Reject
         </Button>
       </div>

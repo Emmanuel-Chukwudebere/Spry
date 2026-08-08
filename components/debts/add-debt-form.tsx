@@ -22,6 +22,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DatePickerTrigger } from "@/components/ui/date-picker-trigger"
+import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { SheetShell } from "@/components/ui/sheet-shell"
@@ -44,9 +45,22 @@ export type AddDebtFormProps = {
   className?: string
 }
 
+/**
+ * The same glyphs DebtRow uses for direction, so the choice made here and the row
+ * it produces are visibly the same fact. Figma's segments carry a `search-normal`
+ * placeholder in the icon slot — an instance-swap default, not a real choice.
+ */
 const DIRECTIONS = [
-  { value: "owedToMe" as const, label: "Owed to me" },
-  { value: "iOwe" as const, label: "I owe" },
+  {
+    value: "owedToMe" as const,
+    label: "Owed to me",
+    icon: <Icon name="receive-square-2" />,
+  },
+  {
+    value: "iOwe" as const,
+    label: "I owe",
+    icon: <Icon name="send-square-2" />,
+  },
 ]
 
 /** A typed amount → minor units. Tolerates thousands separators. */

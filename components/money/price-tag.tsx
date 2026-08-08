@@ -77,7 +77,11 @@ function PriceTag({
     >
       <p className="w-full text-caption text-text-muted">{TIER_LABEL[tier]}</p>
 
-      <p className="flex items-center gap-1">
+      {/* `flex-wrap` + `min-w-0`: two of these sit side by side in the
+          PaywallSheet, and at a phone width a long price plus its suffix
+          overflowed the card rather than wrapping. The suffix drops below the
+          figure instead of pushing it out of the sheet. */}
+      <p className="flex min-w-0 flex-wrap items-baseline gap-x-1">
         <span className="text-h3 text-text tabular-nums">
           {free
             ? "Free"
