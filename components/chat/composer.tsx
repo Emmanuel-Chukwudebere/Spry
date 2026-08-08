@@ -3,23 +3,44 @@
  *
  *   State = Idle | Focus | Typing | Recording | Sending | Disabled
  *
- * The primary capture surface: everything the user tells Spry — a question, an
- * expense, a photo, a voice note — enters here and pairs with ProposalCard for
- * review-before-save.
+ * Per the Figma CSS: a translucent glass pill — `bg-elevated` at 20%, 8px
+ * padding, 8px gap, radius 999 — matching BottomNav, because the two ship as one
+ * floating unit.
  *
- * Two behaviours the spec calls out explicitly, because getting them wrong makes
- * the bar feel broken:
- *   • Send is always VISIBLE, disabled until there's input — a control that
- *     appears mid-typing moves the other controls under the user's thumb.
- *   • Sending does not disable the bar; the spinner replaces the send glyph in
- *     place, so the composer never goes dead while a request is in flight.
+ *   Idle       ghost attach · placeholder in `text-faint` · VoiceButton
+ *              (`bg-elevated` @40%) · send
+ *   Focus      same, value in `text`
+ *   Typing     radius 999 -> 16 and the bar grows to 94px as the textarea wraps.
+ *              The pill only stops being a pill once there is real content.
+ *   Recording  the voice control is REPLACED by a gradient waveform
+ *              (blue/500 -> blue/300, 6px bars at radius 100)
+ *   Sending    unchanged layout, send at opacity 0.6
+ *   Disabled   unchanged layout at reduced opacity
+ *
+ * ── THE SEND BUTTON ──────────────────────────────────────────────────────────
+ * Read straight off the variants: the fill is `accent` in ALL SIX states — what
+ * changes is opacity and glyph weight.
+ *
+ *   nothing to send (Idle / Focus / Disabled)  opacity 0.4 · twotone/send-2
+ *   ready to send   (Typing / Recording)       opacity 1   · BULK/send-2
+ *   in flight       (Sending)                  opacity 0.6 · twotone/send-2
+ *
+ * So the button is always present and always blue; it reads as disabled by being
+ * dimmed, and the twotone -> bulk swap is what marks it live. Never hide it: a
+ * control that appears mid-typing shifts the others under the user's thumb.
+ * Sending also doesn't disable the bar — the composer must not go dead while a
+ * request is in flight.
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
+ * This is also the quick-capture surface — text, voice and photo all enter here
+ * and pair with ProposalCard for review-before-save.
  */
 "use client"
 
 import * as React from "react"
-import { Camera, Loader2, Send } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 import { IconButton } from "@/components/ui/icon-button"
 import { VoiceButton } from "@/components/chat/voice-button"
 
@@ -36,7 +57,7 @@ export type ComposerProps = {
   onSubmit: () => void
   state?: ComposerState
   placeholder?: string
-  /** Show the attach (camera) control. */
+  /** Show the attach control. */
   hasAttach?: boolean
   /** Show the voice control. */
   hasVoice?: boolean
@@ -48,12 +69,15 @@ export type ComposerProps = {
   className?: string
 }
 
+/** Figma's recording waveform: 6px bars, radius 100, ascending then mirrored. */
+const WAVE_HEIGHTS = [4, 8, 16, 24, 28, 24, 16, 8, 4, 8, 16, 24, 16, 8, 4]
+
 function Composer({
   value,
   onValueChange,
   onSubmit,
   state = "idle",
-  placeholder = "Ask your coach or log an expense",
+  placeholder = "Ask your coach or log an expense to see the magic of Spry",
   hasAttach = true,
   hasVoice = true,
   onAttach,
@@ -67,7 +91,8 @@ function Composer({
   const sending = state === "sending"
   const recording = state === "recording"
   const disabled = state === "disabled"
-  const canSend = value.trim().length > 0 && !sending && !disabled
+  const hasDraft = value.trim().length > 0
+  const canSend = hasDraft && !sending && !disabled
 
   // Auto-grow to `maxRows`, then scroll. Recomputed on every value change so
   // deleting lines shrinks the bar back down.
@@ -75,7 +100,7 @@ function Composer({
     const node = textareaRef.current
     if (!node) return
     node.style.height = "auto"
-    const lineHeight = Number.parseFloat(getComputedStyle(node).lineHeight) || 22
+    const lineHeight = Number.parseFloat(getComputedStyle(node).lineHeight) || 26
     node.style.height = `${Math.min(node.scrollHeight, lineHeight * maxRows)}px`
   }, [value, maxRows])
 
@@ -96,9 +121,11 @@ function Composer({
         if (canSend) onSubmit()
       }}
       className={cn(
-        "flex items-end gap-2 rounded-3xl border border-border bg-bg-elevated p-2",
-        "transition-colors duration-150",
-        "focus-within:border-focus-ring focus-within:ring-2 focus-within:ring-focus-ring/25",
+        "flex items-center gap-2 p-2",
+        "bg-bg-elevated/20 supports-backdrop-filter:backdrop-blur-xl",
+        // Radius relaxes from a pill to a rounded box once the draft wraps.
+        "transition-[border-radius,opacity] duration-(--duration-base) ease-out",
+        hasDraft ? "items-end rounded-2xl" : "rounded-full",
         disabled && "opacity-50",
         className,
       )}
@@ -107,52 +134,94 @@ function Composer({
         <IconButton
           type="button"
           variant="ghost"
-          size="sm"
+          size="md"
           label="Attach a photo or receipt"
           onClick={onAttach}
-          // Dim the secondary controls while recording so the mic is the focus.
           disabled={disabled || sending || recording}
         >
-          <Camera />
+          <Icon name="add" className="size-5" />
         </IconButton>
       )}
 
-      <textarea
-        ref={textareaRef}
-        data-slot="composer-input"
-        rows={1}
-        value={value}
-        onChange={(event) => onValueChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        disabled={disabled}
-        aria-label="Message"
-        className={cn(
-          "min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-1.5 py-2",
-          "text-body text-text outline-none placeholder:text-text-faint",
-          "disabled:cursor-not-allowed",
-        )}
-      />
+      {recording ? (
+        // The waveform takes the text's place while the mic is hot — there is
+        // nothing to read, and it makes the live state unmistakable.
+        <div
+          aria-hidden
+          className="flex min-w-0 flex-1 items-center justify-center gap-0.5"
+        >
+          {WAVE_HEIGHTS.map((height, index) => (
+            <span
+              key={index}
+              className="w-1.5 shrink-0 rounded-full motion-safe:animate-pulse"
+              style={{
+                height: `${height}px`,
+                backgroundImage:
+                  "linear-gradient(350deg, var(--blue-500) 35.74%, var(--blue-300) 64.26%)",
+                animationDelay: `${index * 60}ms`,
+              }}
+            />
+          ))}
+        </div>
+      ) : (
+        <textarea
+          ref={textareaRef}
+          data-slot="composer-input"
+          rows={1}
+          value={value}
+          onChange={(event) => onValueChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          disabled={disabled}
+          aria-label="Message"
+          className={cn(
+            "min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-1 py-2",
+            "text-body-lg outline-none placeholder:text-text-faint",
+            "disabled:cursor-not-allowed",
+            hasDraft ? "text-text" : "text-text-faint",
+          )}
+        />
+      )}
 
-      {hasVoice && !canSend && (
+      {/* Recording swaps the voice control for the waveform above. */}
+      {hasVoice && !recording && (
         <VoiceButton
-          state={recording ? "recording" : "idle"}
+          state={sending ? "processing" : "idle"}
           onStart={onVoiceStart}
           onStop={onVoiceStop}
           disabled={disabled || sending}
         />
       )}
 
+      {recording && (
+        <VoiceButton state="recording" onStop={onVoiceStop} />
+      )}
+
       <IconButton
         type="submit"
         variant="filled"
         tone="accent"
-        size="sm"
+        size="md"
         label={sending ? "Sending" : "Send"}
-        // Always present, disabled until there's something to send.
         disabled={!canSend}
+        className={cn(
+          // Fill stays `accent` throughout; opacity carries the state.
+          "transition-opacity duration-(--duration-base) ease-out",
+          sending
+            ? "opacity-60"
+            : canSend
+              ? "opacity-100"
+              : "opacity-40",
+          // The IconButton's own disabled:opacity-50 would fight the 0.4 above.
+          "disabled:opacity-40",
+        )}
       >
-        {sending ? <Loader2 className="animate-spin" /> : <Send />}
+        {/* twotone at rest, BULK once there's something to send. */}
+        <Icon
+          name="send-2"
+          weight={canSend ? "bulk" : "twotone"}
+          className={cn("size-5", sending && "motion-safe:animate-pulse")}
+        />
       </IconButton>
     </form>
   )

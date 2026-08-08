@@ -12,9 +12,8 @@
  * The projection is the point of the card — "on track for December" is actionable
  * in a way a percentage is not, which is why Figma shows no percentage here.
  */
-import { CheckCircle2 } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type GoalCardProps = {
   name: string
@@ -70,7 +69,7 @@ function GoalCard({
 
       {projectedDate && (
         <p className="flex w-full items-center gap-1.5 text-caption text-text-muted">
-          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
+          <Icon name="tick-circle" className="size-3.5" />
           {projectedDate}
         </p>
       )}

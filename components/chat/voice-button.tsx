@@ -3,16 +3,21 @@
  *
  *   State = Idle | Recording | Processing
  *
- * Recording pulses the danger fill — the one legitimate use of red as an
- * ambient state, since "we are listening to you" warrants alarm-grade
- * visibility. It is also announced (`aria-pressed` + a live label), because a
- * user who can't see the pulse still needs to know the mic is hot.
+ * Per the Figma CSS: 40×40, radius 999.
+ *   Idle        `bg-elevated` · twotone/microphone
+ *   Recording   `danger-fill` · BULK/stop-circle — the glyph becomes a STOP
+ *               control, not a lit-up mic, so the way out is obvious
+ *   Processing  `bg-elevated` at opacity 0.6 · twotone/microphone
+ *
+ * Recording is the one legitimate use of red as an ambient state: "we are
+ * listening to you" warrants alarm-grade visibility. It is also announced via a
+ * live region, because a user who can't see the pulse still needs to know the
+ * mic is hot.
  */
 "use client"
 
-import { Loader2, Mic, Square } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type VoiceState = "idle" | "recording" | "processing"
 
@@ -50,23 +55,25 @@ function VoiceButton({
       disabled={disabled || processing}
       onClick={recording ? onStop : onStart}
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-150",
+        "grid size-10 shrink-0 place-items-center rounded-full",
+        "transition-[background-color,opacity,transform] duration-(--duration-fast) ease-out",
+        "active:scale-[0.97] active:duration-(--duration-press)",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        "[&_svg]:size-4",
+        "disabled:cursor-not-allowed",
         recording
-          ? "animate-pulse bg-danger-fill text-danger-on-fill"
-          : "text-text hover:bg-surface-3",
+          ? "bg-danger-fill text-danger-on-fill motion-safe:animate-pulse"
+          : "bg-bg-elevated text-text",
+        processing && "opacity-60",
         className,
       )}
     >
-      {processing ? (
-        <Loader2 className="animate-spin" aria-hidden />
-      ) : recording ? (
-        <Square aria-hidden />
+      {/* Recording shows a STOP glyph at the bulk weight — the active state. */}
+      {recording ? (
+        <Icon name="stop-circle" weight="bulk" className="size-5" />
       ) : (
-        <Mic aria-hidden />
+        <Icon name="microphone" className="size-5" />
       )}
+
       {/* Announce the transition, not just the control's name. */}
       <span aria-live="polite" className="sr-only">
         {recording ? "Recording" : processing ? "Processing" : ""}

@@ -14,10 +14,10 @@
 "use client"
 
 import * as React from "react"
-import { X } from "lucide-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 const chipVariants = cva(
   [
@@ -88,7 +88,7 @@ function Chip({
             "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring",
           )}
         >
-          <X className="size-3" aria-hidden />
+          <Icon name="close-circle" className="size-3.5" />
           <span className="sr-only">Remove {children}</span>
         </button>
       )}

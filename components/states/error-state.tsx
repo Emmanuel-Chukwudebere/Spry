@@ -14,10 +14,10 @@
  * safe — the most common fear when a finance app shows an error.
  */
 import * as React from "react"
-import { TriangleAlert } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 
 export type ErrorStateProps = {
   title?: string
@@ -44,11 +44,8 @@ function ErrorState({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="grid size-14 shrink-0 place-items-center rounded-full bg-danger-surface text-danger-text [&_svg]:size-6"
-      >
-        <TriangleAlert />
+      <span className="grid size-14 shrink-0 place-items-center rounded-full bg-danger-surface text-danger-text">
+        <Icon name="warning-2" className="size-6" />
       </span>
       <h2 className="text-h3 text-text">{title}</h2>
       <p className="text-body text-text-muted">{body}</p>

@@ -14,9 +14,9 @@
  * Anything the user MUST act on belongs in a Sheet or an inline error, not here.
  */
 import * as React from "react"
-import { CheckCircle2, Info, TriangleAlert, X, XCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Icon, type IconName } from "@/components/ui/icon"
 
 export type ToastScale = "neutral" | "success" | "warning" | "danger"
 
@@ -30,21 +30,21 @@ export type ToastProps = {
   className?: string
 }
 
-const SCALE: Record<ToastScale, { icon: React.ReactNode; className: string }> = {
+const SCALE: Record<ToastScale, { icon: IconName; className: string }> = {
   neutral: {
-    icon: <Info />,
+    icon: "tick-circle",
     className: "border-border bg-bg-elevated text-text",
   },
   success: {
-    icon: <CheckCircle2 />,
+    icon: "tick-circle",
     className: "border-success-border bg-success-surface text-success-text",
   },
   warning: {
-    icon: <TriangleAlert />,
+    icon: "warning-2",
     className: "border-warning-border bg-warning-surface text-warning-text",
   },
   danger: {
-    icon: <XCircle />,
+    icon: "close-circle",
     className: "border-danger-border bg-danger-surface text-danger-text",
   },
 }
@@ -70,9 +70,7 @@ function Toast({
         className,
       )}
     >
-      <span aria-hidden className="shrink-0 [&_svg]:size-[1.125rem]">
-        {meta.icon}
-      </span>
+      <Icon name={meta.icon} className="size-[1.125rem] shrink-0" />
 
       <p className="min-w-0 flex-1 text-body-sm">{message}</p>
 
@@ -88,7 +86,7 @@ function Toast({
             "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring",
           )}
         >
-          <X className="size-3.5" aria-hidden />
+          <Icon name="close-circle" className="size-4" />
           <span className="sr-only">Dismiss</span>
         </button>
       )}

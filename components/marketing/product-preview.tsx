@@ -9,9 +9,8 @@
  * Presentational only — the nav is inert, so it takes an `active` tab and a
  * no-op handler rather than pretending to route.
  */
-import { MessageSquareText, Receipt, ShoppingBag } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 import { BalanceHero } from "@/components/money/balance-hero"
 import { BarTrend } from "@/components/charts/bar-trend"
 import { TxnRow } from "@/components/money/txn-row"
@@ -76,9 +75,13 @@ function ProductPreview({ className }: { className?: string }) {
               amount="12,400"
               currency="₦"
               direction="out"
-              category={{ name: "Groceries", icon: <ShoppingBag />, rank: "primary" }}
-              sourceIcon={<Receipt />}
-              className="py-2.5"
+              category={{
+                name: "Groceries",
+                icon: <Icon name="shopping-bag" className="size-3" />,
+                rank: "primary",
+              }}
+              sourceIcon={<Icon name="receipt-item" />}
+              className="p-0"
             />
             <TxnRow
               merchant="Client payout"
@@ -86,9 +89,13 @@ function ProductPreview({ className }: { className?: string }) {
               amount="185,000"
               currency="₦"
               direction="in"
-              category={{ name: "Income", rank: "secondary" }}
-              sourceIcon={<MessageSquareText />}
-              className="py-2.5"
+              category={{
+                name: "Income",
+                icon: <Icon name="money-recive" className="size-3" />,
+                rank: "secondary",
+              }}
+              sourceIcon={<Icon name="message-text" />}
+              className="p-0"
             />
           </div>
         </div>

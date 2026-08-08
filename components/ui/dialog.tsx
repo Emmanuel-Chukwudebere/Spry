@@ -5,8 +5,8 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import { IconButton } from "@/components/ui/icon-button"
-import { XIcon } from "lucide-react"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -82,7 +82,7 @@ function DialogContent({
               />
             }
           >
-            <XIcon />
+            <Icon name="close-circle" className="size-5" />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

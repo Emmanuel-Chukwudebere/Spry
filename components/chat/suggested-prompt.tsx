@@ -5,9 +5,8 @@
  * exist because an empty chat box is the hardest question in the product: a user
  * who doesn't know what to ask asks nothing.
  */
-import { Sparkles } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type SuggestedPromptProps = {
   children: string
@@ -33,7 +32,7 @@ function SuggestedPrompt({
         className,
       )}
     >
-      <Sparkles className="size-3.5 shrink-0 text-accent" aria-hidden />
+      <Icon name="magicpen" className="size-3.5 text-accent" />
       {children}
     </button>
   )

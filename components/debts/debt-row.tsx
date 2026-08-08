@@ -21,18 +21,9 @@
  * outstanding balance itself is an inflow or an outflow, which it isn't.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-import * as React from "react"
-import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  CheckSquare,
-  Circle,
-  PieChart,
-  TriangleAlert,
-} from "lucide-react"
-
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
+import { Icon, type IconName } from "@/components/ui/icon"
 import { AmountText } from "@/components/money/amount-text"
 
 export type DebtDirection = "owedToMe" | "iOwe"
@@ -60,13 +51,19 @@ const STATUS: Record<
   {
     label: string
     scale: "neutral" | "info" | "success" | "danger"
-    icon: React.ReactNode
+    icon: IconName
   }
 > = {
-  open: { label: "Open", scale: "neutral", icon: <Circle /> },
-  partial: { label: "Part paid", scale: "info", icon: <PieChart /> },
-  settled: { label: "Settled", scale: "success", icon: <CheckSquare /> },
-  overdue: { label: "Overdue", scale: "danger", icon: <TriangleAlert /> },
+  open: { label: "Open", scale: "neutral", icon: "tick-square" },
+  partial: { label: "Part paid", scale: "info", icon: "chart" },
+  settled: { label: "Settled", scale: "success", icon: "tick-circle" },
+  overdue: { label: "Overdue", scale: "danger", icon: "warning-2" },
+}
+
+/** bulk/receive-square-2 for money coming in, its counterpart for money out. */
+const DIRECTION_ICON: Record<DebtDirection, IconName> = {
+  owedToMe: "receive-square-2",
+  iOwe: "send-square-2",
 }
 
 function DebtRow({
@@ -78,7 +75,6 @@ function DebtRow({
   dueDate,
   className,
 }: DebtRowProps) {
-  const Icon = direction === "owedToMe" ? ArrowDownToLine : ArrowUpFromLine
   const badge = STATUS[status]
 
   return (
@@ -88,12 +84,12 @@ function DebtRow({
       data-status={status}
       className={cn("flex w-full items-center gap-3 p-3", className)}
     >
-      <span
-        aria-hidden
-        className="grid size-5 shrink-0 place-items-center text-text"
-      >
-        <Icon className="size-5" />
-      </span>
+      {/* bulk weight, per Figma — the direction mark is the row's anchor. */}
+      <Icon
+        name={DIRECTION_ICON[direction]}
+        weight="bulk"
+        className="size-5 text-text"
+      />
 
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span className="w-full truncate text-body-lg text-text">
@@ -121,7 +117,7 @@ function DebtRow({
           size="md"
         />
         <Badge scale={badge.scale} variant="subtle">
-          {badge.icon}
+          <Icon name={badge.icon} className="size-3.5" />
           {badge.label}
         </Badge>
       </div>

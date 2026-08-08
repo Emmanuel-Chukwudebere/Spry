@@ -4,8 +4,8 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 import { IconButton } from "@/components/ui/icon-button"
-import { XIcon } from "lucide-react"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -95,7 +95,7 @@ function SheetContent({
               />
             }
           >
-            <XIcon />
+            <Icon name="close-circle" className="size-5" />
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

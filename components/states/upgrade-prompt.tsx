@@ -6,10 +6,9 @@
  * the tier the user actually needs rather than a generic "upgrade".
  */
 import * as React from "react"
-import { Lock } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 
 export type UpgradePromptProps = {
   /** From the API's upgrade payload. */
@@ -35,11 +34,9 @@ function UpgradePrompt({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-on-accent"
-      >
-        <Lock className="size-4" />
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+        {/* bulk/lock, per the PaywallSheet + UpgradePrompt variants. */}
+        <Icon name="lock" weight="bulk" className="size-4" />
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

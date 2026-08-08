@@ -9,9 +9,8 @@
  */
 "use client"
 
-import { Minus, Plus } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 import { IconButton } from "@/components/ui/icon-button"
 
 export type StepperProps = {
@@ -51,13 +50,15 @@ function Stepper({
       )}
     >
       <IconButton
-        variant="ghost"
+        variant="tonal"
         size="sm"
         label={`Decrease ${label}`}
         disabled={disabled || atMin}
         onClick={() => onValueChange(Math.max(min, value - step))}
+        // Figma dims the bound-reached control to 0.4 rather than hiding it.
+        className={cn(atMin && "opacity-40")}
       >
-        <Minus />
+        <Icon name="minus" className="size-4" />
       </IconButton>
 
       <output
@@ -68,13 +69,14 @@ function Stepper({
       </output>
 
       <IconButton
-        variant="ghost"
+        variant="tonal"
         size="sm"
         label={`Increase ${label}`}
         disabled={disabled || atMax}
         onClick={() => onValueChange(Math.min(max, value + step))}
+        className={cn(atMax && "opacity-40")}
       >
-        <Plus />
+        <Icon name="add-circle" className="size-4" />
       </IconButton>
     </div>
   )

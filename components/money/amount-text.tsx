@@ -17,9 +17,8 @@
  *
  * `amount` arrives pre-formatted (the caller owns locale + minor units).
  */
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon, type IconName } from "@/components/ui/icon"
 
 export type AmountDirection = "in" | "out" | "neutral"
 
@@ -76,6 +75,12 @@ const SR_LABEL: Record<AmountDirection, string> = {
   neutral: "",
 }
 
+/** The Figma glyphs: money-recive for In, money-send for Out. */
+const DIRECTION_ICON: Record<Exclude<AmountDirection, "neutral">, IconName> = {
+  in: "money-recive",
+  out: "money-send",
+}
+
 function AmountText({
   amount,
   currency,
@@ -86,8 +91,6 @@ function AmountText({
   tint = false,
   className,
 }: AmountTextProps) {
-  const Icon = direction === "in" ? ArrowDownLeft : ArrowUpRight
-
   return (
     <span
       data-slot="amount-text"
@@ -106,7 +109,10 @@ function AmountText({
       )}
     >
       {showIcon && direction !== "neutral" && (
-        <Icon aria-hidden className={cn("shrink-0", ICON_SIZE[size])} />
+        <Icon
+          name={DIRECTION_ICON[direction]}
+          className={cn("shrink-0", ICON_SIZE[size])}
+        />
       )}
       {direction !== "neutral" && (
         <span className="sr-only">{SR_LABEL[direction]}</span>

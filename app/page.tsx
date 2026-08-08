@@ -9,17 +9,10 @@
  *
  * Content preserved from the v0 draft; the visual language is the DS.
  */
-import {
-  ArrowUpRight,
-  ChevronRight,
-  Minus,
-  MoveUpRight,
-  Sparkles,
-} from "lucide-react"
-
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Divider } from "@/components/ui/divider"
+import { Icon, type IconName } from "@/components/ui/icon"
 import { Logo } from "@/components/ui/logo"
 import { ProductPreview } from "@/components/marketing/product-preview"
 import { WaitlistForm } from "@/components/marketing/waitlist-form"
@@ -63,19 +56,19 @@ const ROADMAP = [
   { phase: "Further", title: "A financial operating system for real life" },
 ]
 
-const MANIFESTO = [
+const MANIFESTO: { icon: IconName; title: string; copy: string }[] = [
   {
-    icon: <Sparkles />,
+    icon: "magicpen",
     title: "Know where you stand",
     copy: "The whole picture in focus, without burying you in charts, categories, or jargon.",
   },
   {
-    icon: <MoveUpRight />,
+    icon: "chart",
     title: "Move with intention",
     copy: "See the next good decision before it becomes an urgent one, with guidance that meets the moment.",
   },
   {
-    icon: <Minus />,
+    icon: "tick-circle",
     title: "Keep your own pace",
     copy: "No shame, no streaks, no performance theatre. A quieter way to build momentum.",
   },
@@ -104,7 +97,7 @@ export default function Home() {
           className="flex items-center gap-1 rounded-lg text-label text-text-muted transition-colors hover:text-text"
         >
           Why Spry
-          <ChevronRight className="size-4" aria-hidden />
+          <Icon name="arrow-right" className="size-4" />
         </a>
       </nav>
 
@@ -243,7 +236,7 @@ export default function Home() {
                 className="inline-flex w-fit items-center gap-2 rounded-lg text-link text-text transition-colors hover:text-accent"
               >
                 Join the early community
-                <ArrowUpRight className="size-4 text-accent" aria-hidden />
+                <Icon name="arrow-right" className="size-4 text-accent" />
               </a>
             </div>
           </div>
@@ -273,7 +266,7 @@ export default function Home() {
                   <span className="min-w-0 flex-1 text-h3 text-text">
                     {step.title}
                   </span>
-                  <ArrowUpRight className="size-5 shrink-0 text-accent" aria-hidden />
+                  <Icon name="arrow-right" className="size-5 text-accent" />
                 </li>
               ))}
             </ol>
@@ -298,11 +291,8 @@ export default function Home() {
                   key={item.title}
                   className="flex flex-col gap-4 border-t border-border pt-6"
                 >
-                  <span
-                    aria-hidden
-                    className="grid size-9 place-items-center rounded-full border border-accent text-accent [&_svg]:size-4"
-                  >
-                    {item.icon}
+                  <span className="grid size-9 place-items-center rounded-full border border-accent text-accent">
+                    <Icon name={item.icon} className="size-4" />
                   </span>
                   <div className="flex flex-col gap-2">
                     <h3 className="text-h3 text-text">{item.title}</h3>

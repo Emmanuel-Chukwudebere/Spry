@@ -11,9 +11,8 @@
 "use client"
 
 import * as React from "react"
-import { User } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 const SIZE: Record<"sm" | "md" | "lg", string> = {
   sm: "size-8 text-label-sm",
@@ -82,7 +81,7 @@ function Avatar({
           {resolved}
         </span>
       ) : (
-        <User className="size-1/2" aria-hidden />
+        <Icon name="profile" className="size-1/2" />
       )}
       {!showImage && name && <span className="sr-only">{name}</span>}
     </span>

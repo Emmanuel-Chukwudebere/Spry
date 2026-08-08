@@ -15,9 +15,8 @@
  * matters because a user should always be able to tell.
  */
 import * as React from "react"
-import { Sparkles } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type StatCardProps = {
   title: string
@@ -53,7 +52,7 @@ function StatCard({
     >
       {isInsight && (
         <div className="flex items-center gap-1.5">
-          <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
+          <Icon name="magicpen" className="size-4 text-accent" />
           <span className="text-caption text-accent">Insight</span>
         </div>
       )}

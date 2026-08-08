@@ -15,10 +15,10 @@
 "use client"
 
 import * as React from "react"
-import { ArrowUpRight, Check, Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 
 type Status = "idle" | "submitting" | "success" | "error"
@@ -84,11 +84,8 @@ function WaitlistForm({ compact = false, className }: WaitlistFormProps) {
           className,
         )}
       >
-        <span
-          aria-hidden
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-success-fill text-success-on-fill"
-        >
-          <Check className="size-4" />
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-success-fill text-success-on-fill">
+          <Icon name="tick-circle" weight="bulk" className="size-4" />
         </span>
         <div className="flex flex-col">
           <span className="text-label text-text">You&rsquo;re on the list.</span>
@@ -142,13 +139,16 @@ function WaitlistForm({ compact = false, className }: WaitlistFormProps) {
         >
           {submitting ? (
             <>
-              <Loader2 className="animate-spin" aria-hidden />
+              <Icon
+                name="refresh"
+                className="size-[1.125rem] motion-safe:animate-spin"
+              />
               Joining
             </>
           ) : (
             <>
               Join the waitlist
-              <ArrowUpRight aria-hidden />
+              <Icon name="arrow-right" className="size-[1.125rem]" />
             </>
           )}
         </Button>

@@ -14,9 +14,9 @@
  * is broken and there's nothing to create, so it offers a way back instead.
  */
 import * as React from "react"
-import { Flag, Receipt, Search, Users } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Icon, type IconName } from "@/components/ui/icon"
 
 export type EmptyContext = "noTxns" | "noDebts" | "noGoals" | "noResults"
 
@@ -32,25 +32,25 @@ export type EmptyStateProps = {
 
 const DEFAULTS: Record<
   EmptyContext,
-  { icon: React.ReactNode; title: string; body: string }
+  { icon: IconName; title: string; body: string }
 > = {
   noTxns: {
-    icon: <Receipt />,
+    icon: "receipt-item",
     title: "No transactions yet",
     body: "Log your first expense or connect a source to get started.",
   },
   noDebts: {
-    icon: <Users />,
+    icon: "profile",
     title: "Nothing owed either way",
     body: "Track money you've lent or borrowed so nobody has to remember it.",
   },
   noGoals: {
-    icon: <Flag />,
+    icon: "flag",
     title: "No goals set",
     body: "Name something you're saving for and Spry will project when you'll get there.",
   },
   noResults: {
-    icon: <Search />,
+    icon: "search-normal",
     title: "No matches",
     body: "Try a different search or clear your filters.",
   },
@@ -74,11 +74,8 @@ function EmptyState({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="grid size-14 shrink-0 place-items-center rounded-full bg-bg-elevated text-text-faint [&_svg]:size-6"
-      >
-        {defaults.icon}
+      <span className="grid size-14 shrink-0 place-items-center rounded-full bg-bg-elevated text-text-faint">
+        <Icon name={defaults.icon} className="size-6" />
       </span>
       <h2 className="text-h3 text-text">{title ?? defaults.title}</h2>
       <p className="text-body text-text-muted">{body ?? defaults.body}</p>

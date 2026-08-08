@@ -17,9 +17,8 @@
  * encoding visually. The name always reads out in full.
  */
 import * as React from "react"
-import { Tag } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type CategoryRank = "primary" | "secondary" | "other"
 
@@ -59,7 +58,7 @@ function CategoryChip({
         BADGE_TONE[rank],
       )}
     >
-      {icon ?? <Tag />}
+      {icon ?? <Icon name="wallet-add" className="size-3" />}
     </span>
   )
 

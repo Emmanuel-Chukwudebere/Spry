@@ -30,9 +30,8 @@
 "use client"
 
 import * as React from "react"
-import { BarChart3, ChevronLeft, Crosshair, Home } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon, type IconName } from "@/components/ui/icon"
 
 export type NavTab = "home" | "goals" | "insights"
 
@@ -46,11 +45,15 @@ export type BottomNavProps = {
   className?: string
 }
 
-/** Glyphs per Figma: bulk/home-2 (active weight), gps, twotone/chart. */
-const TABS: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-  { id: "home", label: "Home", icon: <Home /> },
-  { id: "goals", label: "Goals", icon: <Crosshair /> },
-  { id: "insights", label: "Insights", icon: <BarChart3 /> },
+/**
+ * Glyphs per Figma. The ACTIVE tab renders at the `bulk` weight and inactive
+ * ones at `twotone` — the file's convention for a live control, and a second
+ * cue beyond colour for which tab you are on.
+ */
+const TABS: { id: NavTab; label: string; icon: IconName }[] = [
+  { id: "home", label: "Home", icon: "home-2" },
+  { id: "goals", label: "Goals", icon: "gps" },
+  { id: "insights", label: "Insights", icon: "chart" },
 ]
 
 function BottomNav({
@@ -81,11 +84,12 @@ function BottomNav({
             className={cn(
               "grid size-14 shrink-0 place-items-center rounded-full",
               "bg-bg-elevated/20 supports-backdrop-filter:backdrop-blur-xl",
-              "text-on-ink transition-transform duration-100 ease-out active:scale-[0.97]",
+              "text-on-ink transition-transform duration-(--duration-press) ease-out",
+              "active:scale-[0.97]",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
             )}
           >
-            <ChevronLeft className="size-5" aria-hidden />
+            <Icon name="arrow-left" className="size-5" />
           </button>
         )}
 
@@ -123,13 +127,18 @@ function BottomNav({
                   "relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-1",
                   "rounded-full py-1",
                   // Press feedback is instant and on pointer-down.
-                  "transition-[color,transform] duration-100 ease-out active:scale-[0.97]",
+                  "transition-[color,transform] duration-(--duration-press) ease-out",
+                  "active:scale-[0.97]",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                  "[&_svg]:size-5 [&_svg]:shrink-0",
                   isActive ? "text-accent" : "text-on-ink",
                 )}
               >
-                {tab.icon}
+                {/* bulk marks the live tab — a cue that survives greyscale. */}
+                <Icon
+                  name={tab.icon}
+                  weight={isActive ? "bulk" : "twotone"}
+                  className="size-5"
+                />
                 <span className="text-caption">{tab.label}</span>
               </button>
             )

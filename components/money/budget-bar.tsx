@@ -17,11 +17,9 @@
  * Tint + icon + label, never tint alone: "over budget" has to survive greyscale,
  * colour blindness and a screen reader.
  */
-import * as React from "react"
-import { CheckSquare, TriangleAlert, XCircle } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
+import { Icon, type IconName } from "@/components/ui/icon"
 
 export type BudgetState = "under" | "near" | "over"
 
@@ -45,27 +43,11 @@ const FILL: Record<BudgetState, string> = {
 
 const BADGE: Record<
   BudgetState,
-  {
-    label: string
-    scale: "success" | "warning" | "danger"
-    icon: React.ReactNode
-  }
+  { label: string; scale: "success" | "warning" | "danger"; icon: IconName }
 > = {
-  under: {
-    label: "Under budget",
-    scale: "success",
-    icon: <CheckSquare />,
-  },
-  near: {
-    label: "Nearly spent",
-    scale: "warning",
-    icon: <TriangleAlert />,
-  },
-  over: {
-    label: "Over budget",
-    scale: "danger",
-    icon: <XCircle />,
-  },
+  under: { label: "Under budget", scale: "success", icon: "tick-square" },
+  near: { label: "Nearly spent", scale: "warning", icon: "warning-2" },
+  over: { label: "Over budget", scale: "danger", icon: "close-circle" },
 }
 
 /** Derive the state from the ratio when the caller doesn't pass one. */
@@ -119,7 +101,7 @@ function BudgetBar({
       </div>
 
       <Badge scale={badge.scale} variant="subtle">
-        {badge.icon}
+        <Icon name={badge.icon} className="size-3.5" />
         {badge.label}
       </Badge>
     </div>

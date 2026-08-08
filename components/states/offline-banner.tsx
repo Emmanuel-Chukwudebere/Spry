@@ -13,9 +13,8 @@
  * reconnecting reads as the banner retreating the way it arrived. Under
  * reduced-motion it cross-fades instead of sliding.
  */
-import { WifiOff } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type OfflineBannerProps = {
   message?: string
@@ -40,10 +39,7 @@ function OfflineBanner({
         className,
       )}
     >
-      <WifiOff
-        className="size-[1.125rem] shrink-0 text-warning-text"
-        aria-hidden
-      />
+      <Icon name="wifi-square" className="size-[1.125rem] text-warning-text" />
       <p className="min-w-0 flex-1 text-body-sm text-warning-text">{message}</p>
     </div>
   )

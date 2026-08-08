@@ -22,9 +22,8 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, MoreHorizontal } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 import { IconButton } from "@/components/ui/icon-button"
 
 export type TopBarProps = {
@@ -56,7 +55,7 @@ function TopBar({
     >
       {onBack && (
         <IconButton variant="ghost" size="md" label="Go back" onClick={onBack}>
-          <ArrowLeft />
+          <Icon name="arrow-left" className="size-5" />
         </IconButton>
       )}
 
@@ -71,8 +70,13 @@ function TopBar({
 
       {actions ??
         (onMore && (
-          <IconButton variant="ghost" size="md" label="More options" onClick={onMore}>
-            <MoreHorizontal />
+          <IconButton
+            variant="ghost"
+            size="md"
+            label="More options"
+            onClick={onMore}
+          >
+            <Icon name="more" className="size-5" />
           </IconButton>
         ))}
     </header>

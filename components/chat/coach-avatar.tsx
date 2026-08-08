@@ -6,9 +6,8 @@
  * bubbles, insight cards, proposal cards. It carries a real accessible name
  * rather than being decorative — who is talking is information.
  */
-import { Sparkles } from "lucide-react"
-
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type CoachAvatarProps = {
   size?: "sm" | "md" | "lg"
@@ -34,7 +33,8 @@ function CoachAvatar({ size = "md", glow = false, className }: CoachAvatarProps)
         className,
       )}
     >
-      <Sparkles aria-hidden />
+      {/* bulk: the coach mark is always "on", so it takes the active weight. */}
+      <Icon name="magicpen" weight="bulk" />
       <span className="sr-only">Spry coach</span>
     </span>
   )

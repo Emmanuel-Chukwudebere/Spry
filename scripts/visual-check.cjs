@@ -76,6 +76,33 @@ const DIR = process.env.SHOT_DIR || path.join(os.tmpdir(), 'spry-shots');
     };
   });
 
+  /**
+   * Icon sizing. `iconsax-react` emits width/height ATTRIBUTES from its own
+   * `size` default, which a Tailwind `size-*` class then has to override. If the
+   * cascade loses, every glyph renders at the wrong size regardless of its class
+   * — visible only as icons that look off, never as an error. Reading the boxes
+   * back makes that failure loud.
+   */
+  const icons = await p1.evaluate(() => {
+    const out = [];
+    for (const svg of document.querySelectorAll('svg')) {
+      const r = svg.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      out.push({
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        cls: svg.getAttribute('class') || '',
+      });
+    }
+    const bad = out.filter((i) => i.w < 8 || i.h < 8 || i.w > 80);
+    const sizes = {};
+    for (const i of out) {
+      const k = `${i.w}x${i.h}`;
+      sizes[k] = (sizes[k] || 0) + 1;
+    }
+    return { total: out.length, sizes, suspicious: bad.slice(0, 10) };
+  });
+
   const mob = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -87,7 +114,7 @@ const DIR = process.env.SHOT_DIR || path.join(os.tmpdir(), 'spry-shots');
 
   await browser.close();
 
-  console.log(JSON.stringify({ dir: DIR, tokens, cta }, null, 2));
+  console.log(JSON.stringify({ dir: DIR, tokens, cta, icons }, null, 2));
 
   const missing = Object.entries(tokens)
     .filter(([, v]) => !v)

@@ -22,16 +22,9 @@
  * caller, so an NGN user never sees a stray "$".
  */
 import * as React from "react"
-import {
-  BellRing,
-  CalendarClock,
-  FileText,
-  Repeat,
-  TrendingUp,
-  TriangleAlert,
-} from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Icon, type IconName } from "@/components/ui/icon"
 
 export type NudgeKind =
   | "budget_over"
@@ -48,18 +41,28 @@ export type NudgeRowProps = {
   /** Relative, pre-formatted, e.g. "2h". */
   timestamp?: string
   unread?: boolean
+  /** Overrides the kind's default glyph (the INSTANCE_SWAP equivalent). */
+  icon?: IconName
   onClick?: () => void
   className?: string
 }
 
-/** Glyph per kind. The badge fill is the same for all six. */
-const KIND_ICON: Record<NudgeKind, React.ReactNode> = {
-  budget_over: <TriangleAlert />,
-  budget_projection: <TrendingUp />,
-  new_subscription: <Repeat />,
-  monthly_recap: <FileText />,
-  debt_due: <CalendarClock />,
-  debt_overdue: <BellRing />,
+/**
+ * Default glyph per kind.
+ *
+ * All twelve Figma variants show `twotone/warning-2`, because the icon is an
+ * INSTANCE_SWAP property there — the placeholder, not a per-kind decision. These
+ * defaults pick the glyph that actually fits each kind (all drawn from the set
+ * the file already uses elsewhere), and the `icon` prop overrides them, which is
+ * the React equivalent of the swap.
+ */
+const KIND_ICON: Record<NudgeKind, IconName> = {
+  budget_over: "warning-2",
+  budget_projection: "chart",
+  new_subscription: "wallet-3",
+  monthly_recap: "document-text",
+  debt_due: "calendar",
+  debt_overdue: "warning-2",
 }
 
 function NudgeRow({
@@ -68,6 +71,7 @@ function NudgeRow({
   body,
   timestamp,
   unread = false,
+  icon,
   onClick,
   className,
 }: NudgeRowProps) {
@@ -89,11 +93,8 @@ function NudgeRow({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-bg-elevated text-text [&_svg]:size-[1.125rem]"
-      >
-        {KIND_ICON[kind]}
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bg-elevated text-text">
+        <Icon name={icon ?? KIND_ICON[kind]} className="size-[1.125rem]" />
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">

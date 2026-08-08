@@ -19,9 +19,9 @@
 
 import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
-import { Check, Minus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 export type CheckboxProps = CheckboxPrimitive.Root.Props & {
   label?: React.ReactNode
@@ -52,10 +52,12 @@ function Checkbox({ className, label, id, ...props }: CheckboxProps) {
         className="grid place-items-center text-on-accent"
         render={(indicatorProps, state) => (
           <span {...indicatorProps}>
+            {/* Figma uses twotone/minus for the tri-state and bulk/tick-square
+                once checked — a distinct SHAPE, not a lighter tick. */}
             {state.indeterminate ? (
-              <Minus className="size-4" strokeWidth={2.5} aria-hidden />
+              <Icon name="minus" className="size-4" />
             ) : (
-              <Check className="size-4" strokeWidth={2.5} aria-hidden />
+              <Icon name="tick-square" weight="bulk" className="size-4" />
             )}
           </span>
         )}
