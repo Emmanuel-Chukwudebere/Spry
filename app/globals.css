@@ -4,117 +4,567 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
-  --font-mono: var(--font-jakarta);
-  --color-border: var(--border);
-  --color-ring: var(--ring);
-  --radius-lg: 1rem;
-}
+/* ============================================================================
+   SPRY DESIGN TOKENS
+   Generated from the Figma file "Spry" (Style Guide page) via figma-ds-cli.
+   Source of truth: the Figma variable collections `Primitives`,
+   `Semantic - Light`, `Semantic - Dark` + the 66 text styles.
 
+   DO NOT hand-edit the values below. To resync:
+     figma-cli eval -f scripts/dump-tokens.js   (dumps resolved vars + styles)
+   then regenerate this block. Components must only ever reference the SEMANTIC
+   layer (--accent, --text, --border…) or its Tailwind aliases — never a raw
+   primitive ramp value, and never a literal hex.
+   ========================================================================= */
+
+/* ── Primitives — raw ramps. Do not use directly in components. ─────────── */
 :root {
-  --background: #F7F8FA;
-  --foreground: #0A0A0B;
-  --border: #DDE2EA;
-  --ring: #2E6BFF;
-  --ink: #0A0A0B;
-  --paper: #F7F8FA;
-  --sage: #EEF2F7;
-  --moss: #2E6BFF;
-  --lime: #5C86FF;
-  --muted: #687384;
-  --surface: #FFFFFF;
-  --surface-2: #FFFFFF;
-  --blue-wash: #EAF0FF;
+  --neutral-950: #0a0a0b;
+  --neutral-900: #141416;
+  --neutral-850: #1d1d20;
+  --neutral-800: #26262b;
+  --neutral-700: #2e2e34;
+  --neutral-600: #45454d;
+  --neutral-500: #6b6b72;
+  --neutral-400: #8e8e96;
+  --neutral-300: #a0a0a8;
+  --neutral-200: #c9c9cf;
+  --neutral-100: #e6e6e9;
+  --neutral-50: #f7f7f8;
+  --neutral-white: #ffffff;
+
+  --blue-50: #eef3ff;
+  --blue-100: #d9e3ff;
+  --blue-200: #b3c7ff;
+  --blue-300: #8aa8ff;
+  --blue-400: #5c86ff;
+  --blue-500: #2e6bff;
+  --blue-600: #1f57e6;
+  --blue-700: #1743b8;
+  --blue-800: #12358f;
+  --blue-900: #0e2a70;
+
+  --green-50: #e7f6ef;
+  --green-100: #c3e9d7;
+  --green-300: #5fc79a;
+  --green-500: #1f9e6b;
+  --green-700: #14764f;
+  --green-900: #0c4a32;
+
+  --amber-50: #fbf2dd;
+  --amber-100: #f5e1b0;
+  --amber-300: #edbe57;
+  --amber-500: #e6a21f;
+  --amber-700: #b37e12;
+  --amber-900: #6e4d08;
+
+  --red-50: #fceaea;
+  --red-100: #f7c9cb;
+  --red-300: #ef868a;
+  --red-500: #e5484d;
+  --red-700: #c93b40;
+  --red-900: #7a2427;
 }
 
-* { box-sizing: border-box; }
-html { background: var(--paper); scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-jakarta), sans-serif; }
-main { overflow: hidden; }
-.logo-image { display: block; width: 132px; height: auto; object-fit: contain; object-position: center; }
-.logo-image--footer { width: 92px; height: 38px; }
-button, input { font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
-.shell { width: min(1200px, calc(100% - 64px)); margin: 0 auto; }
-.site-nav { display:flex; justify-content:space-between; align-items:center; padding: 30px 0; }
-.wordmark { color:var(--ink); font-family:var(--font-syne), sans-serif; font-size:25px; font-weight:800; letter-spacing:-.08em; text-decoration:none; }
-.wordmark span { color:var(--moss); }
-.nav-link { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; font-weight:700; text-decoration:none; }
-.nav-link svg { width:14px; }
-.hero { min-height: 670px; display:grid; grid-template-columns: 1fr 1fr; align-items:center; gap:20px; padding:72px 0 104px; }
-.eyebrow { display:flex; align-items:center; gap:9px; color:var(--moss); font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-.eyebrow span { width:7px; height:7px; border-radius:50%; background:var(--moss); }
-h1, h2, h3, p { margin:0; }
-h1, h2 { font-family:var(--font-syne), sans-serif; letter-spacing:-.075em; line-height:.95; }
-h1 { margin-top:26px; font-size:clamp(62px, 7.3vw, 112px); font-weight:600; }
-h1 em, h2 em { color:var(--moss); font-style:normal; }
-.hero-intro { max-width:415px; margin-top:30px; color:var(--muted); font-size:16px; line-height:1.65; }
-.waitlist-form { position:relative; display:flex; max-width:480px; margin-top:34px; padding:5px; border:1px solid var(--border); border-radius:13px; background:var(--surface-2, #141416); }
-.waitlist-form input { min-width:0; flex:1; border:0; outline:0; background:transparent; padding:0 15px; color:var(--ink); font-size:13px; }
-.waitlist-form input::placeholder { color:#89928c; }
-.waitlist-form button { display:flex; align-items:center; gap:12px; border:0; border-radius:9px; background:var(--moss); color:#FFFFFF; cursor:pointer; padding:13px 17px; font-size:12px; font-weight:800; transition:transform .2s, background .2s; }
-.waitlist-form button:hover { background:var(--moss); transform:translateY(-2px); }
-.waitlist-form button svg { width:16px; }
-.form-error { position:absolute; top:calc(100% + 7px); left:5px; color:#8a5c52; font-size:11px; }
-.microcopy { margin:12px 0 0 4px; color:#8b938d; font-size:11px; }
-.waitlist-success { display:flex; align-items:center; gap:12px; max-width:480px; margin-top:34px; padding:15px 18px; border:1px solid #b9cbb1; border-radius:13px; background:var(--blue-wash); color:var(--ink); }
-.success-icon { display:grid; place-items:center; width:29px; height:29px; border-radius:50%; background:var(--moss); color:var(--paper); }
-.success-icon svg { width:16px; }
-.waitlist-success strong, .waitlist-success small { display:block; font-size:12px; }
-.waitlist-success small { margin-top:3px; color:var(--muted); }
-.orbit-scene { position:relative; display:grid; place-items:center; min-height:500px; }
-.orbit-ring { position:absolute; border:1px solid #c8d2c3; border-radius:50%; transform:rotate(-24deg); }
-.orbit-ring--one { width:470px; height:280px; }
-.orbit-ring--two { width:370px; height:520px; transform:rotate(48deg); opacity:.65; }
-.orbit-dot { position:absolute; width:14px; height:14px; border-radius:50%; background:var(--moss); box-shadow:0 0 0 7px #DCE3EC; }
-.orbit-dot--one { top:55px; right:105px; }
-.orbit-dot--two { bottom:88px; left:110px; width:9px; height:9px; background:var(--ink); box-shadow:none; }
-.phone-card { position:relative; width:235px; height:445px; padding:28px 19px 18px; border:7px solid #DCE3EC; border-radius:37px; background:#FFFFFF; box-shadow:18px 25px 0 rgba(46,107,255,.12), 0 35px 60px rgba(30,48,77,.12); transform:rotate(7deg); }
-.phone-card:before { content:""; position:absolute; top:8px; left:50%; width:73px; height:17px; border-radius:20px; background:#DCE3EC; transform:translateX(-50%); }
-.phone-top, .balance-line, .phone-row, .phone-nav { display:flex; justify-content:space-between; align-items:center; }
-.phone-top { color:#748174; font-size:8px; }
-.phone-greeting { margin-top:37px; font-family:var(--font-syne),sans-serif; font-size:21px; letter-spacing:-.06em; }
-.phone-greeting em { color:var(--moss); font-style:normal; }
-.phone-label { margin-top:33px; color:#738071; font-size:9px; }
-.balance { margin-top:5px; font-family:var(--font-syne),sans-serif; font-size:34px; letter-spacing:-.08em; }
-.balance span { font-size:17px; color:#738071; }
-.balance-line { margin-top:8px; color:#758374; font-size:8px; }.balance-line strong { color:var(--ink); font-size:9px; }
-.mini-bars { display:flex; align-items:end; gap:7px; height:67px; margin-top:21px; padding:0 8px 11px; border-bottom:1px solid #bcc9b8; }.mini-bars i { display:block; width:13px; border-radius:5px 5px 0 0; background:#5C86FF; }.mini-bars i:nth-child(1){height:20px}.mini-bars i:nth-child(2){height:31px}.mini-bars i:nth-child(3){height:25px}.mini-bars i:nth-child(4){height:41px;background:#2E6BFF}.mini-bars i:nth-child(5){height:35px}.mini-bars i:nth-child(6){height:51px;background:#2E6BFF}.mini-bars i:nth-child(7){height:45px;background:#2E6BFF}
-.phone-row { margin-top:22px; color:#687384; font-size:9px; }.phone-row strong { color:#2E6BFF; }.row-mark { display:grid; place-items:center; width:23px; height:23px; border-radius:8px; background:var(--blue-wash); color:#2E6BFF; font-size:14px; }
-.phone-nav { position:absolute; right:19px; bottom:18px; left:19px; color:#829181; font-size:14px; }.phone-nav span:first-child { color:#334637; }
-.orbit-caption { position:absolute; right:21px; bottom:30px; display:flex; align-items:center; gap:7px; padding:9px 12px; border:1px solid #C8D7FF; border-radius:30px; background:var(--blue-wash); color:#2458D8; font-size:10px; box-shadow:0 10px 24px rgba(46,107,255,.08); }.orbit-caption svg { width:13px; }
-.signal { display:grid; grid-template-columns: 1.2fr .8fr 1fr; align-items:center; gap:32px; padding:86px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }.signal p:first-child { font-family:var(--font-syne),sans-serif; font-size:38px; line-height:1.02; letter-spacing:-.07em; }.signal p:first-child em { color:var(--moss); font-style:normal; }.signal-rule { height:1px; background:var(--border); }.signal-note { max-width:260px; color:var(--muted); font-size:13px; line-height:1.65; }
-.features { display:grid; grid-template-columns: 1fr 1.3fr; gap:80px; padding:130px 0; }.section-heading h2, .final-cta h2 { margin-top:25px; font-size:clamp(48px,5vw,75px); }.feature-list { display:flex; flex-direction:column; gap:0; }.feature { display:grid; grid-template-columns:45px 1fr; gap:18px; padding:25px 0; border-bottom:1px solid var(--border); }.feature:first-child { border-top:1px solid var(--border); }.feature-number { color:var(--moss); font-size:11px; font-weight:800; }.feature h3 { font-family:var(--font-syne),sans-serif; font-size:22px; letter-spacing:-.05em; }.feature p { max-width:320px; margin-top:8px; color:var(--muted); font-size:13px; line-height:1.6; }
-.audience-section { display:grid; grid-template-columns:.8fr 1.2fr; gap:80px; padding:130px 0; border-top:1px solid var(--border); }
-.audience-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; align-self:end; }
-.audience-card { min-height:280px; padding:24px; border:1px solid var(--border); border-radius:18px; background:var(--surface); box-shadow:0 18px 45px rgba(30,48,77,.05); }
-.card-eyebrow, .roadmap-phase { color:var(--moss); font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-.audience-card h3 { margin-top:72px; font-family:var(--font-syne),sans-serif; font-size:21px; line-height:1.02; letter-spacing:-.05em; }
-.audience-card > p:last-child { margin-top:12px; color:var(--muted); font-size:12px; line-height:1.6; }
-.traction-section { display:grid; grid-template-columns:1fr 1fr; gap:100px; padding:130px 0; border-top:1px solid var(--border); }
-.traction-section h2, .roadmap-heading h2 { margin-top:25px; font-size:clamp(48px,5vw,75px); }
-.traction-copy { max-width:440px; align-self:end; }
-.traction-copy p { color:var(--muted); font-size:16px; line-height:1.7; }
-.traction-copy p + p { margin-top:20px; }
-.text-link { display:inline-flex; align-items:center; gap:8px; margin-top:28px; color:var(--ink); font-size:12px; font-weight:800; text-decoration:none; }
-.text-link svg { width:15px; color:var(--moss); }
-.roadmap-section { display:grid; grid-template-columns:.8fr 1.2fr; gap:80px; padding:110px 0; border-top:1px solid var(--border); }
-.roadmap-list { align-self:end; }
-.roadmap-row { display:grid; grid-template-columns:95px 1fr 20px; gap:18px; align-items:center; padding:23px 0; border-bottom:1px solid var(--border); }
-.roadmap-row:first-child { border-top:1px solid var(--border); }
-.roadmap-row strong { font-family:var(--font-syne),sans-serif; font-size:19px; letter-spacing:-.04em; }
-.roadmap-arrow { color:var(--moss); font-size:20px; }
-.manifesto { display:grid; grid-template-columns: .8fr 1.2fr; gap:80px; padding:110px 0; border-top:1px solid var(--border); }
-.manifesto-heading h2 { margin-top:25px; font-size:clamp(48px,5vw,75px); }
-.manifesto-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; align-self:end; }
-.manifesto-grid article { min-height:230px; padding:24px 0; border-top:1px solid var(--border); }
-.manifesto-mark { display:grid; place-items:center; width:34px; height:34px; margin-bottom:48px; border:1px solid var(--moss); border-radius:50%; color:var(--moss); font-size:18px; }
-.manifesto-grid h3 { font-family:var(--font-syne),sans-serif; font-size:19px; letter-spacing:-.04em; }
-.manifesto-grid p { margin-top:10px; color:var(--muted); font-size:12px; line-height:1.65; }
-.final-cta { display:flex; align-items:end; justify-content:space-between; gap:50px; padding:85px 0 105px; border-top:1px solid var(--border); }.final-form { width:min(100%,410px); }.final-form p { margin-bottom:16px; color:var(--muted); font-size:13px; }.waitlist-form--compact { margin-top:0; }.site-footer { display:flex; align-items:center; justify-content:space-between; padding:28px 0; border-top:1px solid var(--border); color:#89918c; font-size:10px; }.site-footer .wordmark { font-size:19px; }.site-footer p:last-child { color:#a1a8a1; }
-@media (max-width: 800px) { .shell{width:min(100% - 40px, 600px)} .hero{grid-template-columns:1fr; gap:20px; padding:60px 0 70px;}.orbit-scene{min-height:480px; margin-top:0}.signal{grid-template-columns:1fr; gap:24px; padding:65px 0}.signal-rule{width:100%}.features{grid-template-columns:1fr; gap:55px; padding:80px 0}.audience-section,.traction-section,.roadmap-section,.manifesto{grid-template-columns:1fr; gap:55px; padding:80px 0}.final-cta{display:grid; gap:38px; padding:70px 0 80px}.site-footer{gap:14px; flex-wrap:wrap}.site-footer p:last-child{margin-left:auto} }
-@media (max-width: 480px) { .shell{width:calc(100% - 32px)} .site-nav{padding:22px 0}.nav-link{font-size:10px}.hero{padding-top:55px}.hero-intro{font-size:14px}.waitlist-form{display:grid; gap:6px; padding:6px; background:transparent; border:0}.waitlist-form input{height:48px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2, #141416)}.waitlist-form button{justify-content:center; height:48px}.microcopy{margin-top:4px}.orbit-scene{min-height:420px; transform:scale(.82); transform-origin:top center; margin-bottom:-65px}.signal p:first-child{font-size:31px}.audience-grid{grid-template-columns:1fr}.audience-card{min-height:0}.audience-card h3{margin-top:38px}.roadmap-row{grid-template-columns:74px 1fr 20px;gap:10px}.traction-copy p{font-size:14px}.manifesto-grid{grid-template-columns:1fr}.manifesto-grid article{min-height:0}.manifesto-mark{margin-bottom:22px}.section-heading h2,.audience-section h2,.traction-section h2,.roadmap-heading h2,.manifesto-heading h2,.final-cta h2{font-size:50px}.site-footer{align-items:flex-start; flex-direction:column}.site-footer p:last-child{margin-left:0} }
-@media (prefers-reduced-motion: reduce) { html{scroll-behavior:auto}.waitlist-form button{transition:none}.phone-card{transform:rotate(7deg)} }
+/* ── Semantic — Light. The ONLY layer components may bind to. ───────────── */
+:root {
+  --bg: #ffffff;
+  --bg-elevated: #f7f7f8;
+  --surface: #ffffff;
+  --surface-2: #f7f7f8;
+  --surface-3: #e6e6e9;
+  --border: #e6e6e9;
+  --border-strong: #a0a0a8;
+  --text: #0a0a0b;
+  --text-muted: #45454d;
+  --text-faint: #6b6b72;
+
+  /* accent = blue #2E6BFF — the ONE general accent (Primary CTA, active nav,
+     chart highlight, selected chip, links, focus ring). */
+  --accent: #2e6bff;
+  --accent-hover: #1f57e6;
+  --accent-press: #1743b8;
+  --on-accent: #ffffff;
+  --focus-ring: #2e6bff;
+
+  /* primary = near-black "Ink" — a SEPARATE token from accent. Ink buttons,
+     user chat bubbles, avatar circles, bottom-nav chrome. */
+  --primary: #0a0a0b;
+  --primary-hover: #141416;
+  --primary-press: #0a0a0b;
+  --on-primary: #ffffff;
+
+  /* Status — flat aliases + the 5-part scale each. Never the ONLY signal:
+     always pair a status colour with an icon and a label. */
+  --success: #1f9e6b;
+  --warning: #e6a21f;
+  --danger: #e5484d;
+
+  --success-surface: #e7f6ef;
+  --success-text: #14764f;
+  --success-border: #c3e9d7;
+  --success-fill: #1f9e6b;
+  --success-on-fill: #ffffff;
+
+  --warning-surface: #fbf2dd;
+  --warning-text: #b37e12;
+  --warning-border: #f5e1b0;
+  --warning-fill: #e6a21f;
+  --warning-on-fill: #ffffff;
+
+  --danger-surface: #fceaea;
+  --danger-text: #c93b40;
+  --danger-border: #f7c9cb;
+  --danger-fill: #e5484d;
+  --danger-on-fill: #ffffff;
+
+  --info-surface: #eef3ff;
+  --info-text: #1743b8;
+  --info-border: #d9e3ff;
+  --info-fill: #2e6bff;
+  --info-on-fill: #ffffff;
+
+  /* Control knobs (Toggle / Slider thumbs). These sit ON the accent track, so
+     they track `on-accent` rather than the page background — a thumb that
+     inverted in dark mode would vanish against the filled track. */
+  --thumb: var(--on-accent);
+
+  /* Scrim behind a modal or sheet. Derived from the Ink token so it deepens
+     correctly in dark mode instead of staying a light-mode black wash. */
+  --overlay: color-mix(in srgb, var(--primary) 12%, transparent);
+
+  /* Elevation. `--elevation-card` is Figma's Card/Elevated shadow verbatim.
+     `--elevation-raised` is the marketing-only device shadow. */
+  --elevation-card: 0 4px 16px 0 color-mix(in srgb, var(--neutral-950) 8%, transparent);
+  --elevation-raised: 0 35px 60px color-mix(in srgb, var(--neutral-950) 12%, transparent);
+
+  /* Brand gradient — Figma paint style `Gradient 1` (blue/300 → blue/500). */
+  --gradient-brand: linear-gradient(135deg, var(--blue-300), var(--blue-500));
+
+  --radius: 0.75rem;
+
+  /* ── Motion ───────────────────────────────────────────────────────────────
+     Shared curves and durations. Figma carries no motion tokens, so these are
+     the house values — every component references them rather than inventing
+     its own timing, which is what keeps the whole app feeling like one thing.
+
+     The stock CSS easings are too weak to read as intentional; these are the
+     stronger variants. `ease-in` is deliberately absent: it delays the first
+     few frames, which is exactly when the user is looking, so it makes the
+     interface feel slower at the same duration. Entering and exiting UI uses
+     ease-out; on-screen movement uses ease-in-out.
+     --------------------------------------------------------------------- */
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Ionic's iOS drawer curve — for sheets and anything that slides a long way. */
+  --motion-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Durations. UI stays under 300ms; press feedback is near-instant. */
+  --duration-press: 100ms;
+  --duration-fast: 160ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --duration-sheet: 400ms;
+}
+
+/* ── Semantic — Dark. Same variable names, dark-mode values. ────────────── */
+.dark {
+  --bg: #0a0a0b;
+  --bg-elevated: #141416;
+  --surface: #0a0a0b;
+  --surface-2: #141416;
+  --surface-3: #1d1d20;
+  --border: #1d1d20;
+  --border-strong: #2e2e34;
+  --text: #f7f7f8;
+  --text-muted: #6b6b72;
+  --text-faint: #45454d;
+
+  --accent: #2e6bff;
+  --accent-hover: #5c86ff;
+  --accent-press: #8aa8ff;
+  --on-accent: #ffffff;
+  --focus-ring: #2e6bff;
+
+  --primary: #ffffff;
+  --primary-hover: #f7f7f8;
+  --primary-press: #e6e6e9;
+  --on-primary: #0a0a0b;
+
+  --success: #1f9e6b;
+  --warning: #e6a21f;
+  --danger: #e5484d;
+
+  --success-surface: #0c4a32;
+  --success-text: #5fc79a;
+  --success-border: #14764f;
+  --success-fill: #1f9e6b;
+  --success-on-fill: #ffffff;
+
+  --warning-surface: #6e4d08;
+  --warning-text: #edbe57;
+  --warning-border: #b37e12;
+  --warning-fill: #e6a21f;
+  --warning-on-fill: #ffffff;
+
+  --danger-surface: #7a2427;
+  --danger-text: #ef868a;
+  --danger-border: #c93b40;
+  --danger-fill: #e5484d;
+  --danger-on-fill: #ffffff;
+
+  --info-surface: #0e2a70;
+  --info-text: #8aa8ff;
+  --info-border: #1743b8;
+  --info-fill: #2e6bff;
+  --info-on-fill: #ffffff;
+
+  /* In dark mode `primary` inverts to white, so the derived overlay and shadows
+     must be re-anchored to a dark base — otherwise the scrim would be a white
+     haze and the shadows would glow. */
+  --overlay: color-mix(in srgb, var(--neutral-950) 55%, transparent);
+  --elevation-card: 0 4px 16px 0 color-mix(in srgb, var(--neutral-950) 45%, transparent);
+  --elevation-raised: 0 35px 60px color-mix(in srgb, var(--neutral-950) 60%, transparent);
+}
+
+/* ── Tailwind theme mapping ─────────────────────────────────────────────────
+   Exposes the semantic layer as Tailwind utilities: bg-accent, text-muted,
+   border-border, ring-focus-ring, bg-success-surface, text-danger-text, …
+   The shadcn aliases (background/foreground/primary/…) are kept pointing at
+   the same semantic vars so the existing components/ui/* keep working.
+   ------------------------------------------------------------------------- */
+@theme inline {
+  /* Spry semantic surface + ink */
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-press: var(--accent-press);
+  --color-on-accent: var(--on-accent);
+  --color-focus-ring: var(--focus-ring);
+
+  --color-ink: var(--primary);
+  --color-ink-hover: var(--primary-hover);
+  --color-ink-press: var(--primary-press);
+  --color-on-ink: var(--on-primary);
+
+  /* Status: flat + 5-part scales */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --color-success-surface: var(--success-surface);
+  --color-success-text: var(--success-text);
+  --color-success-border: var(--success-border);
+  --color-success-fill: var(--success-fill);
+  --color-success-on-fill: var(--success-on-fill);
+
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-text: var(--warning-text);
+  --color-warning-border: var(--warning-border);
+  --color-warning-fill: var(--warning-fill);
+  --color-warning-on-fill: var(--warning-on-fill);
+
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-text: var(--danger-text);
+  --color-danger-border: var(--danger-border);
+  --color-danger-fill: var(--danger-fill);
+  --color-danger-on-fill: var(--danger-on-fill);
+
+  --color-info-surface: var(--info-surface);
+  --color-info-text: var(--info-text);
+  --color-info-border: var(--info-border);
+  --color-info-fill: var(--info-fill);
+  --color-info-on-fill: var(--info-on-fill);
+
+  /* Control knobs + modal scrim */
+  --color-thumb: var(--thumb);
+  --color-overlay: var(--overlay);
+
+  /* shadcn/base-ui aliases → the same semantic layer */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--bg-elevated);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--bg-elevated);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--bg-elevated);
+  --color-muted-foreground: var(--text-muted);
+  --color-destructive: var(--danger-fill);
+  --color-input: var(--border);
+  --color-ring: var(--focus-ring);
+
+  /* Type families — Syne for display/headings, Plus Jakarta Sans for body. */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-jakarta), ui-monospace, monospace;
+
+  /* Radii — Figma has no radius tokens; these mirror the spec's px values
+     (pill 999 / card 16 / input+button 12). */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  /* Elevation, as `shadow-card` / `shadow-raised` utilities. */
+  --shadow-card: var(--elevation-card);
+  --shadow-raised: var(--elevation-raised);
+
+  /* Motion, as `ease-out` / `ease-drawer` easing utilities. */
+  --ease-out: var(--motion-ease-out);
+  --ease-in-out: var(--motion-ease-in-out);
+  --ease-drawer: var(--motion-ease-drawer);
+}
+
+/* ============================================================================
+   TEXT STYLES
+   The 66 Figma text styles as utility classes. Naming maps 1:1 to Figma:
+     Mobile/Display/2XL  →  .text-display-2xl
+   Each class carries the Mobile value and steps up at the `md:` (Tablet) and
+   `lg:` (Desktop) breakpoints, so ONE class is responsive by itself — matching
+   the Figma Mobile/Tablet/Desktop triplets.
+   Never set a raw font-size in a component; always use one of these.
+   ========================================================================= */
+@layer components {
+  /* ── Display — Syne ExtraBold ─────────────────────────────────────────── */
+  .text-display-2xl {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.5rem;      /* 40 */
+    line-height: 2.75rem;   /* 44 */
+    letter-spacing: -0.05em;
+  }
+  .text-display-xl {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.25rem;     /* 36 */
+    line-height: 2.5rem;    /* 40 */
+    letter-spacing: -0.05em;
+  }
+  .text-display-l {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.875rem;    /* 30 */
+    line-height: 2.25rem;   /* 36 */
+    letter-spacing: -0.03em;
+  }
+
+  /* ── Heading — Syne ──────────────────────────────────────────────────── */
+  .text-h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.625rem;    /* 26 */
+    line-height: 2rem;      /* 32 */
+    letter-spacing: -0.03em;
+  }
+  .text-h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.375rem;    /* 22 */
+    line-height: 1.75rem;   /* 28 */
+    letter-spacing: -0.02em;
+  }
+  .text-h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;    /* 18 */
+    line-height: 1.5rem;    /* 24 */
+  }
+  .text-h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;        /* 16 */
+    line-height: 1.375rem;  /* 22 */
+  }
+
+  /* ── Body — Plus Jakarta Sans ────────────────────────────────────────── */
+  .text-body-lg {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1.0625rem;   /* 17 */
+    line-height: 1.625rem;  /* 26 */
+  }
+  .text-body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 0.9375rem;   /* 15 */
+    line-height: 1.375rem;  /* 22 */
+  }
+  .text-body-sm {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 0.8125rem;   /* 13 */
+    line-height: 1.125rem;  /* 18 */
+  }
+
+  /* ── Label — Plus Jakarta Sans SemiBold ──────────────────────────────── */
+  .text-label-lg {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.9375rem;   /* 15 */
+    line-height: 1.25rem;   /* 20 */
+  }
+  .text-label {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.8125rem;   /* 13 */
+    line-height: 1.125rem;  /* 18 */
+  }
+  .text-label-sm {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.75rem;     /* 12 */
+    line-height: 1rem;      /* 16 */
+    letter-spacing: 0.005em;
+  }
+
+  /* ── Amount — tabular; direction is NEVER carried by colour ──────────── */
+  .text-amount-hero {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.25rem;     /* 36 */
+    line-height: 2.5rem;    /* 40 */
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .text-amount-lg {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.375rem;    /* 22 */
+    line-height: 1.75rem;   /* 28 */
+    font-variant-numeric: tabular-nums;
+  }
+  .text-amount {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.9375rem;   /* 15 */
+    line-height: 1.375rem;  /* 22 */
+    font-variant-numeric: tabular-nums;
+  }
+  .text-amount-sm {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.8125rem;   /* 13 */
+    line-height: 1.125rem;  /* 18 */
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Utility styles ─────────────────────────────────────────────────── */
+  .text-title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 1rem;        /* 16 */
+    line-height: 1.375rem;  /* 22 */
+  }
+  .text-caption {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.75rem;     /* 12 */
+    line-height: 1rem;      /* 16 */
+  }
+  .text-overline {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.6875rem;   /* 11 */
+    line-height: 0.875rem;  /* 14 */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .text-link {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.9375rem;   /* 15 */
+    line-height: 1.375rem;  /* 22 */
+  }
+  .text-code {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.8125rem;   /* 13 */
+    line-height: 1.25rem;   /* 20 */
+  }
+
+  /* ── Tablet step-up (Figma `Tablet/*`) ──────────────────────────────── */
+  @media (min-width: 48rem) {
+    .text-display-2xl { font-size: 3.5rem;    line-height: 3.75rem; }  /* 56/60 */
+    .text-display-xl  { font-size: 3rem;      line-height: 3.25rem; }  /* 48/52 */
+    .text-display-l   { font-size: 2.375rem;  line-height: 2.75rem; }  /* 38/44 */
+    .text-h1          { font-size: 1.875rem;  line-height: 2.375rem; } /* 30/38 */
+    .text-h2          { font-size: 1.625rem;  line-height: 2rem; }     /* 26/32 */
+    .text-h3          { font-size: 1.25rem;   line-height: 1.75rem; }  /* 20/28 */
+    .text-h4          { font-size: 1.0625rem; line-height: 1.5rem; }   /* 17/24 */
+    .text-body-lg     { font-size: 1.125rem;  line-height: 1.75rem; }  /* 18/28 */
+    .text-body        { font-size: 1rem;      line-height: 1.5rem; }   /* 16/24 */
+    .text-body-sm     { font-size: 0.875rem;  line-height: 1.25rem; }  /* 14/20 */
+    .text-amount-hero { font-size: 2.75rem;   line-height: 3rem; }     /* 44/48 */
+    .text-amount-lg   { font-size: 1.5rem;    line-height: 1.875rem; } /* 24/30 */
+    .text-amount      { font-size: 1rem;      line-height: 1.5rem; }   /* 16/24 */
+    .text-link        { font-size: 1rem;      line-height: 1.5rem; }   /* 16/24 */
+  }
+
+  /* ── Desktop step-up (Figma `Desktop/*`) ────────────────────────────── */
+  @media (min-width: 64rem) {
+    .text-display-2xl { font-size: 4.75rem;   line-height: 5rem; }     /* 76/80 */
+    .text-display-xl  { font-size: 4rem;      line-height: 4.25rem; }  /* 64/68 */
+    .text-display-l   { font-size: 3.25rem;   line-height: 3.625rem; } /* 52/58 */
+    .text-h1          { font-size: 2.5rem;    line-height: 2.875rem; } /* 40/46 */
+    .text-h2          { font-size: 2rem;      line-height: 2.5rem; }   /* 32/40 */
+    .text-h3          { font-size: 1.5rem;    line-height: 2rem; }     /* 24/32 */
+    .text-h4          { font-size: 1.25rem;   line-height: 1.75rem; }  /* 20/28 */
+    .text-label-lg    { font-size: 1rem;      line-height: 1.375rem; } /* 16/22 */
+    .text-label       { font-size: 0.875rem;  line-height: 1.25rem; }  /* 14/20 */
+    .text-title       { font-size: 1.125rem;  line-height: 1.625rem; } /* 18/26 */
+    .text-overline    { font-size: 0.75rem;   line-height: 1rem; letter-spacing: 0.08em; }
+    .text-amount-hero { font-size: 3.5rem;    line-height: 3.75rem; }  /* 56/60 */
+    .text-amount-lg   { font-size: 1.75rem;   line-height: 2.125rem; } /* 28/34 */
+    .text-amount-sm   { font-size: 0.875rem;  line-height: 1.25rem; }  /* 14/20 */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-bg text-text antialiased;
+  }
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+  /* One focus treatment everywhere, bound to the token. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
