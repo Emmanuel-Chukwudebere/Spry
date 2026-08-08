@@ -9,6 +9,18 @@ const features = [
   { label: "Built around real life", copy: "Spry adapts to your rhythms instead of asking you to become a spreadsheet." },
 ];
 
+const audienceCards = [
+  { eyebrow: "For the starting line", title: "Build a money habit that feels like yours.", copy: "Spry gives people a welcoming first step into financial confidence — without requiring a perfect budget or a perfect month." },
+  { eyebrow: "For the next chapter", title: "Make room for what matters next.", copy: "Whether it is moving, saving, or simply feeling less anxious, Spry turns the future into something you can approach." },
+  { eyebrow: "For everyday life", title: "A better relationship with money.", copy: "The product is designed around clarity, context, and momentum — not guilt, noise, or financial performance." },
+];
+
+const roadmap = [
+  ["Now", "A calmer way to see your money"],
+  ["Next", "Personal guidance for everyday decisions"],
+  ["Further", "A new financial operating system for real life"],
+];
+
 function WaitlistForm({ compact = false }: { compact?: boolean }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
@@ -105,6 +117,23 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="audience-section shell" aria-labelledby="audience-title">
+        <div className="section-heading"><p className="eyebrow"><span /> Designed for real life</p><h2 id="audience-title">Money is not<br /><em>one-size-fits-all.</em></h2></div>
+        <div className="audience-grid">
+          {audienceCards.map((card) => <article className="audience-card" key={card.eyebrow}><p className="card-eyebrow">{card.eyebrow}</p><h3>{card.title}</h3><p>{card.copy}</p></article>)}
+        </div>
+      </section>
+
+      <section className="traction-section shell" aria-labelledby="traction-title">
+        <div><p className="eyebrow"><span /> The opportunity</p><h2 id="traction-title">A calmer category<br /><em>is waiting.</em></h2></div>
+        <div className="traction-copy"><p>Millions of people want to feel better about money, but the tools around them still speak in spreadsheets, alerts, and abstract numbers.</p><p>Spry is building the layer between financial data and human confidence: a product that helps people understand, decide, and keep moving.</p><a className="text-link" href="#join">Join the early community <ArrowUpRight aria-hidden="true" /></a></div>
+      </section>
+
+      <section className="roadmap-section shell" aria-labelledby="roadmap-title">
+        <div className="roadmap-heading"><p className="eyebrow"><span /> The road ahead</p><h2 id="roadmap-title">From clarity<br /><em>to momentum.</em></h2></div>
+        <div className="roadmap-list">{roadmap.map(([phase, title], index) => <div className="roadmap-row" key={phase}><span className="roadmap-phase">0{index + 1} / {phase}</span><strong>{title}</strong><span className="roadmap-arrow">↗</span></div>)}</div>
+      </section>
+
       <section className="manifesto shell" aria-labelledby="manifesto-title">
         <div className="manifesto-heading"><p className="eyebrow"><span /> Made for the in-between</p><h2 id="manifesto-title">A little more<br /><em>room to breathe.</em></h2></div>
         <div className="manifesto-grid">
@@ -114,12 +143,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="final-cta shell">
+      <section className="final-cta shell" id="join">
         <div><p className="eyebrow"><span /> Coming soon</p><h2>Make your money<br /><em>feel lighter.</em></h2></div>
         <div className="final-form"><p>Be first to know when Spry is ready.</p><WaitlistForm compact /></div>
       </section>
 
-      <footer className="site-footer shell"><a className="wordmark" href="#top">spry<span>.</span></a><p>Thoughtful tools for real life.</p><p>© 2026 Spry</p></footer>
+      <footer className="site-footer shell"><a className="wordmark" href="#top" aria-label="Spry home"><img className="logo-image logo-image--footer" src="/spry-logo.png" alt="Spry" /></a><p>Thoughtful tools for real life.</p><p>© 2026 Spry</p></footer>
     </main>
   );
 }

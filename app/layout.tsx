@@ -14,7 +14,7 @@ const syne = Syne({
 
 export const metadata: Metadata = {
   title: "Spry — Feel good about money",
-  description: "A calmer, more human way to understand your money is coming soon.",
+  description: "Spry is a calmer way to understand your money, make confident decisions, and build momentum in everyday life.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
