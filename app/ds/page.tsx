@@ -39,8 +39,14 @@ import { GoalCard } from "@/components/money/goal-card"
 import { InsightCard, StatCard } from "@/components/money/stat-card"
 import { TxnRow } from "@/components/money/txn-row"
 import { DebtRow } from "@/components/debts/debt-row"
+import { Calendar } from "@/components/ui/calendar"
+import { DatePickerTrigger } from "@/components/ui/date-picker-trigger"
 import { AttachmentPreview } from "@/components/chat/attachment-preview"
 import { Composer } from "@/components/chat/composer"
+import { ProposalCard } from "@/components/chat/proposal-card"
+import { AddDebtForm } from "@/components/debts/add-debt-form"
+import { RecordPaymentSheet } from "@/components/debts/record-payment-sheet"
+import { PaywallSheet } from "@/components/states/paywall-sheet"
 import { MessageBubble } from "@/components/chat/message-bubble"
 import { SuggestedPrompt } from "@/components/chat/suggested-prompt"
 import { TypingIndicator } from "@/components/chat/typing-indicator"
@@ -93,6 +99,8 @@ export default function DesignSystemPage() {
   const [qty, setQty] = React.useState(2)
   const [on, setOn] = React.useState(true)
   const [pick, setPick] = React.useState("a")
+  const [due, setDue] = React.useState<Date | undefined>()
+  const [calMonth, setCalMonth] = React.useState(() => new Date())
 
   /**
    * A short WAV, synthesised in the browser so the audio attachment has something
@@ -273,6 +281,76 @@ export default function DesignSystemPage() {
                 </ActionMenuItem>
               </Menu>
             </SelectTrigger>
+          </div>
+        </Section>
+
+        <Section
+          title="Dates"
+          note="A month grid is a reading task before it is a picking task, so cells don't animate and stepping months is instant. The picker's calendar floats rather than pushing the form down."
+        >
+          <div className="flex flex-wrap items-start gap-8">
+            <DatePickerTrigger
+              label="Due date"
+              value={due}
+              onChange={setDue}
+              helperText="Optional — we'll remind you before it's due."
+              className="w-56"
+            />
+            <Calendar
+              month={calMonth}
+              onMonthChange={setCalMonth}
+              selected={due}
+              onSelect={setDue}
+            />
+          </div>
+        </Section>
+
+        <Section
+          title="Sheets"
+          note="All four share one shell — radius 24, a 40×4 grabber, 12/20/20/20 padding. The grabber is the affordance that says 'this drags away', so it must be identical everywhere."
+        >
+          <div className="flex flex-wrap items-start gap-6">
+            <div className="w-80 overflow-hidden rounded-t-3xl shadow-card">
+              <RecordPaymentSheet
+                counterparty="John Doe"
+                outstandingMinor={2_500_000}
+                onClose={() => {}}
+                onSubmit={() => {}}
+                onMarkSettled={() => {}}
+                onWriteOff={() => {}}
+              />
+            </div>
+            <div className="w-80 overflow-hidden rounded-t-3xl shadow-card">
+              <PaywallSheet
+                feature="tax"
+                requiredPlan="pro"
+                tiers={[
+                  { tier: "plus", amountMinor: 250_000, currency: "NGN", period: "monthly" },
+                  { tier: "pro", amountMinor: 500_000, currency: "NGN", period: "monthly" },
+                ]}
+                onUpgrade={() => {}}
+                onClose={() => {}}
+              />
+            </div>
+            <div className="w-80 overflow-hidden rounded-t-3xl shadow-card">
+              <AddDebtForm onSubmit={() => {}} onClose={() => {}} />
+            </div>
+          </div>
+        </Section>
+
+        <Section
+          title="Review before save"
+          note="The card between the AI's guess and the ledger. Nothing is written until Confirm, and Reject is quiet rather than red — rejecting a wrong guess is the expected path and destroys nothing."
+        >
+          <div className="max-w-sm">
+            <ProposalCard
+              merchant="Shoprite Lekki"
+              amount="12,400"
+              category={{ name: "Groceries", rank: "primary" }}
+              onConfirm={() => {}}
+              onEdit={() => {}}
+              onReject={() => {}}
+            />
           </div>
         </Section>
 

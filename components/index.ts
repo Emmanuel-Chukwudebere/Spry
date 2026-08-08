@@ -32,9 +32,12 @@ export { Checkbox } from "./ui/checkbox"
 export { Chip, chipVariants } from "./ui/chip"
 export { Divider } from "./ui/divider"
 export { IconButton, iconButtonVariants } from "./ui/icon-button"
+export { Calendar } from "./ui/calendar"
+export { DatePickerTrigger } from "./ui/date-picker-trigger"
 export { Icon, ICONS, type IconName, type IconWeight } from "./ui/icon"
 export { Input } from "./ui/input"
 export { Logo } from "./ui/logo"
+export { SheetShell } from "./ui/sheet-shell"
 export {
   ActionMenuItem,
   ContextMenu,
@@ -70,7 +73,9 @@ export { InsightCard, StatCard } from "./money/stat-card"
 export { TxnRow } from "./money/txn-row"
 
 // ── Tier 2b — debts ─────────────────────────────────────────────────────────
+export { AddDebtForm } from "./debts/add-debt-form"
 export { DebtRow } from "./debts/debt-row"
+export { RecordPaymentSheet } from "./debts/record-payment-sheet"
 export { WhoOwesSummary } from "./debts/who-owes-summary"
 
 // ── Tier 3 — chat / coach ───────────────────────────────────────────────────
@@ -79,6 +84,7 @@ export { CoachAvatar } from "./chat/coach-avatar"
 export { Composer } from "./chat/composer"
 export { Waveform } from "./chat/waveform"
 export { MessageBubble } from "./chat/message-bubble"
+export { ProposalCard } from "./chat/proposal-card"
 export { SuggestedPrompt } from "./chat/suggested-prompt"
 export { TypingIndicator } from "./chat/typing-indicator"
 export { VoiceButton } from "./chat/voice-button"
@@ -98,6 +104,7 @@ export { Sparkline } from "./charts/sparkline"
 export { EmptyState } from "./states/empty-state"
 export { ErrorState } from "./states/error-state"
 export { OfflineBanner } from "./states/offline-banner"
+export { PaywallSheet, type GatedFeature } from "./states/paywall-sheet"
 export { UpgradePrompt } from "./states/upgrade-prompt"
 
 // ── Types ───────────────────────────────────────────────────────────────────
