@@ -79,10 +79,13 @@ function ProposalCard({
 
           <div className="flex w-full min-w-0 items-center justify-between gap-1">
             {category && (
+              // `tinted`, per Figma: this card's surface is already
+              // `bg-elevated`, so the chip's default fill would vanish into it.
               <CategoryChip
                 name={category.name}
                 icon={category.icon}
                 rank={category.rank}
+                tone="tinted"
               />
             )}
             <AmountText

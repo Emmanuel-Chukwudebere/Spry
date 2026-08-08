@@ -21,8 +21,14 @@ import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
 
 export type SheetShellProps = {
-  /** `Mobile/Heading/H3`, or omitted where the sheet leads with its own header. */
+  /** Omitted where the sheet leads with its own header block. */
   title?: string
+  /**
+   * Title size. Figma is not uniform here: RecordPaymentSheet and AddDebtForm use
+   * `Heading/H4`, PaywallSheet uses `H3` — a paywall is announcing something, a
+   * form is labelling itself. Defaults to H4, the commoner case.
+   */
+  titleSize?: "h3" | "h4"
   /** Renders the close control. Omit for a sheet dismissed only by gesture. */
   onClose?: () => void
   /** Slot before the title — the PaywallSheet's lock badge, for instance. */
@@ -33,6 +39,7 @@ export type SheetShellProps = {
 
 function SheetShell({
   title,
+  titleSize = "h4",
   onClose,
   leading,
   children,
@@ -57,7 +64,14 @@ function SheetShell({
         <div className="flex w-full items-center gap-2">
           {leading}
           {title && (
-            <h2 className="min-w-0 flex-1 text-h3 text-text">{title}</h2>
+            <h2
+              className={cn(
+                "min-w-0 flex-1 text-text",
+                titleSize === "h3" ? "text-h3" : "text-h4",
+              )}
+            >
+              {title}
+            </h2>
           )}
           {!title && <span className="flex-1" />}
           {onClose && (

@@ -103,11 +103,13 @@ function PaywallSheet({
 
   return (
     <SheetShell
-      data-feature={feature}
       onClose={onClose}
       leading={
-        // bulk, per Figma: the lock is the sheet's subject, not a hint.
-        <Icon name="lock" weight="bulk" className="size-[1.125rem] text-text" />
+        // bulk weight and `accent`, both per Figma (the vectors are bound to the
+        // accent variable). Blue rather than ink because the lock is an invitation
+        // here, not a warning — it marks something available one step away, and a
+        // dark lock reads as a barrier.
+        <Icon name="lock" weight="bulk" className="size-[1.125rem] text-accent" />
       }
       className={cn(className)}
     >

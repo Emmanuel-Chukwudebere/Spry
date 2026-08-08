@@ -116,7 +116,12 @@ function DatePickerTrigger({
       {open && (
         <div
           className={cn(
-            "absolute left-0 top-full z-50 mt-1 origin-top",
+            // `left-0` alone made the 300px calendar hang off the right of a
+            // narrower trigger. `max-w-[min(...)]` clamps it to the viewport and
+            // `origin-top-left` keeps the scale-in anchored to the field's
+            // leading edge, so it reads as unfolding from the control.
+            "absolute left-0 top-full z-50 mt-1 origin-top-left",
+            "max-w-[min(18.75rem,calc(100vw-2rem))]",
             "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95",
             "motion-safe:duration-200 motion-safe:ease-out",
           )}

@@ -33,6 +33,15 @@ export type CategoryChipProps = {
    * screen reader but stops taking horizontal space.
    */
   badgeOnly?: boolean
+  /**
+   * The pill's fill.
+   *
+   * `default` is `bg-elevated`, which is what the standalone component uses. On a
+   * surface that is ITSELF `bg-elevated` — the ProposalCard, a StatCard — that
+   * fill disappears, so Figma overrides the chip there to `blue-100`. `tinted`
+   * is that override, named rather than left to each caller to re-derive.
+   */
+  tone?: "default" | "tinted"
   className?: string
 }
 
@@ -48,6 +57,7 @@ function CategoryChip({
   icon,
   rank = "other",
   badgeOnly = false,
+  tone = "default",
   className,
 }: CategoryChipProps) {
   const badge = (
@@ -80,8 +90,8 @@ function CategoryChip({
       data-slot="category-chip"
       data-rank={rank}
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full",
-        "bg-bg-elevated px-2.5 py-1.5",
+        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5",
+        tone === "tinted" ? "bg-info-border" : "bg-bg-elevated",
         className,
       )}
     >
