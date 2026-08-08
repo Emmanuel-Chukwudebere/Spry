@@ -75,7 +75,7 @@ export default function Home() {
   return (
     <main>
       <nav className="site-nav shell">
-        <a className="wordmark" href="#top" aria-label="Spry home">spry<span>.</span></a>
+        <a className="wordmark" href="#top" aria-label="Spry home"><img className="logo-image" src="/spry-logo.png" alt="Spry" /></a>
         <a className="nav-link" href="#why-spry">Why Spry <ChevronRight aria-hidden="true" /></a>
       </nav>
 
@@ -102,6 +102,15 @@ export default function Home() {
           {features.map((feature, index) => (
             <article className="feature" key={feature.label}><span className="feature-number">0{index + 1}</span><div><h3>{feature.label}</h3><p>{feature.copy}</p></div></article>
           ))}
+        </div>
+      </section>
+
+      <section className="manifesto shell" aria-labelledby="manifesto-title">
+        <div className="manifesto-heading"><p className="eyebrow"><span /> Made for the in-between</p><h2 id="manifesto-title">A little more<br /><em>room to breathe.</em></h2></div>
+        <div className="manifesto-grid">
+          <article><span className="manifesto-mark">+</span><h3>Know where you stand</h3><p>Spry brings the whole picture into focus without burying you in charts, categories, or financial jargon.</p></article>
+          <article><span className="manifesto-mark">↗</span><h3>Move with intention</h3><p>See the next good decision before it becomes an urgent one, with guidance that meets you in the moment.</p></article>
+          <article><span className="manifesto-mark">•</span><h3>Keep your own pace</h3><p>No shame, no streaks, no performance theatre. Just a quieter way to build momentum with your money.</p></article>
         </div>
       </section>
 
