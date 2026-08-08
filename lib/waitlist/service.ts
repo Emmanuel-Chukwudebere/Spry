@@ -78,107 +78,145 @@ export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase()
 }
 
-/** The confirmation email body. Plain-text twin included for text-only clients. */
-export function confirmationEmail(appUrl?: string): { subject: string; html: string; text: string } {
-  const baseUrl = appUrl || process.env.NEXT_PUBLIC_APP_URL || 'https://usespry.xyz'
-  const logoUrl = `${baseUrl.replace(/\/$/, '')}/spry-logo.png`
+/**
+ * The confirmation email.
+ *
+ * VOICE (docs/Brand-Language.md): Spry is a money coach, not a newsletter. So
+ * this is written in Spry's own first person — "I'll show you", not "the Spry
+ * team is excited to announce" — and it says what Spry DOES, concretely, in the
+ * grow-wealth vocabulary (keep, grow, forward). No "we're thrilled", no feature
+ * bullets dressed as benefits, no fake urgency, no emoji: this is the first
+ * thing Spry ever says to someone, and it should sound like the coach they just
+ * signed up for.
+ *
+ * The three lines below the fold are the three real capture paths (forward a
+ * bank alert · snap a receipt · say it out loud), because THAT is the promise
+ * that makes the product different — not "early access" and "zero spam", which
+ * every waitlist email claims.
+ *
+ * BUILD NOTES:
+ *   - `preheader` is the inbox preview line. Without one, clients scrape the
+ *     first visible text, which is the logo alt. Hidden with the belt-and-braces
+ *     trio (display:none + zero font-size + opacity) that survives Gmail.
+ *   - Inline styles only: every major client strips <style> blocks.
+ *   - The hex values are the DS tokens' resolved LIGHT-mode values (verified
+ *     against app/globals.css), since email has no custom-property support.
+ *   - Tables, not flex/grid: Outlook's Word engine renders neither.
+ */
+export function confirmationEmail(appUrl?: string): {
+  subject: string
+  html: string
+  text: string
+  preheader: string
+} {
+  const baseUrl = (
+    appUrl ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    'https://usespry.xyz'
+  ).replace(/\/$/, '')
+  const logoUrl = `${baseUrl}/brand/spry-wordmark-light.png`
 
-  const subject = "You're on the Spry waitlist"
+  // Names the outcome, not the transaction. "You're on the list" is the receipt;
+  // "when I'm ready" is the promise, in Spry's voice.
+  const subject = "You're in — I'll come find you"
+  const preheader =
+    "One email when Spry opens. Then I'll help you keep more of what you earn."
+
   const text = [
-    "You're on the list for Spry.",
+    "You're on the list.",
     '',
-    "Spry is a calmer way to see your money — what's coming in, what's going out, and what's worth keeping.",
+    "I'm Spry — your money coach. When I open, here's what we do together:",
     '',
-    "What to expect:",
-    "• Early Access: You'll be among the first invited to try Spry.",
-    "• Zero Spam: We will only email you when your invite is ready.",
-    "• Personal Finance Reimagined: Built around real life, not guilt.",
+    "Forward a bank alert, snap a receipt, or just say it out loud. I sort it.",
+    "No spreadsheets. No logging every naira by hand.",
     '',
-    "We'll email you once when it's ready to try. Nothing else.",
+    "Then I show you what's actually happening: what you kept this month, what's",
+    "quietly leaking, and what's worth putting to work. Money back in your pocket,",
+    'named in figures.',
     '',
-    '— The Spry team',
+    "That's it for now. One email when it's your turn — nothing in between.",
+    '',
+    '— Spry',
+    baseUrl,
   ].join('\n')
 
-  // Inline styles only: every major mail client strips <style> blocks, and the
-  // hex values here are the DS tokens' resolved Light-mode values, since email
-  // has no CSS custom-property support.
+  /** One capture path. `rule` draws the divider on all but the last. */
+  const path = (title: string, body: string, rule: boolean) => `
+                  <tr>
+                    <td style="padding:${rule ? '0 0 14px' : '0'};${rule ? 'border-bottom:1px solid #e6e6e9;' : ''}">
+                      <p style="margin:0 0 3px;font-size:15px;line-height:1.4;color:#0a0a0b;font-weight:600;">${title}</p>
+                      <p style="margin:0;font-size:14px;line-height:1.5;color:#45454d;">${body}</p>
+                    </td>
+                  </tr>
+                  ${rule ? '<tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>' : ''}`
+
   const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>You're on the Spry waitlist</title>
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>${subject}</title>
   </head>
-  <body style="margin:0;padding:32px 16px;background:#f7f7f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-    <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:500px;margin:0 auto;background:#ffffff;border:1px solid #e6e6e9;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
-      <!-- Brand Header -->
+  <body style="margin:0;padding:32px 16px;background:#f7f7f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+    <!-- Inbox preview line. Hidden three ways because each client defeats a different one. -->
+    <div style="display:none;font-size:0;line-height:0;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
+      ${preheader}
+    </div>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e6e6e9;border-radius:20px;overflow:hidden;">
       <tr>
-        <td style="padding:28px 32px 20px;background:#ffffff;border-bottom:1px solid #f0f0f3;">
-          <img src="${logoUrl}" alt="Spry" height="32" style="height:32px;width:auto;display:block;" />
+        <td style="padding:28px 32px 0;">
+          <img src="${logoUrl}" alt="Spry" height="28" style="height:28px;width:auto;display:block;border:0;" />
         </td>
       </tr>
 
-      <!-- Content Area -->
       <tr>
-        <td style="padding:32px 32px 28px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:14px;">
-            <tr>
-              <td style="background:#eef3ff;border:1px solid #d9e3ff;border-radius:100px;padding:4px 12px;">
-                <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#2e6bff;font-weight:700;display:inline-block;">✦ Waitlist Confirmed</span>
-              </td>
-            </tr>
-          </table>
-
-          <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;color:#0a0a0b;font-weight:800;letter-spacing:-0.02em;">
+        <td style="padding:24px 32px 8px;">
+          <h1 style="margin:0 0 12px;font-size:28px;line-height:1.15;color:#0a0a0b;font-weight:800;letter-spacing:-0.02em;">
             You&rsquo;re on the list.
           </h1>
 
-          <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#45454d;">
-            Thank you for joining! Spry is a calmer way to see your money &mdash; what&rsquo;s coming in, what&rsquo;s going out, and what&rsquo;s worth keeping.
+          <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#45454d;">
+            I&rsquo;m Spry &mdash; your money coach. Here&rsquo;s what we&rsquo;ll do together.
           </p>
 
-          <!-- What to expect box -->
-          <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#f7f7f8;border:1px solid #e6e6e9;border-radius:14px;margin-bottom:24px;">
-            <tr>
-              <td style="padding:18px 20px;">
-                <p style="margin:0 0 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#6b6b72;">What to expect</p>
-                <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;">
-                  <tr>
-                    <td style="padding:4px 0;vertical-align:top;width:22px;color:#2e6bff;font-size:14px;font-weight:bold;">✓</td>
-                    <td style="padding:4px 0;font-size:14px;line-height:1.5;color:#0a0a0b;"><strong>Early Access:</strong> First in line when Spry opens.</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:4px 0;vertical-align:top;width:22px;color:#2e6bff;font-size:14px;font-weight:bold;">✓</td>
-                    <td style="padding:4px 0;font-size:14px;line-height:1.5;color:#0a0a0b;"><strong>Zero Spam:</strong> Only one note when ready. Nothing else.</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:4px 0;vertical-align:top;width:22px;color:#2e6bff;font-size:14px;font-weight:bold;">✓</td>
-                    <td style="padding:4px 0;font-size:14px;line-height:1.5;color:#0a0a0b;"><strong>Mindful Finance:</strong> Tools built around human confidence.</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-
-          <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#45454d;">
-            We&rsquo;re crafting Spry with care and look forward to sharing it with you soon.
-          </p>
-
-          <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #e6e6e9;padding-top:20px;">
-            <tr>
-              <td>
-                <p style="margin:0;font-size:14px;font-weight:600;color:#0a0a0b;">&mdash; The Spry team</p>
-              </td>
-            </tr>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+            ${path(
+              'You never log a thing',
+              'Forward a bank alert, snap a receipt, or say it out loud. I sort it from there.',
+              true,
+            )}
+            ${path(
+              'You see what you kept',
+              'Not what you &ldquo;overspent&rdquo;. What stayed in your pocket, and what&rsquo;s quietly leaking out.',
+              true,
+            )}
+            ${path(
+              'You get the next move',
+              'Money worth putting to work, tax worth claiming back &mdash; named in figures, before it&rsquo;s urgent.',
+              false,
+            )}
           </table>
         </td>
       </tr>
 
-      <!-- Footer -->
       <tr>
-        <td style="padding:18px 32px;background:#f7f7f8;border-top:1px solid #e6e6e9;text-align:center;">
-          <p style="margin:0;font-size:12px;color:#6b6b72;">
-            &copy; 2026 Spry &bull; Thoughtful tools for real life
+        <td style="padding:28px 32px 32px;">
+          <p style="margin:0 0 4px;font-size:15px;line-height:1.6;color:#45454d;">
+            That&rsquo;s it for now. One email when it&rsquo;s your turn &mdash; nothing in between.
+          </p>
+          <p style="margin:16px 0 0;font-size:15px;font-weight:600;color:#0a0a0b;">&mdash; Spry</p>
+        </td>
+      </tr>
+
+      <tr>
+        <td style="padding:18px 32px;background:#f7f7f8;border-top:1px solid #e6e6e9;">
+          <p style="margin:0;font-size:12px;line-height:1.5;color:#6b6b72;">
+            You&rsquo;re getting this because you joined the waitlist at
+            <a href="${baseUrl}" style="color:#2e6bff;text-decoration:none;">usespry.xyz</a>.
+            Not you? Ignore this and you&rsquo;ll hear nothing more.
           </p>
         </td>
       </tr>
@@ -186,7 +224,7 @@ export function confirmationEmail(appUrl?: string): { subject: string; html: str
   </body>
 </html>`
 
-  return { subject, html, text }
+  return { subject, html, text, preheader }
 }
 
 /**

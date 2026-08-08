@@ -1,5 +1,5 @@
-/**
- * app/page.tsx — the Spry coming-soon page.
+ï»¿/**
+ * app/page.tsx Ã¢â‚¬â€ the Spry coming-soon page.
  *
  * Rebuilt on the design system: every colour is a semantic token, every size is
  * a text style, and the hero mock is composed from the real product components
@@ -9,6 +9,7 @@
  *
  * Content preserved from the v0 draft; the visual language is the DS.
  */
+import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Divider } from "@/components/ui/divider"
@@ -17,64 +18,125 @@ import { Logo } from "@/components/ui/logo"
 import { ProductPreview } from "@/components/marketing/product-preview"
 import { WaitlistForm } from "@/components/marketing/waitlist-form"
 
+/**
+ * Ã¢â€â‚¬Ã¢â€â‚¬ COPY: read docs/Brand-Language.md before editing Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+ *
+ * Spry is a money COACH, so the page speaks as one: second person, present
+ * tense, the mechanism before the mood, and the grow-wealth vocabulary (keep,
+ * grow, put to work, forward) Ã¢â‚¬â€ never budget-police vocabulary (cut, restrict,
+ * overspend, discipline).
+ *
+ * Two rules do most of the work here:
+ *   1. Say what Spry DOES, not how it makes you feel. "A calmer way to see your
+ *      money" is a mood any finance app could claim; "forward a bank alert and
+ *      it's logged" is a claim only this one can make.
+ *   2. Quantify (Ã‚Â§3.4). A benefit with a Ã¢â€šÂ¦ figure attached is believable; the
+ *      same benefit in the abstract is marketing.
+ * Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+ */
+
+/** The three capture paths Ã¢â‚¬â€ the actual differentiator, so they lead. */
 const FEATURES = [
   {
-    label: "Your money, clearer",
-    copy: "A calmer view of what is coming in, going out, and worth keeping.",
+    label: "You never log a thing",
+    copy: "Forward a bank alert, snap a receipt, or say it out loud. Spry reads it and sorts it.",
   },
   {
-    label: "Small steps, visible",
-    copy: "Gentle nudges turn good intentions into habits that actually stick.",
+    label: "You see what you kept",
+    copy: "Not a wall of charts Ã¢â‚¬â€ the number that matters, and where it quietly went.",
   },
   {
-    label: "Built around real life",
-    copy: "Spry adapts to your rhythms instead of asking you to become a spreadsheet.",
+    label: "You get the next move",
+    copy: "Spry spots the leak, the deduction, the bill coming Ã¢â‚¬â€ while there's still time to act.",
   },
 ]
 
+/**
+ * The self-select moment from the brief (Ã‚Â§2). Six real money SHAPES, not six
+ * demographics Ã¢â‚¬â€ what matters is whether income is predictable, lumpy, daily
+ * cash, or in another currency, because that's what changes how Spry helps.
+ *
+ * Deliberately not geo-gated and deliberately not salary-first: most of the
+ * people Spry is for don't collect a salary at all.
+ */
+/**
+ * The self-select moment from the brief (Ã‚Â§2). Each card names the PERSON in its
+ * eyebrow and their money problem in the title, because a visitor scanning for
+ * themselves looks for the label, not the mechanic.
+ *
+ * Deliberately not salary-first: most of the people Spry is for don't collect a
+ * salary at all. Traders, market sellers and self-employed entrepreneurs lead.
+ * And deliberately not geo-gated Ã¢â‚¬â€ the naira examples are proof it works, not a
+ * statement of who may use it.
+ */
 const AUDIENCE = [
   {
-    eyebrow: "For the starting line",
-    title: "Build a money habit that feels like yours.",
-    copy: "A welcoming first step into financial confidence — without requiring a perfect budget or a perfect month.",
+    eyebrow: "Traders & market sellers",
+    title: "Cash in, cash out, all day.",
+    copy: "No time to type between customers. Say the sale out loud and keep moving Ã¢â‚¬â€ Spry totals your day and tells you what was actually profit.",
   },
   {
-    eyebrow: "For the next chapter",
-    title: "Make room for what matters next.",
-    copy: "Moving, saving, or simply feeling less anxious: Spry turns the future into something you can approach.",
+    eyebrow: "Self-employed & founders",
+    title: "Your money and the business's money.",
+    copy: "One account doing two jobs. Spry keeps them apart, so you know what's genuinely yours to take home this month.",
   },
   {
-    eyebrow: "For everyday life",
-    title: "A better relationship with money.",
-    copy: "Designed around clarity, context, and momentum — not guilt, noise, or financial performance.",
+    eyebrow: "Freelancers",
+    title: "Income that never lands the same twice.",
+    copy: "Spry smooths the lumpy months and sets aside what the tax will want, before you've spent it.",
+  },
+  {
+    eyebrow: "Hustling on the side",
+    title: "Two incomes, one picture.",
+    copy: "The salary and the side thing, counted together Ã¢â‚¬â€ so you can see which one is actually growing.",
+  },
+  {
+    eyebrow: "Salary earners",
+    title: "Know where it goes before it's gone.",
+    copy: "What's left, what's already promised, and the subscriptions you forgot you were paying for.",
+  },
+  {
+    eyebrow: "Students",
+    title: "Small money counts the most.",
+    copy: "Allowance, small gigs, one good month. Spry makes Ã¢â€šÂ¦5,000 go further by showing you where it actually went.",
+  },
+  {
+    eyebrow: "Earning in dollars",
+    title: "Don't lose money on the way in.",
+    copy: "Spry tracks what your foreign income is really worth after the rate Ã¢â‚¬â€ and flags a bad day to convert.",
+  },
+  {
+    eyebrow: "Supporting family",
+    title: "Black tax, counted honestly.",
+    copy: "What you send home is not Ã¢â‚¬Å“miscellaneousÃ¢â‚¬Â. Spry names it, plans for it, and still shows you a way forward.",
   },
 ]
 
 const ROADMAP = [
-  { phase: "Now", title: "A calmer way to see your money" },
-  { phase: "Next", title: "Personal guidance for everyday decisions" },
-  { phase: "Further", title: "A financial operating system for real life" },
+  { phase: "Now", title: "Capture anything. Spry sorts it." },
+  { phase: "Next", title: "A coach that knows your money by name" },
+  { phase: "Further", title: "Tax, FX and goals, handled in the background" },
 ]
 
 const MANIFESTO: { icon: IconName; title: string; copy: string }[] = [
   {
     icon: "magicpen",
-    title: "Know where you stand",
-    copy: "The whole picture in focus, without burying you in charts, categories, or jargon.",
+    title: "It just knows",
+    copy: "Ã¢â‚¬Å“Debit Ã¢â€šÂ¦4,200 UberÃ¢â‚¬Â becomes a sorted, categorised spend. You did nothing.",
   },
   {
     icon: "chart",
-    title: "Move with intention",
-    copy: "See the next good decision before it becomes an urgent one, with guidance that meets the moment.",
+    title: "It finds you money",
+    copy: "Deductions you'd have missed, subscriptions you'd stopped noticing Ã¢â‚¬â€ counted in naira, not vibes.",
   },
   {
     icon: "tick-circle",
-    title: "Keep your own pace",
-    copy: "No shame, no streaks, no performance theatre. A quieter way to build momentum.",
+    title: "It never scolds you",
+    copy: "No streaks to break, no red warnings. A big week is a big week Ã¢â‚¬â€ here's the move.",
   },
 ]
 
-/** Small-caps label with the accent dot — sits above every section heading. */
+/** Small-caps label with the accent dot Ã¢â‚¬â€ sits above every section heading. */
 function Eyebrow({ children }: { children: string }) {
   return (
     <p className="flex items-center gap-2 text-overline text-accent">
@@ -84,78 +146,135 @@ function Eyebrow({ children }: { children: string }) {
   )
 }
 
+/**
+ * A section heading in two parts: the setup in ink, the payoff in accent.
+ *
+ * Ã¢â€â‚¬Ã¢â€â‚¬ WHY THERE IS NO `<br>` Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+ * Every heading used to force its own line break. Measured at 1440px, each
+ * accent phrase was 155Ã¢â‚¬â€œ281px WIDER than the column it sat in Ã¢â‚¬â€ so the browser
+ * wrapped it again on top of the forced break, and headings came out four and
+ * five lines deep with single orphaned words ("Keep more. / Then / grow / more.").
+ *
+ * A hardcoded break only holds at the one width it was chosen for, and this copy
+ * has already outgrown it twice. So the two parts are separate BLOCKS instead:
+ * the break is structural, survives any column width, and `text-wrap: balance`
+ * evens out whatever wrapping is still needed inside each part.
+ * Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+ */
+function SplitHeading({
+  as: Tag = "h2",
+  id,
+  lead,
+  accent,
+  className,
+}: {
+  as?: "h1" | "h2"
+  id?: string
+  lead: string
+  accent: string
+  className?: string
+}) {
+  return (
+    <Tag id={id} className={cn("text-balance text-text", className)}>
+      {/* `block` on each part, so the break is layout rather than a <br> that
+          only works at one measure. A trailing space keeps the two words apart
+          for a screen reader reading them as one sentence. */}
+      <span className="block">{lead} </span>
+      <span className="block text-accent">{accent}</span>
+    </Tag>
+  )
+}
+
 export default function Home() {
   return (
     <div className="flex min-h-full flex-col bg-bg">
-      {/* ── Nav ───────────────────────────────────────────────────────────── */}
-      <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
+      {/* Ã¢â€â‚¬Ã¢â€â‚¬ Nav Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
+      <nav className="mx-auto flex w-full max-w-[100rem] items-center justify-between px-6 py-6">
         <a href="#top" aria-label="Spry home" className="rounded-lg">
-          <Logo height={34} />
+          {/* 26px, not 34. The nav's only other element is a 14px link, and a
+              wordmark 2.4Ãƒâ€” the height of everything beside it reads as a logo
+              parked on the page rather than part of the bar. 26 keeps the mark
+              legible while letting the nav sit quietly under the hero, which is
+              where the eye is meant to land. */}
+          <Logo height={26} />
         </a>
         <a
           href="#why-spry"
           className="flex items-center gap-1 rounded-lg text-label text-text-muted transition-colors hover:text-text"
         >
-          Why Spry
+          How it works
           <Icon name="arrow-right" className="size-4" />
         </a>
       </nav>
 
       <main id="top" className="flex-1">
-        {/* ── Hero ────────────────────────────────────────────────────────── */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pb-20 pt-8 lg:grid-cols-2 lg:gap-8 lg:pb-28">
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Hero Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/* Uneven columns, not 50/50. The mock is a fixed 288px device, so an
+            equal split gave it ~250px of dead air and starved the headline: at
+            76px in a 536px column, "Your money, finally making sense." came out
+            as five one-word lines, 400px tall, pushing the form below the fold.
+            The text side takes the surplus instead. */}
+        <section className="mx-auto grid w-full max-w-[100rem] items-center gap-12 px-6 pb-20 pt-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pb-28">
           <div className="flex flex-col items-start gap-6">
-            <Eyebrow>A better way to money</Eyebrow>
+            <Eyebrow>Your money coach</Eyebrow>
 
-            <h1 className="text-display-2xl text-text">
-              Feel good
-              <br />
-              <span className="text-accent">about money.</span>
-            </h1>
+            {/* The brief's locked headline. "Feel good about money" named a
+                feeling; this names the outcome, and the accent line carries the
+                part that's actually hard to believe. */}
+            <SplitHeading
+              as="h1"
+              lead="Your money,"
+              accent="finally making sense."
+              className="text-display-2xl"
+            />
 
             <p className="max-w-md text-body-lg text-text-muted">
-              Spry makes personal finance feel less like a chore and more like a
-              small, daily win.
+              No spreadsheets. No logging every naira. Snap it, say it, or
+              forward your bank alert Ã¢â‚¬â€ Spry does the rest.
             </p>
 
             <WaitlistForm />
 
             <p className="text-caption text-text-faint">
-              No spam. Just a note when Spry is ready.
+              One email when Spry opens. Nothing in between.
             </p>
           </div>
 
           <ProductPreview className="min-h-[28rem]" />
         </section>
 
-        {/* ── Signal ──────────────────────────────────────────────────────── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Signal Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
         <section aria-label="The Spry promise" className="border-y border-border">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 py-16 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:py-20">
-            <p className="text-h1 text-text">
-              Money is personal.
-              <br />
-              <span className="text-accent">It should feel that way.</span>
+          <div className="mx-auto grid w-full max-w-[100rem] items-center gap-8 px-6 py-16 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:py-20">
+            {/* The universal pain, per the brief's Ã‚Â§3 Ã¢â‚¬â€ asked as the visitor
+                would actually ask it, before any solution is offered. A <p>, not
+                an <h*>: it's a question posed to the reader, not a section label,
+                and the page's outline is cleaner without it. */}
+            <p className="text-balance text-h1 text-text">
+              Where does it{" "}
+              <br className="hidden sm:inline" />
+              <span className="text-accent">all actually go?</span>
             </p>
             <Divider className="hidden lg:block" />
             <p className="max-w-xs text-body-sm text-text-muted">
-              A simple, thoughtful space to understand your money and make moves
-              that feel like you.
+              Salary lands, salary leaves. Spry accounts for every naira of it Ã¢â‚¬â€
+              without you typing a single one.
             </p>
           </div>
         </section>
 
-        {/* ── Features ────────────────────────────────────────────────────── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Features Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
         <section
           id="why-spry"
-          className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:py-28"
+          className="mx-auto grid w-full max-w-[100rem] gap-12 px-6 py-20 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:py-28"
         >
           <div className="flex flex-col gap-5">
-            <Eyebrow>The Spry approach</Eyebrow>
-            <h2 className="text-display-l text-text">
-              Less noise.
-              <br />
-              <span className="text-accent">More knowing.</span>
-            </h2>
+            <Eyebrow>How it works</Eyebrow>
+            <SplitHeading
+              lead="You do nothing."
+              accent="It just knows."
+              className="text-display-l"
+            />
           </div>
 
           <ul className="flex flex-col">
@@ -178,28 +297,39 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* ── Audience ────────────────────────────────────────────────────── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Audience Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/* Six cards need the full width Ã¢â‚¬â€ this section stacks its heading above
+            the grid rather than sharing a row with it, unlike its neighbours. */}
         <section aria-labelledby="audience-title" className="border-t border-border">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
-            <div className="flex flex-col gap-5">
-              <Eyebrow>Designed for real life</Eyebrow>
-              <h2 id="audience-title" className="text-display-l text-text">
-                Money is not
-                <br />
-                <span className="text-accent">one-size-fits-all.</span>
-              </h2>
+          <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-12 px-6 py-20 lg:py-28">
+            <div className="flex max-w-xl flex-col gap-5">
+              <Eyebrow>However you earn</Eyebrow>
+              <SplitHeading
+                id="audience-title"
+                lead="NobodyÃ¢â‚¬â„¢s money"
+                accent="works like a textbook."
+                className="text-display-l"
+              />
+              <p className="text-body-lg text-text-muted">
+                Sales, salary, side gigs, allowance, dollars. Spry meets your
+                money where it actually is.
+              </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            {/* Eight cards: 2-up on tablet, 4-up on desktop Ã¢â‚¬â€ both divide evenly,
+                so no row is left with a gap at its end. `items-start` keeps each
+                card hugging its own content rather than stretching to the tallest
+                in the row. */}
+            <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {AUDIENCE.map((card) => (
                 <Card
                   key={card.eyebrow}
                   variant="elevated"
-                  className="justify-between gap-8"
+                  className="justify-between gap-6"
                 >
                   <p className="text-overline text-accent">{card.eyebrow}</p>
                   <div className="flex flex-col gap-3">
-                    <h3 className="text-h3 text-text">{card.title}</h3>
+                    <h3 className="text-h4 text-text">{card.title}</h3>
                     <p className="text-body-sm text-text-muted">{card.copy}</p>
                   </div>
                 </Card>
@@ -208,50 +338,54 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Opportunity ─────────────────────────────────────────────────── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Opportunity Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
         <section aria-labelledby="traction-title" className="border-t border-border">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-20 lg:grid-cols-2 lg:gap-24 lg:py-28">
+          <div className="mx-auto grid w-full max-w-[100rem] gap-12 px-6 py-20 lg:grid-cols-2 lg:gap-24 lg:py-28">
             <div className="flex flex-col gap-5">
-              <Eyebrow>The opportunity</Eyebrow>
-              <h2 id="traction-title" className="text-display-l text-text">
-                A calmer category
-                <br />
-                <span className="text-accent">is waiting.</span>
-              </h2>
+              <Eyebrow>Why it pays for itself</Eyebrow>
+              <SplitHeading
+                id="traction-title"
+                lead="Spry finds money"
+                accent="you already earned."
+                className="text-display-l"
+              />
             </div>
 
             <div className="flex max-w-lg flex-col gap-5 self-end">
+              {/* Concrete, per Ã‚Â§3.4 of the brand doc Ã¢â‚¬â€ and honest: these are
+                  framed as what Spry looks for, not as results we can claim
+                  before launch. No fabricated metrics. */}
               <p className="text-body-lg text-text-muted">
-                Millions of people want to feel better about money, but the tools
-                around them still speak in spreadsheets, alerts, and abstract
-                numbers.
+                The subscription you stopped using in March. The business expense
+                that was deductible all along. The transfer fee you paid twice.
               </p>
               <p className="text-body-lg text-text-muted">
-                Spry is building the layer between financial data and human
-                confidence: a product that helps people understand, decide, and
-                keep moving.
+                Spry goes looking for these, tells you what each one is worth in
+                naira, and puts it back in your pocket. That&rsquo;s the whole
+                bet: it should cost less than it finds.
               </p>
               <a
                 href="#join"
                 className="inline-flex w-fit items-center gap-2 rounded-lg text-link text-text transition-colors hover:text-accent"
               >
-                Join the early community
+                Get in early
                 <Icon name="arrow-right" className="size-4 text-accent" />
               </a>
             </div>
           </div>
         </section>
 
-        {/* ── Roadmap ─────────────────────────────────────────────────────── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Roadmap Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
         <section aria-labelledby="roadmap-title" className="border-t border-border">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-24">
+          <div className="mx-auto grid w-full max-w-[100rem] gap-12 px-6 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-24">
             <div className="flex flex-col gap-5">
-              <Eyebrow>The road ahead</Eyebrow>
-              <h2 id="roadmap-title" className="text-display-l text-text">
-                From clarity
-                <br />
-                <span className="text-accent">to momentum.</span>
-              </h2>
+              <Eyebrow>What&rsquo;s coming</Eyebrow>
+              <SplitHeading
+                id="roadmap-title"
+                lead="Keep more."
+                accent="Then grow more."
+                className="text-display-l"
+              />
             </div>
 
             <ol className="flex flex-col self-end">
@@ -261,7 +395,7 @@ export default function Home() {
                   className="flex items-center gap-4 border-b border-border py-6 first:border-t"
                 >
                   <Badge scale="info" variant="subtle" className="shrink-0">
-                    0{index + 1} · {step.phase}
+                    0{index + 1} Ã‚Â· {step.phase}
                   </Badge>
                   <span className="min-w-0 flex-1 text-h3 text-text">
                     {step.title}
@@ -273,19 +407,24 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Manifesto ───────────────────────────────────────────────────── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Manifesto Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/* Stacked, not side-by-side. Three columns inside the 1.2fr rail this
+            section used to share with its heading came out ~200px each, which
+            broke every card title across two lines ("It just / knows"). Given the
+            full width they hold on one line. */}
         <section aria-labelledby="manifesto-title" className="border-t border-border">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-24">
+          <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-12 px-6 py-20 lg:py-24">
             <div className="flex flex-col gap-5">
-              <Eyebrow>Made for the in-between</Eyebrow>
-              <h2 id="manifesto-title" className="text-display-l text-text">
-                A little more
-                <br />
-                <span className="text-accent">room to breathe.</span>
-              </h2>
+              <Eyebrow>What makes it different</Eyebrow>
+              <SplitHeading
+                id="manifesto-title"
+                lead="A coach,"
+                accent="not a spreadsheet."
+                className="text-display-l"
+              />
             </div>
 
-            <ul className="grid gap-8 self-end sm:grid-cols-3">
+            <ul className="grid gap-8 sm:grid-cols-3 lg:gap-12">
               {MANIFESTO.map((item) => (
                 <li
                   key={item.title}
@@ -296,7 +435,9 @@ export default function Home() {
                   </span>
                   <div className="flex flex-col gap-2">
                     <h3 className="text-h3 text-text">{item.title}</h3>
-                    <p className="text-body-sm text-text-muted">{item.copy}</p>
+                    <p className="max-w-sm text-body text-text-muted">
+                      {item.copy}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -304,21 +445,22 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Final CTA ───────────────────────────────────────────────────── */}
+        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Final CTA Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
         <section id="join" className="border-t border-border">
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-10 px-6 py-20 lg:flex-row lg:items-end lg:py-24">
+          <div className="mx-auto flex w-full max-w-[100rem] flex-col items-start justify-between gap-10 px-6 py-20 lg:flex-row lg:items-end lg:py-24">
             <div className="flex flex-col gap-5">
-              <Eyebrow>Coming soon</Eyebrow>
-              <h2 className="text-display-l text-text">
-                Make your money
-                <br />
-                <span className="text-accent">feel lighter.</span>
-              </h2>
+              <Eyebrow>Opening soon</Eyebrow>
+              <SplitHeading
+                lead="Ready to finally"
+                accent="get your money?"
+                className="text-display-l"
+              />
             </div>
 
             <div className="flex w-full max-w-md flex-col gap-4">
               <p className="text-body-sm text-text-muted">
-                Be first to know when Spry is ready.
+                Join the waitlist. You&rsquo;ll be among the first in when Spry
+                opens.
               </p>
               <WaitlistForm compact />
             </div>
@@ -326,16 +468,18 @@ export default function Home() {
         </section>
       </main>
 
-      {/* ── Footer ────────────────────────────────────────────────────────── */}
+      {/* Ã¢â€â‚¬Ã¢â€â‚¬ Footer Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
       <footer className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-4 px-6 py-8 sm:flex-row sm:items-center">
+        <div className="mx-auto flex w-full max-w-[100rem] flex-col items-start justify-between gap-4 px-6 py-8 sm:flex-row sm:items-center">
           <a href="#top" aria-label="Spry home" className="rounded-lg">
-            <Logo height={28} />
+            {/* Deliberately larger than the nav's 26. The footer mark is the
+                sign-off, and it has the whole row's width to sit in. */}
+            <Logo height={30} />
           </a>
           <p className="text-caption text-text-muted">
-            Thoughtful tools for real life.
+            Keep more. Grow more.
           </p>
-          <p className="text-caption text-text-faint">© 2026 Spry</p>
+          <p className="text-caption text-text-faint">Ã‚Â© 2026 Spry</p>
         </div>
       </footer>
     </div>

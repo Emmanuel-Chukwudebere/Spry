@@ -36,6 +36,12 @@ function WaitlistForm({ compact = false, className }: WaitlistFormProps) {
   const [email, setEmail] = React.useState("")
   const [status, setStatus] = React.useState<Status>("idle")
   const [message, setMessage] = React.useState("")
+  /**
+   * From the 200 body. The success state must not promise an email that was not
+   * sent: a repeat signup is deliberately NOT re-mailed (see lib/waitlist/
+   * service.ts), so "check your inbox" would send the user hunting for nothing.
+   */
+  const [alreadySubscribed, setAlreadySubscribed] = React.useState(false)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,7 +50,7 @@ function WaitlistForm({ compact = false, className }: WaitlistFormProps) {
     const trimmed = email.trim()
     if (!EMAIL_RE.test(trimmed)) {
       setStatus("error")
-      setMessage("Enter a valid email address to join.")
+      setMessage("That email doesn't look right — mind checking it?")
       return
     }
 
@@ -59,6 +65,10 @@ function WaitlistForm({ compact = false, className }: WaitlistFormProps) {
       })
 
       if (response.ok) {
+        const body = (await response.json().catch(() => ({}))) as {
+          alreadySubscribed?: boolean
+        }
+        setAlreadySubscribed(Boolean(body.alreadySubscribed))
         setStatus("success")
         return
       }
@@ -68,10 +78,10 @@ function WaitlistForm({ compact = false, className }: WaitlistFormProps) {
         message?: string
       }
       setStatus("error")
-      setMessage(body.message ?? "Something went wrong. Please try again.")
+      setMessage(body.message ?? "That didn't go through — mind trying again?")
     } catch {
       setStatus("error")
-      setMessage("Couldn't reach us just now. Check your connection and retry.")
+      setMessage("Couldn't reach Spry just now. Check your connection and retry.")
     }
   }
 
@@ -90,7 +100,9 @@ function WaitlistForm({ compact = false, className }: WaitlistFormProps) {
         <div className="flex flex-col">
           <span className="text-label text-text">You&rsquo;re on the list.</span>
           <span className="text-caption text-text-muted">
-            We&rsquo;ll email you once, when Spry is ready.
+            {alreadySubscribed
+              ? "You were already in — nothing more to do."
+              : "Check your inbox: Spry just introduced itself."}
           </span>
         </div>
       </div>

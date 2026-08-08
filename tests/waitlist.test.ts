@@ -11,7 +11,7 @@
  *      the per-IP limiter, and that provider error text never reaches the client.
  */
 
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
   joinWaitlist,
   isValidEmail,
@@ -24,6 +24,7 @@ import {
   inMemoryRateLimit,
   type WaitlistRouteDeps,
 } from '@/lib/waitlist/http'
+import { makeAddContact, waitlistDepsFromEnv } from '@/lib/waitlist/resend'
 
 // ---------------------------------------------------------------------------
 // Fakes
@@ -117,10 +118,42 @@ describe('email validation', () => {
 describe('confirmationEmail', () => {
   it('ships an html and a plain-text twin', () => {
     const { subject, html, text } = confirmationEmail()
-    expect(subject).toMatch(/waitlist/i)
+    expect(subject.length).toBeGreaterThan(0)
+    // Under ~60 chars or inboxes truncate it.
+    expect(subject.length).toBeLessThanOrEqual(60)
     expect(html).toContain('<html')
     expect(text).not.toContain('<')
     expect(text.length).toBeGreaterThan(0)
+  })
+
+  it('carries a preheader, and puts it in the html', () => {
+    // Without one, clients scrape the first visible text — which is the logo's
+    // alt attribute, i.e. "Spry".
+    const { preheader, html } = confirmationEmail()
+    expect(preheader.length).toBeGreaterThan(0)
+    expect(html).toContain(preheader)
+  })
+
+  it('builds every link and the logo from the given base url', () => {
+    const { html } = confirmationEmail('https://staging.example.com/')
+    expect(html).toContain('https://staging.example.com/brand/spry-wordmark-light.png')
+    // The trailing slash must not survive into a doubled path.
+    expect(html).not.toContain('example.com//')
+  })
+
+  it('says why the recipient is getting it', () => {
+    // Not a legal unsubscribe (this is transactional), but a one-off waitlist
+    // note still has to explain itself or it reads as cold outreach.
+    const { html } = confirmationEmail()
+    expect(html).toMatch(/because you joined/i)
+  })
+
+  it('uses no email-hostile layout css', () => {
+    // Outlook's Word rendering engine supports neither, and a silent collapse
+    // there is invisible from a browser preview.
+    const { html } = confirmationEmail()
+    expect(html).not.toMatch(/display:\s*flex/i)
+    expect(html).not.toMatch(/display:\s*grid/i)
   })
 })
 
@@ -312,6 +345,133 @@ describe('handleWaitlistSignup', () => {
     expect(body.retryAfter).toBe(900)
     // Rejected before the provider is touched.
     expect(added).toHaveLength(0)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Resend adapter — the layer where the duplicate-signup bug lived
+// ---------------------------------------------------------------------------
+
+describe('makeAddContact', () => {
+  const realFetch = globalThis.fetch
+  afterEach(() => {
+    globalThis.fetch = realFetch
+  })
+
+  /** Fakes the two calls the adapter makes: the lookup GET, then the add POST. */
+  function stubFetch(lookupStatus: number) {
+    const calls: { url: string; method: string }[] = []
+    globalThis.fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const href = String(url)
+      const method = init?.method ?? 'GET'
+      calls.push({ url: href, method })
+
+      if (method === 'GET') {
+        return new Response(
+          lookupStatus === 404 ? '{"name":"not_found"}' : '{"object":"contact"}',
+          { status: lookupStatus },
+        )
+      }
+      // Resend's POST is an upsert: 201 with the same id either way.
+      return new Response('{"object":"contact","id":"contact-1"}', { status: 201 })
+    }) as typeof fetch
+    return calls
+  }
+
+  it('reports created for an address that was NOT on the list', async () => {
+    stubFetch(404)
+    const add = makeAddContact('re_test')
+
+    await expect(add({ email: 'new@example.com', audienceId: 'aud-1' })).resolves.toEqual({
+      created: true,
+    })
+  })
+
+  it('reports NOT created for an address already on the list', async () => {
+    // The regression this guards: Resend answers the POST with 201 and the same
+    // contact id whether it created the row or matched an existing one, so
+    // inferring `created` from the response body always said "new" — and every
+    // repeat signup got a second confirmation email.
+    stubFetch(200)
+    const add = makeAddContact('re_test')
+
+    await expect(add({ email: 'old@example.com', audienceId: 'aud-1' })).resolves.toEqual({
+      created: false,
+    })
+  })
+
+  it('still posts the add even when the address already exists', async () => {
+    const calls = stubFetch(200)
+    await makeAddContact('re_test')({ email: 'old@example.com', audienceId: 'aud-1' })
+
+    // The add is what un-unsubscribes someone who left and came back.
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+  })
+
+  it('url-encodes the address in the lookup path', async () => {
+    const calls = stubFetch(404)
+    await makeAddContact('re_test')({
+      email: 'ada+spry@example.com',
+      audienceId: 'aud-1',
+    })
+
+    // A raw "+" in a path segment is a real address that would 404 wrongly.
+    const lookup = calls.find((c) => c.method === 'GET')
+    expect(lookup?.url).toContain('ada%2Bspry%40example.com')
+  })
+
+  it('assumes existing when the lookup fails, rather than risking a duplicate', async () => {
+    globalThis.fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      if ((init?.method ?? 'GET') === 'GET') throw new Error('network down')
+      return new Response('{"id":"contact-1"}', { status: 201 })
+    }) as typeof fetch
+
+    // A missed confirmation costs less than mailing someone twice.
+    await expect(
+      makeAddContact('re_test')({ email: 'x@example.com', audienceId: 'aud-1' }),
+    ).resolves.toEqual({ created: false })
+  })
+
+  it('throws when the add itself fails', async () => {
+    globalThis.fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      if ((init?.method ?? 'GET') === 'GET') return new Response('{}', { status: 404 })
+      return new Response('{"message":"nope"}', { status: 422 })
+    }) as typeof fetch
+
+    await expect(
+      makeAddContact('re_test')({ email: 'x@example.com', audienceId: 'aud-1' }),
+    ).rejects.toThrow(/422/)
+  })
+})
+
+describe('waitlistDepsFromEnv', () => {
+  const saved = { ...process.env }
+  afterEach(() => {
+    process.env = { ...saved }
+  })
+
+  it('returns null when any required var is missing', () => {
+    // No mock mode: a signup that reaches nothing must NOT report success.
+    for (const missing of ['RESEND_API_KEY', 'RESEND_AUDIENCE_ID', 'WAITLIST_FROM']) {
+      process.env.RESEND_API_KEY = 're_x'
+      process.env.RESEND_AUDIENCE_ID = 'aud-1'
+      process.env.WAITLIST_FROM = 'Spry <hello@usespry.xyz>'
+      delete process.env[missing]
+
+      expect(waitlistDepsFromEnv(), missing).toBeNull()
+    }
+  })
+
+  it('builds deps when all three are present', () => {
+    process.env.RESEND_API_KEY = 're_x'
+    process.env.RESEND_AUDIENCE_ID = 'aud-1'
+    process.env.WAITLIST_FROM = 'Spry <hello@usespry.xyz>'
+
+    const deps = waitlistDepsFromEnv()
+    expect(deps?.config).toEqual({
+      audienceId: 'aud-1',
+      from: 'Spry <hello@usespry.xyz>',
+    })
   })
 })
 

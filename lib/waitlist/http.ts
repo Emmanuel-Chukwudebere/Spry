@@ -100,7 +100,7 @@ export async function handleWaitlistSignup(
   if (!limit.ok) {
     return json(429, {
       error: 'rate_limited',
-      message: 'Too many signups from this network. Please try again later.',
+      message: "That's a lot of signups from your network — try again in a bit.",
       ...(limit.retryAfter !== undefined ? { retryAfter: limit.retryAfter } : {}),
     })
   }
@@ -112,17 +112,24 @@ export async function handleWaitlistSignup(
   } catch {
     return json(400, {
       error: 'invalid_email',
-      message: 'Enter a valid email address to join.',
+      message: "That email doesn't look right — mind checking it?",
     })
   }
   const { email } = (body ?? {}) as { email?: unknown }
 
-  // --- Config. A preview deploy without the key answers 503, not 500. ---
+  /**
+   * Config. A deploy missing the Resend env answers 503 rather than 500.
+   *
+   * The copy deliberately does NOT say "the waitlist is not available" — that
+   * tells the user their address was rejected and invites them to give up, when
+   * in truth the form is fine and the deploy is misconfigured. It reads as our
+   * fault (it is), and it asks them to come back.
+   */
   const deps = getDeps()
   if (!deps) {
     return json(503, {
       error: 'not_configured',
-      message: 'The waitlist is not available right now. Please try again soon.',
+      message: "Something's off on our end, not yours. Please try again shortly.",
     })
   }
 
@@ -132,12 +139,12 @@ export async function handleWaitlistSignup(
     if (result.error === 'invalid_email') {
       return json(400, {
         error: 'invalid_email',
-        message: 'Enter a valid email address to join.',
+        message: "That email doesn't look right — mind checking it?",
       })
     }
     return json(502, {
       error: 'provider_error',
-      message: "We couldn't add you just now. Please try again.",
+      message: "Couldn't add you just now — mind trying again?",
     })
   }
 
