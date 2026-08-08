@@ -37,10 +37,7 @@ function Checkbox({ className, label, id, ...props }: CheckboxProps) {
       id={checkboxId}
       className={cn(
         "grid size-5 shrink-0 place-items-center rounded",
-        // Figma's stroke is 1.5px. Written as a rem value because the bare px
-        // arbitrary value was resolving to 0.8px — a hairline where the design
-        // wants a visible edge.
-        "border-[0.09375rem] border-border bg-bg-elevated",
+        "border-[1.5px] border-border bg-bg-elevated",
         "transition-[background-color,border-color] duration-(--duration-fast) ease-out",
         // The radius does NOT change between states. Figma's Checked variant is
         // drawn at 6 while the others are 4, but a box that changes shape as you
