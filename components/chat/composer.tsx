@@ -85,14 +85,20 @@ function Composer({
   onValueChange,
   onSubmit,
   state = "idle",
-  placeholder = "Ask your coach or log an expense to see the magic of Spry",
+  // Short enough to FIT the bar at a phone width. `text-overflow: ellipsis` does
+  // not work on a <textarea> — it only applies to a single-line block container —
+  // so an over-long placeholder clips mid-word with no "…" and there is no CSS
+  // fix. Figma's longer string is a desktop-frame artefact; the honest fix is
+  // copy that fits. The full invitation belongs in the thread's empty state,
+  // where there is room for it.
+  placeholder = "Ask or log an expense",
   hasAttach = true,
   hasVoice = true,
   onAttach,
   onVoiceStart,
   onVoiceStop,
   onVoiceCancel,
-  maxRows = 6,
+  maxRows = 5,
   className,
 }: ComposerProps) {
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
@@ -103,14 +109,39 @@ function Composer({
   const hasDraft = value.trim().length > 0
   const canSend = hasDraft && !sending && !disabled
 
+  /**
+   * Has the draft actually WRAPPED onto a second line? Not the same question as
+   * "is there a draft": the radius stays a pill while a single line is typed, and
+   * only relaxes once the box genuinely grows.
+   *
+   * Derived from the ROW COUNT the auto-grow measured, not from a height
+   * comparison. The earlier version compared scrollHeight against a line height,
+   * which latched true immediately: the empty field carries `white-space: nowrap`
+   * for its placeholder, and an unwrapped line reports its full width as extra
+   * scroll height. Counting rows is unambiguous.
+   */
+  const [rows, setRows] = React.useState(1)
+  const multiline = rows > 1
+
   // Auto-grow to `maxRows`, then scroll. Recomputed on every value change so
   // deleting lines shrinks the bar back down.
   React.useEffect(() => {
     const node = textareaRef.current
     if (!node) return
+    // Reset first, so shrinking is measured against the natural height and not
+    // against whatever the field was last set to.
     node.style.height = "auto"
     const lineHeight = Number.parseFloat(getComputedStyle(node).lineHeight) || 26
-    node.style.height = `${Math.min(node.scrollHeight, lineHeight * maxRows)}px`
+    // `wrap` is off while empty (to keep the placeholder on one line), so only
+    // trust scrollHeight when there IS a draft. `floor`, not `round`: a single
+    // line whose scrollHeight carries a pixel of padding rounded up to 2 rows,
+    // which grew the bar the moment you typed one character.
+    const measured = value
+      ? Math.max(1, Math.floor(node.scrollHeight / lineHeight))
+      : 1
+    const nextRows = Math.max(1, Math.min(measured, maxRows))
+    node.style.height = `${nextRows * lineHeight}px`
+    setRows(nextRows)
   }, [value, maxRows])
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -131,9 +162,32 @@ function Composer({
       }}
       className={cn(
         "glass flex items-center gap-2 p-2",
-        // Radius relaxes from a pill to a rounded box once the draft wraps.
+        // A floor equal to Figma's 56px, so entering the recording state cannot
+        // shrink the bar. The waveform is shorter than the textarea it replaces,
+        // and without a min-height the whole pill collapsed around it — the bar
+        // must feel like a fixed object that changes contents, not one that
+        // resizes under your thumb.
+        //
+        // And a CEILING, so a long draft cannot grow the bar up the screen and
+        // start covering the conversation it belongs to. Past this the textarea
+        // scrolls internally (its scrollbar is hidden).
+        "max-h-44 min-h-14",
+        // Radius relaxes ONLY once the draft actually wraps — not the moment you
+        // start typing. A pill that squares off on the first keystroke reads as a
+        // glitch; it should stay a pill until the box has a reason to grow.
+        //
         "transition-[border-radius,opacity] duration-(--duration-base) ease-out",
-        hasDraft ? "items-end rounded-2xl" : "rounded-full",
+        // `rounded-full`, not a fixed rem: the single-line bar must be a TRUE
+        // pill, and any literal value under half its height leaves visible flat
+        // edges on the caps. Once wrapped, a fixed 1.25rem is right — a
+        // 158px-tall pill would look like a capsule, not a text box.
+        //
+        // `items-end` only while wrapped, so the controls sit with the last line
+        // of a tall draft. Centred otherwise — including while RECORDING, where
+        // `items-end` pinned the waveform low and let the pill close up.
+        multiline
+          ? "items-end rounded-[1.25rem]"
+          : "items-center rounded-full",
         disabled && "opacity-50",
         className,
       )}
@@ -147,13 +201,15 @@ function Composer({
           onClick={recording ? onVoiceCancel : onAttach}
           disabled={disabled || sending}
         >
-          {/* One glyph, two jobs: the plus PIVOTS -45° into an ×, per Figma. */}
+          {/* One glyph, two jobs: the plus PIVOTS -45° into an ×, per Figma.
+              An explicit `transform` rather than Tailwind's `-rotate-45`: that
+              utility works through a CSS variable composed by Tailwind's own
+              transform chain, which does not apply to an <svg>, so the class was
+              present and computed to `none`. */}
           <Icon
             name="add"
-            className={cn(
-              "size-5 transition-transform duration-(--duration-base) ease-out",
-              recording && "-rotate-45",
-            )}
+            className="size-5 transition-transform duration-(--duration-base) ease-out"
+            style={{ transform: recording ? "rotate(-45deg)" : "rotate(0deg)" }}
           />
         </IconButton>
       )}
@@ -177,18 +233,25 @@ function Composer({
             "min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-1 py-2",
             "text-body-lg outline-none placeholder:text-text-faint",
             "disabled:cursor-not-allowed",
+            // The scrollbar is hidden, not absent: past `maxRows` the field still
+            // scrolls, but a chrome scrollbar inside a floating glass pill looks
+            // like a rendering artefact. The caret keeps the view in place.
+            "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             // A long placeholder wraps a rows=1 textarea, making the bar three
-            // lines tall before the user has typed anything. Keep it on one line
-            // until there IS a draft, then allow the auto-grow to take over.
+            // lines tall before the user has typed anything. Truncate it with an
+            // ellipsis while empty; once there is a draft, let it wrap.
             hasDraft
-              ? "text-text whitespace-pre-wrap"
-              : "overflow-hidden text-nowrap text-text-faint",
+              ? "whitespace-pre-wrap text-text"
+              : "overflow-hidden text-ellipsis whitespace-nowrap text-text-faint",
           )}
         />
       )}
 
-      {/* Recording swaps the voice control for the waveform above. */}
-      {hasVoice && !recording && (
+      {/* Hidden once there is a draft: voice and text are two ways to say the
+          same thing, and having typed, the mic is no longer the way out — it
+          would discard what you wrote. Removing it also gives the growing
+          textarea back its width. Recording swaps it for the waveform above. */}
+      {hasVoice && !recording && !hasDraft && (
         <VoiceButton
           state={sending ? "processing" : "idle"}
           onStart={onVoiceStart}

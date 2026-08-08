@@ -77,8 +77,13 @@ function BudgetBar({
     >
       <div className="flex w-full items-center justify-between gap-2">
         <span className="text-label-lg text-text">{category}</span>
-        <span className="text-body-sm text-text-muted tabular-nums">
-          {spent} / {limit}
+        {/* An amount style, not Body/Small: every figure in the product is Syne
+            and tabular. Figma has these in Jakarta, but a row of budget numbers
+            in a different face from the rest of the money reads as a foreign
+            element. The spent figure takes `text` since it is the live value;
+            the limit stays muted since it is the reference. */}
+        <span className="text-amount-sm text-text-muted">
+          <span className="text-text">{spent}</span> / {limit}
         </span>
       </div>
 

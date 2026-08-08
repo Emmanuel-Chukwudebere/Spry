@@ -32,6 +32,7 @@ import {
   ArrowRight,
   Calendar,
   Chart,
+  ChartCircle,
   CloseCircle,
   DocumentText,
   ExportSquare,
@@ -86,7 +87,11 @@ export const ICONS = {
   "arrow-left": ArrowLeft,
   "arrow-right": ArrowRight,
   calendar: Calendar,
-  chart: Chart,
+  // Figma's `chart` renders as the CIRCULAR chart, not the bar chart that
+  // Iconsax exports under the bare `Chart` name. Checked against the nav frames.
+  chart: ChartCircle,
+  // The bar-chart glyph, for where a bar chart is actually meant.
+  "chart-bars": Chart,
   "close-circle": CloseCircle,
   "document-text": DocumentText,
   eye: Eye,

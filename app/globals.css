@@ -732,6 +732,46 @@
 }
 
 /**
+ * The Stepper's value slides in the direction it moved — up when incrementing,
+ * down when decrementing. The DIRECTION is the information: it confirms which
+ * way the number went, so a mis-tap is obvious without re-reading the figure.
+ */
+@keyframes stepper-up {
+  from {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes stepper-down {
+  from {
+    transform: translateY(-60%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/**
+ * The checkbox tick draws itself on. `pathLength: 1` on the path normalises its
+ * length, so the dash offset can run 1 → 0 regardless of the real geometry.
+ * Reads as the box being ticked rather than the mark teleporting in.
+ */
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/**
  * The coach's typing dots. Each dot lifts and brightens in turn, which reads as
  * a rhythm — the thing that says "a reply is coming". `animate-pulse` only fades
  * opacity, so three staggered pulses read as a flicker instead.

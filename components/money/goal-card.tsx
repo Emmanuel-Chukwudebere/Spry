@@ -62,9 +62,11 @@ function GoalCard({
         />
       </div>
 
+      {/* Amount styles, not Body/Small — every figure in the product is Syne and
+          tabular. See the note in budget-bar.tsx. */}
       <div className="flex w-full items-center justify-between gap-2">
-        <span className="text-body-sm text-text-muted">{saved}</span>
-        <span className="text-body-sm text-text-faint">{target}</span>
+        <span className="text-amount-sm text-text">{saved}</span>
+        <span className="text-amount-sm text-text-faint">{target}</span>
       </div>
 
       {projectedDate && (

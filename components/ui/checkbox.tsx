@@ -21,7 +21,53 @@ import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 
 import { cn } from "@/lib/utils"
-import { Icon } from "@/components/ui/icon"
+
+/**
+ * The tick, drawn rather than borrowed from the icon set.
+ *
+ * An icon glyph is the wrong tool here: Iconsax's `tick-square` draws its OWN
+ * square, so nesting it inside the checkbox's box gave two concentric squares,
+ * and its 1.5px stroke is too light to hold at 20px against a saturated fill.
+ * This is a bare path with round caps and joins, sized and weighted to sit in a
+ * 20px box — the mark reads as one confident stroke, which is what a tick is.
+ *
+ * `pathLength` normalises the path to 1 unit so the draw-on animation below can
+ * use a dash array of 1 regardless of the actual geometry.
+ */
+function Tick({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden
+      className={className}
+    >
+      <path
+        d="M5.5 10.5 L8.6 13.5 L14.5 7"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+      />
+    </svg>
+  )
+}
+
+/** The indeterminate dash — same weight and caps as the tick. */
+function Dash({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden className={className}>
+      <path
+        d="M5.75 10 H14.25"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        pathLength={1}
+      />
+    </svg>
+  )
+}
 
 export type CheckboxProps = CheckboxPrimitive.Root.Props & {
   label?: React.ReactNode
@@ -52,20 +98,24 @@ function Checkbox({ className, label, id, ...props }: CheckboxProps) {
       {...props}
     >
       <CheckboxPrimitive.Indicator
-        className="grid place-items-center text-on-accent"
+        className="grid size-full place-items-center text-on-accent"
         render={(indicatorProps, state) => (
           <span {...indicatorProps}>
-            {/* Figma: twotone/minus for the tri-state, twotone/tick-square once
-                checked — a distinct SHAPE, not a lighter tick, so the three
-                states are legible without colour.
-
-                tick-SQUARE is right here and nowhere else: the checkbox is the
-                one square control in the system, so its tick matches its
-                container. Every status badge uses tick-CIRCLE. */}
+            {/* A dash for the tri-state and a tick once checked — distinct
+                SHAPES, so the three states are legible without colour.
+                The tick draws itself on over 200ms rather than appearing whole,
+                which reads as the box being ticked instead of the mark
+                teleporting in. */}
             {state.indeterminate ? (
-              <Icon name="minus" className="size-4" />
+              <Dash className="size-full" />
             ) : (
-              <Icon name="tick-square" className="size-4" />
+              <Tick
+                className={cn(
+                  "size-full",
+                  "motion-safe:[stroke-dasharray:1] motion-safe:[stroke-dashoffset:0]",
+                  "motion-safe:animate-[tick-draw_200ms_var(--motion-ease-out)_forwards]",
+                )}
+              />
             )}
           </span>
         )}

@@ -87,6 +87,21 @@ function Input({
           id={inputId}
           type={type ?? (variant === "search" ? "search" : "text")}
           inputMode={variant === "amount" ? "decimal" : undefined}
+          // An amount field must not accept letters. `inputMode` only picks the
+          // MOBILE keyboard — it does nothing on desktop and nothing against a
+          // paste — so the field is also constrained here. Not `type="number"`:
+          // that brings spinners, silently drops on some locales' separators,
+          // and makes the value unreadable while partially typed.
+          pattern={variant === "amount" ? "[0-9.,]*" : undefined}
+          onBeforeInput={
+            variant === "amount"
+              ? (event) => {
+                  const next = (event as unknown as { data: string | null }).data
+                  // Digits, one decimal point, and thousands separators only.
+                  if (next && /[^0-9.,]/.test(next)) event.preventDefault()
+                }
+              : undefined
+          }
           disabled={disabled}
           aria-invalid={error || undefined}
           aria-describedby={helperText ? helperId : undefined}

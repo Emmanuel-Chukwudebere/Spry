@@ -94,6 +94,48 @@ export default function DesignSystemPage() {
   const [on, setOn] = React.useState(true)
   const [pick, setPick] = React.useState("a")
 
+  /**
+   * A short WAV, synthesised in the browser so the audio attachment has something
+   * real to play. Committing a binary fixture for a demo page would be worse; this
+   * builds an 8-second 220Hz tone with a slow tremolo, which makes the waveform's
+   * progress fill easy to follow by ear as well as by eye.
+   */
+  const [demoAudio, setDemoAudio] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    const rate = 8000
+    const seconds = 8
+    const samples = rate * seconds
+    const buffer = new ArrayBuffer(44 + samples * 2)
+    const view = new DataView(buffer)
+    const ascii = (offset: string, at: number) => {
+      for (let i = 0; i < offset.length; i++)
+        view.setUint8(at + i, offset.charCodeAt(i))
+    }
+    // Minimal 16-bit mono PCM WAV header.
+    ascii("RIFF", 0)
+    view.setUint32(4, 36 + samples * 2, true)
+    ascii("WAVE", 8)
+    ascii("fmt ", 12)
+    view.setUint32(16, 16, true)
+    view.setUint16(20, 1, true)
+    view.setUint16(22, 1, true)
+    view.setUint32(24, rate, true)
+    view.setUint32(28, rate * 2, true)
+    view.setUint16(32, 2, true)
+    view.setUint16(34, 16, true)
+    ascii("data", 36)
+    view.setUint32(40, samples * 2, true)
+    for (let i = 0; i < samples; i++) {
+      const t = i / rate
+      const tremolo = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.8 * t)
+      const value = Math.sin(2 * Math.PI * 220 * t) * tremolo * 0.25
+      view.setInt16(44 + i * 2, value * 0x7fff, true)
+    }
+    const url = URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }))
+    setDemoAudio(url)
+    return () => URL.revokeObjectURL(url)
+  }, [])
+
   return (
     <div className="min-h-dvh bg-bg pb-64">
       <div className="mx-auto flex w-full max-w-3xl flex-col px-6">
@@ -137,7 +179,17 @@ export default function DesignSystemPage() {
               onStop={() => setRecording(false)}
             />
             <VoiceButton state="processing" />
-            <AttachmentPreview type="audio" duration="0:12" onRemove={() => {}} />
+            {/* A real playable clip, so the play/pause toggle, the waveform
+                filling in step with the audio, and the elapsed counter are all
+                genuinely exercised — with no `src` the control is inert and the
+                interaction cannot be judged. Generated in-browser rather than
+                committed as a fixture. */}
+            <AttachmentPreview
+              type="audio"
+              src={demoAudio ?? undefined}
+              duration="0:12"
+              onRemove={() => {}}
+            />
             <AttachmentPreview
               type="document"
               name="receipt.pdf"

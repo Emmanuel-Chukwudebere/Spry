@@ -96,10 +96,12 @@ function Waveform({
       data-slot="waveform"
       data-mode={mode}
       className={cn(
-        // Figma's Waves frame is a fixed 28px tall. Fixing the height here is
-        // what stops the Composer shrinking when it enters the recording state:
-        // the bars scale within a constant box rather than resizing it.
-        "flex h-7 min-w-0 flex-1 items-center justify-center gap-0.5",
+        // Figma's Waves frame is 28px of BARS, but the row it sits in is as tall
+        // as the 40px controls beside it. Sizing the container to 28px let the
+        // Composer collapse around it on entering the recording state; the bars
+        // stay 28px and the BOX matches its siblings, so the bar height is
+        // constant across every state.
+        "flex h-10 min-w-0 flex-1 items-center justify-center gap-0.5",
         className,
       )}
     >
