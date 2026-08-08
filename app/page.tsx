@@ -87,7 +87,7 @@ export default function Home() {
   return (
     <main>
       <nav className="site-nav shell">
-        <a className="wordmark" href="#top" aria-label="Spry home"><img className="logo-image" src="/spry-logo.png" alt="Spry" /></a>
+        <a className="wordmark" href="#top" aria-label="Spry home"><img className="logo-image" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/SPRY_ON_WHITE-CdwKtcx4eIY9P6X8c0KW5qOTS9Bd6C.png" alt="Spry" /></a>
         <a className="nav-link" href="#why-spry">Why Spry <ChevronRight aria-hidden="true" /></a>
       </nav>
 
