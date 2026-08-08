@@ -8,6 +8,17 @@ Figma DS so far (2026-07-06): Primitives (44 colour vars incl status ramps) · S
 Semantic-Dark (38) · 66 text styles (22 tokens × mobile/tablet/desktop) · 44-swatch palette via `variables visualize`.
 Icon library: ALREADY IN FILE (Iconsax twotone+bulk) → use as instance-swap targets, do NOT recreate.
 
+**⚠️ Rebuild (2026-07-13):** first component pass was rejected (broken Checkbox + a same-day
+palette pivot that was itself reverted) — all components deleted, rebuilding from scratch. The
+user pointed to an existing reference design (Wonder file "Spry": Home/Chat/Insights/Goals/
+onboarding screens + a literal component-library sheet) and said to use its color direction —
+**blue `#2E6BFF` as the one general accent** (Primary buttons, active nav, chart highlight,
+selected chip/toggle/checkbox, links) — treating Wonder as inspiration for what's needed, not a
+1:1 trace. `var:primary`/`on-primary` (near-black) stays as a SEPARATE token for the Button "Ink"
+style, user chat bubbles, avatar circles, and bottom-nav chrome. `bg`/`text`/`border` are back to
+the original cool neutral ramp (not warm-tinted). No multicolor category set — category icon
+badges are monochrome blue/black/gray per the reference. See `docs/DS-Component-Specs.md` §reverted-pivot.
+
 ---
 
 ## Tier 1 — Primitives

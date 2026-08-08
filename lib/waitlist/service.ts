@@ -81,7 +81,7 @@ export function normalizeEmail(value: string): string {
 /** The confirmation email body. Plain-text twin included for text-only clients. */
 export function confirmationEmail(appUrl?: string): { subject: string; html: string; text: string } {
   const baseUrl = appUrl || process.env.NEXT_PUBLIC_APP_URL || 'https://spry.app'
-  const imageUrl = `${baseUrl.replace(/\/$/, '')}/spry-welcome-banner.png`
+  const logoUrl = `${baseUrl.replace(/\/$/, '')}/spry-logo.png`
 
   const subject = "You're on the Spry waitlist"
   const text = [
@@ -110,21 +110,21 @@ export function confirmationEmail(appUrl?: string): { subject: string; html: str
     <title>You're on the Spry waitlist</title>
   </head>
   <body style="margin:0;padding:32px 16px;background:#f7f7f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-    <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e6e6e9;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
-      <!-- Header Banner Image -->
+    <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:500px;margin:0 auto;background:#ffffff;border:1px solid #e6e6e9;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
+      <!-- Brand Header -->
       <tr>
-        <td style="padding:0;background:#0a0a0b;text-align:center;">
-          <img src="${imageUrl}" alt="Spry Welcome Banner" width="520" style="width:100%;max-width:520px;height:auto;display:block;border-top-left-radius:19px;border-top-right-radius:19px;" />
+        <td style="padding:28px 32px 20px;background:#ffffff;border-bottom:1px solid #f0f0f3;">
+          <img src="${logoUrl}" alt="Spry" height="32" style="height:32px;width:auto;display:block;" />
         </td>
       </tr>
 
       <!-- Content Area -->
       <tr>
         <td style="padding:32px 32px 28px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:12px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:14px;">
             <tr>
               <td style="background:#eef3ff;border:1px solid #d9e3ff;border-radius:100px;padding:4px 12px;">
-                <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#2e6bff;font-weight:700;display:inline-block;">✦ Welcome to Spry</span>
+                <span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#2e6bff;font-weight:700;display:inline-block;">✦ Waitlist Confirmed</span>
               </td>
             </tr>
           </table>

@@ -86,22 +86,6 @@ function BottomNav({
       )}
     >
       <div className="flex items-stretch gap-2">
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className={cn(
-              "glass grid size-14 shrink-0 place-items-center rounded-full",
-              "text-text transition-transform duration-(--duration-press) ease-out",
-              "active:scale-[0.97]",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-            )}
-          >
-            <Icon name="arrow-left" className="size-5" />
-          </button>
-        )}
-
         <nav
           aria-label="Main"
           // Grid, not flex: equal columns mean the travelling pill can be one
@@ -167,6 +151,25 @@ function BottomNav({
             )
           })}
         </nav>
+
+        {/* AFTER the tab bar, per the Figma Back variant — a separate pill to the
+            right of a narrowed Main, not a control inside the bar and not in the
+            TopBar. Back belongs at thumb height with the rest of the nav. */}
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Go back"
+            className={cn(
+              "glass grid size-14 shrink-0 place-items-center rounded-full",
+              "text-text transition-transform duration-(--duration-press) ease-out",
+              "active:scale-[0.97]",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            )}
+          >
+            <Icon name="arrow-left" className="size-5" />
+          </button>
+        )}
       </div>
 
       {/* The Composer row is part of this component in Figma — the coach input

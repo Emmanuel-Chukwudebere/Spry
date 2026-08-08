@@ -346,15 +346,51 @@ export default function DesignSystemPage() {
             className="max-w-sm"
           />
           <Slider label="Budget" defaultValue={40} className="max-w-sm" />
+          {/* Chips carry a leading icon slot — exercised here, since Figma's
+              variants use it and a bare chip never tests it. */}
           <div className="flex flex-wrap gap-3">
-            <Chip>Assist</Chip>
-            <Chip selected onSelect={() => {}}>Selected filter</Chip>
-            <Chip variant="input" onRemove={() => {}}>Removable</Chip>
+            <Chip icon={<Icon name="magicpen" />}>Assist</Chip>
+            <Chip
+              selected
+              onSelect={() => {}}
+              icon={<Icon name="tick-circle" weight="bulk" />}
+            >
+              Selected filter
+            </Chip>
+            <Chip variant="input" onRemove={() => {}} icon={<Icon name="wallet-add" />}>
+              Removable
+            </Chip>
+          </div>
+
+          {/* Badges likewise: subtle + solid, with and without an icon. Status
+              must never rest on colour alone, so the icon slot matters. */}
+          <div className="flex flex-wrap gap-3">
+            {(
+              [
+                { scale: "neutral", icon: "tick-circle" },
+                { scale: "info", icon: "chart" },
+                { scale: "success", icon: "tick-circle" },
+                { scale: "warning", icon: "warning-2" },
+                { scale: "danger", icon: "close-circle" },
+              ] as const
+            ).map((b) => (
+              <Badge key={b.scale} scale={b.scale}>
+                <Icon name={b.icon} className="size-3.5" />
+                {b.scale}
+              </Badge>
+            ))}
           </div>
           <div className="flex flex-wrap gap-3">
             {(["neutral", "info", "success", "warning", "danger"] as const).map((s) => (
-              <Badge key={s} scale={s}>
+              <Badge key={s} scale={s} variant="solid">
                 {s}
+              </Badge>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {(["neutral", "success", "danger"] as const).map((s) => (
+              <Badge key={s} scale={s} dot>
+                {s} dot
               </Badge>
             ))}
           </div>

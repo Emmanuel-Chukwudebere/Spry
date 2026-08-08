@@ -61,7 +61,8 @@ function Radio({ className, label, id, ...props }: RadioProps) {
       id={radioId}
       className={cn(
         "grid size-5 shrink-0 place-items-center rounded-full",
-        "border-[1.5px] border-border bg-bg-elevated",
+        // 1.5px per Figma, as rem — see the note in checkbox.tsx.
+        "border-[0.09375rem] border-border bg-bg-elevated",
         "transition-[background-color,border-color] duration-150",
         // Selected drops the fill and tints the ring.
         "data-checked:border-accent data-checked:bg-transparent",

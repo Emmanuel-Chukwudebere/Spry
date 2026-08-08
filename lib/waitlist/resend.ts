@@ -93,13 +93,32 @@ export function waitlistDepsFromEnv(): WaitlistDeps | null {
   const audienceId = process.env.RESEND_AUDIENCE_ID
   const from = process.env.WAITLIST_FROM
 
-  if (!apiKey || !audienceId || !from) return null
-
-  return {
-    addContact: makeAddContact(apiKey),
-    sendConfirmation: makeSendConfirmation(apiKey),
-    config: { audienceId, from },
+  if (apiKey && audienceId && from) {
+    return {
+      addContact: makeAddContact(apiKey),
+      sendConfirmation: makeSendConfirmation(apiKey),
+      config: { audienceId, from },
+    }
   }
+
+  // Development mock mode: allows testing waitlist signups locally without Resend API keys.
+  if (process.env.NODE_ENV === 'development' || process.env.WAITLIST_MOCK === 'true') {
+    return {
+      addContact: async ({ email, audienceId: aud }) => {
+        console.log(`[Resend Dev Mock] Added contact ${email} to audience ${aud}`)
+        return { created: true }
+      },
+      sendConfirmation: async ({ to, from: sender, subject }) => {
+        console.log(`[Resend Dev Mock] Sent confirmation email to ${to} from ${sender} (Subject: "${subject}")`)
+      },
+      config: {
+        audienceId: audienceId || 'dev-audience',
+        from: from || 'Spry <hello@spry.app>',
+      },
+    }
+  }
+
+  return null
 }
 
 export { ResendError }
