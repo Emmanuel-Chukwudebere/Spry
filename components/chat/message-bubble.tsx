@@ -11,13 +11,15 @@
  *
  * Body is `Mobile/Body/Large` in both.
  *
- * The Coach avatar is a SIBLING of the bubble, not part of it, so a run of coach
- * messages shows one avatar rather than a column of them.
+ * No avatar. Figma's bubble is the bubble alone, and in a two-party thread the
+ * sides already say who is speaking — an avatar beside every coach reply is
+ * repetition that costs horizontal space on a phone. The coach mark belongs on
+ * surfaces where authorship is genuinely ambiguous: the chat header, and the
+ * InsightCard where a machine-written sentence sits among the user's own data.
  */
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { CoachAvatar } from "@/components/chat/coach-avatar"
 
 export type MessageRole = "user" | "coach"
 
@@ -26,8 +28,6 @@ export type MessageBubbleProps = {
   children: React.ReactNode
   /** Source note under the bubble, e.g. "Based on 12 transactions". */
   citation?: string
-  /** Hide the coach avatar for consecutive messages from the same speaker. */
-  showAvatar?: boolean
   className?: string
 }
 
@@ -35,7 +35,6 @@ function MessageBubble({
   role,
   children,
   citation,
-  showAvatar = true,
   className,
 }: MessageBubbleProps) {
   const isUser = role === "user"
@@ -50,14 +49,6 @@ function MessageBubble({
         className,
       )}
     >
-      {!isUser && (
-        // Keep the gutter even when the avatar is hidden, so a run of coach
-        // messages stays aligned instead of stepping left.
-        <span className="w-8 shrink-0">
-          {showAvatar && <CoachAvatar size="sm" />}
-        </span>
-      )}
-
       <div
         className={cn(
           "inline-flex max-w-[80%] flex-col items-start rounded-2xl px-4 py-3",

@@ -3,14 +3,24 @@
  *
  *   ActiveTab = Home | Goals | Insights | Back
  *
- * Per the Figma CSS this is NOT an opaque chrome bar — it is a floating
- * translucent pill (radius 400px) that content scrolls beneath:
+ * Per the Figma CSS this is NOT an opaque chrome bar. Both the bar and its
+ * active tab carry Figma's `GLASS` effect (radius 10) over a 20% fill — Apple's
+ * liquid-glass material, implemented as `.glass` in globals.css. Content scrolls
+ * UNDER it rather than stopping at it, which is the whole point of the treatment.
  *
  *   Root        360×120, transparent, radius 400 — holds two stacked rows
- *   Main        56px tall, `bg-elevated` @ 20%, radius 400, 4px padding/gap
+ *   Main        56px tall, `.glass`, radius 400, 4px padding/gap
  *   Tab         48px, flex-1, radius 400, 4px gap, 20px icon + Mobile/Caption
- *               label. ACTIVE tab gets the `bg-elevated` @ 20% pill and an
- *               `accent` label; inactive labels are `on-primary`.
+ *               label. The ACTIVE tab is a `.glass-raised` pill with an `accent`
+ *               label; INACTIVE labels are `text` (see below).
+ *
+ * A note on the inactive label, because the file is misleading here: Figma binds
+ * it to `on-primary` but renders it #0A0A0B. `on-primary` means "ink ON the
+ * near-black primary fill", i.e. white — correct for an opaque Ink bar, wrong
+ * here, because this bar is GLASS over a light page. Binding literally to
+ * `on-primary` made every inactive tab invisible. The token that matches what
+ * Figma actually draws is `text`, and it is also the one that stays legible when
+ * the page behind the glass is light or dark.
  *   Composer    a real Composer instance stacked under Main (Home/Goals/Insights)
  *   Back        the `Back` variant swaps the Composer row for a 56×56 back
  *               button beside a narrowed 296px Main
@@ -82,9 +92,8 @@ function BottomNav({
             onClick={onBack}
             aria-label="Go back"
             className={cn(
-              "grid size-14 shrink-0 place-items-center rounded-full",
-              "bg-bg-elevated/20 supports-backdrop-filter:backdrop-blur-xl",
-              "text-on-ink transition-transform duration-(--duration-press) ease-out",
+              "glass grid size-14 shrink-0 place-items-center rounded-full",
+              "text-text transition-transform duration-(--duration-press) ease-out",
               "active:scale-[0.97]",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
             )}
@@ -95,27 +104,38 @@ function BottomNav({
 
         <nav
           aria-label="Main"
-          className={cn(
-            "relative flex min-w-0 flex-1 items-stretch gap-1 rounded-full p-1",
-            "bg-bg-elevated/20 supports-backdrop-filter:backdrop-blur-xl",
-          )}
+          // Grid, not flex: equal columns mean the travelling pill can be one
+          // grid cell wide and simply move between columns. Sizing it as a
+          // percentage of a padded flex row made its width, `left` and transform
+          // resolve against different boxes, which collapsed the whole bar.
+          className="glass relative grid min-w-0 flex-1 grid-cols-3 gap-1 rounded-full p-1"
+          style={{
+            gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))`,
+          }}
         >
           {/* One travelling pill rather than a fill per tab: the highlight moves
               between tabs, which reads as the same object relocating. */}
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none absolute inset-y-1 rounded-full bg-bg-elevated/20",
-              "transition-transform duration-200 ease-out motion-reduce:transition-none",
+              // A denser pane than the bar beneath it: stacking two 20% panes
+              // would collapse legibility, so the active pill goes glass-raised.
+              "glass-raised pointer-events-none rounded-full",
+              // Occupies the active column exactly — no negative margin. `-m-px`
+              // grew it 1px past its cell, which on the LAST tab pushed it
+              // outside the bar's rounded edge and read as the highlight
+              // bleeding out of the pill.
+              "col-start-1 row-start-1",
+              "transition-transform duration-(--duration-base) ease-out",
+              "motion-reduce:transition-none",
             )}
             style={{
-              width: `calc((100% - 0.5rem - ${(TABS.length - 1) * 0.25}rem) / ${TABS.length})`,
-              left: "0.25rem",
+              // One full column plus the 4px gap, per index.
               transform: `translateX(calc(${activeIndex} * (100% + 0.25rem)))`,
             }}
           />
 
-          {TABS.map((tab) => {
+          {TABS.map((tab, index) => {
             const isActive = tab.id === active
             return (
               <button
@@ -123,14 +143,17 @@ function BottomNav({
                 type="button"
                 onClick={() => onNavigate(tab.id)}
                 aria-current={isActive ? "page" : undefined}
+                // Every tab shares row 1 with the pill, so the pill sits behind
+                // them rather than needing a z-index war.
+                style={{ gridColumnStart: index + 1, gridRowStart: 1 }}
                 className={cn(
-                  "relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-1",
+                  "relative z-10 flex min-w-0 flex-col items-center justify-center gap-1",
                   "rounded-full py-1",
                   // Press feedback is instant and on pointer-down.
                   "transition-[color,transform] duration-(--duration-press) ease-out",
                   "active:scale-[0.97]",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                  isActive ? "text-accent" : "text-on-ink",
+                  isActive ? "text-accent" : "text-text",
                 )}
               >
                 {/* bulk marks the live tab — a cue that survives greyscale. */}

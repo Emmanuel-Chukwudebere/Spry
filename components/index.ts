@@ -32,8 +32,17 @@ export { Checkbox } from "./ui/checkbox"
 export { Chip, chipVariants } from "./ui/chip"
 export { Divider } from "./ui/divider"
 export { IconButton, iconButtonVariants } from "./ui/icon-button"
+export { Icon, ICONS, type IconName, type IconWeight } from "./ui/icon"
 export { Input } from "./ui/input"
 export { Logo } from "./ui/logo"
+export {
+  ActionMenuItem,
+  ContextMenu,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+} from "./ui/menu"
+export { SelectTrigger } from "./ui/select-trigger"
 export { Radio, RadioGroup } from "./ui/radio"
 export { SegmentedControl } from "./ui/segmented-control"
 export { Skeleton } from "./ui/skeleton"
@@ -57,7 +66,7 @@ export { BudgetBar } from "./money/budget-bar"
 export { CategoryChip } from "./money/category-chip"
 export { GoalCard } from "./money/goal-card"
 export { PriceTag, formatMinor } from "./money/price-tag"
-export { StatCard } from "./money/stat-card"
+export { InsightCard, StatCard } from "./money/stat-card"
 export { TxnRow } from "./money/txn-row"
 
 // ── Tier 2b — debts ─────────────────────────────────────────────────────────
@@ -65,8 +74,10 @@ export { DebtRow } from "./debts/debt-row"
 export { WhoOwesSummary } from "./debts/who-owes-summary"
 
 // ── Tier 3 — chat / coach ───────────────────────────────────────────────────
+export { AttachmentPreview } from "./chat/attachment-preview"
 export { CoachAvatar } from "./chat/coach-avatar"
 export { Composer } from "./chat/composer"
+export { Waveform } from "./chat/waveform"
 export { MessageBubble } from "./chat/message-bubble"
 export { SuggestedPrompt } from "./chat/suggested-prompt"
 export { TypingIndicator } from "./chat/typing-indicator"

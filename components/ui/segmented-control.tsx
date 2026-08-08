@@ -44,6 +44,10 @@ function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
+  const activeIndex = Math.max(
+    0,
+    segments.findIndex((s) => s.value === value),
+  )
 
   // Arrow keys move selection, matching native radiogroup behaviour.
   const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
@@ -65,11 +69,34 @@ function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       data-slot="segmented-control"
+      // Grid so the travelling thumb can occupy one column exactly, the same
+      // technique as BottomNav's active pill.
       className={cn(
-        "inline-flex w-full items-stretch gap-1 rounded-[0.625rem] bg-surface-3 p-1",
+        "relative grid w-full items-stretch gap-1 rounded-[0.625rem] bg-surface-3 p-1",
         className,
       )}
+      style={{
+        gridTemplateColumns: `repeat(${segments.length}, minmax(0, 1fr))`,
+      }}
     >
+      {/* ONE thumb that slides between segments, rather than each segment
+          cross-fading its own fill. The selected pane is the same object moving
+          — that is what makes the control read as a physical switch, and it also
+          means the eye tracks where the selection went instead of noticing that
+          one box got lighter while another got darker. 200ms, inside the
+          dropdown/standard-UI range. */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none col-start-1 row-start-1 rounded-[0.5rem] bg-surface",
+          "transition-transform duration-(--duration-base) ease-out",
+          "motion-reduce:transition-none",
+        )}
+        style={{
+          transform: `translateX(calc(${activeIndex} * (100% + 0.25rem)))`,
+        }}
+      />
+
       {segments.map((segment, index) => {
         const selected = segment.value === value
         return (
@@ -85,14 +112,19 @@ function SegmentedControl<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onValueChange(segment.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
+            // Shares row 1 with the thumb, so the thumb sits behind the labels.
+            style={{ gridColumnStart: index + 1, gridRowStart: 1 }}
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2",
-              "text-label transition-colors duration-150",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+              // radius 8 per Figma, NOT rounded-lg (12px) — the segment's corner
+              // has to read as tighter than the track's 10px, or the thumb looks
+              // like it is bulging out of its groove.
+              "relative z-10 flex items-center justify-center gap-2",
+              "rounded-[0.5rem] px-4 py-2",
+              // Colour only on the label; the fill is the travelling thumb.
+              "text-label transition-colors duration-(--duration-fast) ease-out",
+              "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
               "[&_svg]:size-[1.125rem] [&_svg]:shrink-0",
-              selected
-                ? "bg-surface text-text"
-                : "text-text-faint hover:text-text",
+              selected ? "text-text" : "text-text-faint hover:text-text",
             )}
           >
             {segment.icon}

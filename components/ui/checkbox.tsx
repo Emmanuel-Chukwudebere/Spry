@@ -38,9 +38,12 @@ function Checkbox({ className, label, id, ...props }: CheckboxProps) {
       className={cn(
         "grid size-5 shrink-0 place-items-center rounded",
         "border-[1.5px] border-border bg-bg-elevated",
-        "transition-[background-color,border-color,border-radius] duration-150",
-        // Checked steps the radius up to 6 and drops the border.
-        "data-checked:rounded-md data-checked:border-transparent data-checked:bg-accent",
+        "transition-[background-color,border-color] duration-(--duration-fast) ease-out",
+        // The radius does NOT change between states. Figma's Checked variant is
+        // drawn at 6 while the others are 4, but a box that changes shape as you
+        // tick it draws the eye to the corner rather than the tick — so the 4 is
+        // held throughout and only the fill and border change.
+        "data-checked:border-transparent data-checked:bg-accent",
         "data-indeterminate:border-transparent data-indeterminate:bg-accent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -52,12 +55,17 @@ function Checkbox({ className, label, id, ...props }: CheckboxProps) {
         className="grid place-items-center text-on-accent"
         render={(indicatorProps, state) => (
           <span {...indicatorProps}>
-            {/* Figma uses twotone/minus for the tri-state and bulk/tick-square
-                once checked — a distinct SHAPE, not a lighter tick. */}
+            {/* Figma: twotone/minus for the tri-state, twotone/tick-square once
+                checked — a distinct SHAPE, not a lighter tick, so the three
+                states are legible without colour.
+
+                tick-SQUARE is right here and nowhere else: the checkbox is the
+                one square control in the system, so its tick matches its
+                container. Every status badge uses tick-CIRCLE. */}
             {state.indeterminate ? (
               <Icon name="minus" className="size-4" />
             ) : (
-              <Icon name="tick-square" weight="bulk" className="size-4" />
+              <Icon name="tick-square" className="size-4" />
             )}
           </span>
         )}

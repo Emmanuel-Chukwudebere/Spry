@@ -4,10 +4,15 @@
  *   State = Idle | Recording | Processing
  *
  * Per the Figma CSS: 40×40, radius 999.
- *   Idle        `bg-elevated` · twotone/microphone
- *   Recording   `danger-fill` · BULK/stop-circle — the glyph becomes a STOP
- *               control, not a lit-up mic, so the way out is obvious
- *   Processing  `bg-elevated` at opacity 0.6 · twotone/microphone
+ *   Idle        Figma's `GLASS` effect over a 40% fill — it sits ON the
+ *               Composer's glass bar, so it needs the DENSER pane
+ *               (`.glass-raised`); two 20% panes stacked would collapse
+ *               legibility · twotone/microphone
+ *   Recording   solid `danger-fill` — the material gives way to an opaque alarm
+ *               colour, because "we are listening" must not be see-through ·
+ *               BULK/stop-circle, so the glyph becomes a STOP control rather
+ *               than a lit-up mic and the way out is obvious
+ *   Processing  the idle pane at opacity 0.6 · twotone/microphone
  *
  * Recording is the one legitimate use of red as an ambient state: "we are
  * listening to you" warrants alarm-grade visibility. It is also announced via a
@@ -62,7 +67,7 @@ function VoiceButton({
         "disabled:cursor-not-allowed",
         recording
           ? "bg-danger-fill text-danger-on-fill motion-safe:animate-pulse"
-          : "bg-bg-elevated text-text",
+          : "glass-raised text-text",
         processing && "opacity-60",
         className,
       )}

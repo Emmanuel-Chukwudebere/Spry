@@ -448,16 +448,21 @@
     line-height: 1.75rem;   /* 28 */
     font-variant-numeric: tabular-nums;
   }
+  /* Syne for the small steps too, not Plus Jakarta Sans. Figma's Amount/Base and
+     Amount/Small use Jakarta, but money is the product's signature and the
+     display face is what carries it — a row of Jakarta figures next to a Syne
+     hero reads as two different systems. Weight steps up to 700 to hold presence
+     at small sizes, where Syne is lighter than Jakarta at the same weight. */
   .text-amount {
-    font-family: var(--font-sans);
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-weight: 700;
     font-size: 0.9375rem;   /* 15 */
     line-height: 1.375rem;  /* 22 */
     font-variant-numeric: tabular-nums;
   }
   .text-amount-sm {
-    font-family: var(--font-sans);
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-weight: 700;
     font-size: 0.8125rem;   /* 13 */
     line-height: 1.125rem;  /* 18 */
     font-variant-numeric: tabular-nums;
@@ -512,6 +517,7 @@
     .text-amount-hero { font-size: 2.75rem;   line-height: 3rem; }     /* 44/48 */
     .text-amount-lg   { font-size: 1.5rem;    line-height: 1.875rem; } /* 24/30 */
     .text-amount      { font-size: 1rem;      line-height: 1.5rem; }   /* 16/24 */
+    .text-amount-sm   { font-size: 0.875rem;  line-height: 1.25rem; }  /* 14/20 */
     .text-link        { font-size: 1rem;      line-height: 1.5rem; }   /* 16/24 */
   }
 
@@ -531,6 +537,215 @@
     .text-amount-hero { font-size: 3.5rem;    line-height: 3.75rem; }  /* 56/60 */
     .text-amount-lg   { font-size: 1.75rem;   line-height: 2.125rem; } /* 28/34 */
     .text-amount-sm   { font-size: 0.875rem;  line-height: 1.25rem; }  /* 14/20 */
+  }
+}
+
+/* ============================================================================
+   LIQUID GLASS  —  see docs/Liquid-Glass.md for the full parameter mapping
+   ---------------------------------------------------------------------------
+   Figma marks BottomNav's bar + active tab, the Composer, and the VoiceButton
+   with its `GLASS` effect over a 20%-opacity fill. These are the effect's real
+   values, read off the nodes (not eyeballed):
+
+     radius 10 · refraction 0.8 · depth 70 · lightAngle -45° ·
+     lightIntensity 0.8 · dispersion 0.3 · frost 0.1 · splay 0.3
+
+   Each becomes a variable below so a component never re-states them, and so a
+   Figma change is a one-line edit here. `--glass-*` sit in the token layer for
+   the same reason the colours do.
+
+   The web has no single glass primitive, so the material is composed. What each
+   Figma parameter maps to, and why:
+
+     radius     → backdrop blur. Figma's radius is a sigma; the CSS equivalent
+                  is roughly 2x, hence 20px.
+     frost 0.1  → a LOW frost is the important bit: this is clear glass, not
+                  frosted. Frost is what a big blur alone gives you, so a heavy
+                  blur would be wrong. Expressed as the fill opacity (20%).
+     refraction → saturation boost. True refraction needs an SVG
+        0.8         feDisplacementMap (see the doc); at this scale, on a bar a
+                    few px thick, the visible result of refraction is that
+                    colour behind stays vivid rather than washing to grey.
+     dispersion → a faint hue-rotate. Real dispersion splits light into colour
+        0.3         fringes; kept subtle because at UI scale it reads as a
+                    chromatic edge, not a rainbow.
+     lightAngle → the direction of the specular highlight. -45deg means light
+        -45°        from the upper-left, so the bright edge sits top-left and
+                    the shadow falls bottom-right.
+     lightIntensity → how bright that highlight is (0.8 = strong).
+     depth 70   → thickness. Drives the inset highlight's spread and the
+                  drop-shadow distance, which is what makes the pane read as a
+                  slab rather than a decal.
+     splay 0.3  → how far the edge highlight bleeds inward from the rim.
+
+   Never hand-write a blur or a rgba() on a component. Use `.glass`.
+   ========================================================================= */
+:root {
+  /* Figma GLASS, verbatim. Change these, not the component. */
+  --glass-radius: 10;
+  --glass-refraction: 0.8;
+  --glass-depth: 70;
+  --glass-light-angle: -45deg;
+  --glass-light-intensity: 0.8;
+  --glass-dispersion: 0.3;
+  --glass-frost: 0.1;
+  --glass-splay: 0.3;
+
+  /* Derived: what CSS actually consumes. */
+  --glass-blur: 20px; /* radius 10, sigma → px */
+  --glass-saturate: 180%; /* refraction 0.8 */
+  /* Glass RETURNS light — a blur alone averages the backdrop, so over dark
+     content the pane goes grey. Lifting brightness is what keeps it bright. */
+  --glass-brightness: 118%; /* lightIntensity 0.8 */
+  --glass-fill: 20%; /* frost 0.1 */
+  --glass-fill-raised: 40%; /* a pane stacked on a pane */
+  --glass-edge: 55%; /* lightIntensity 0.8 */
+  --glass-sheen-spread: 24px; /* depth 70 */
+  --glass-shadow-y: 8px; /* depth 70 */
+  --glass-shadow-blur: 32px;
+}
+
+/* NOT inside `@layer components`: Tailwind v4 tree-shakes layered classes it
+   cannot find in the source scan, and `.glass` only ever reaches an element via
+   `cn()`, so the scanner never sees the literal string and drops the whole rule.
+   Declaring these unlayered keeps them unconditionally. */
+.glass {
+  position: relative;
+  isolation: isolate;
+
+  /* -webkit- FIRST, standard LAST. Lightning CSS (Next's minifier) treats the
+     two as one declaration and keeps only the last it sees — with the standard
+     property first it was discarded and Chrome got nothing but the -webkit-
+     alias, so the blur silently never applied. Order matters; do not "tidy" it.
+
+     brightness() is the piece that was missing and the reason the bar read as a
+     grey slab over dark content: a blur alone AVERAGES what is behind it, so a
+     dark backdrop makes a dark pane. Real glass is lit — it always returns more
+     light than it receives. Lifting brightness before blurring is what keeps the
+     pane bright over black and stops it going muddy. */
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate))
+    brightness(var(--glass-brightness));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate))
+    brightness(var(--glass-brightness));
+
+  background-color: color-mix(
+    in srgb,
+    var(--surface) var(--glass-fill),
+    transparent
+  );
+  border: 1px solid color-mix(in srgb, var(--surface) 40%, transparent);
+
+  /* Edge highlight (lightAngle/-intensity) + inner sheen (depth/splay) + the
+     depth shadow. One stack, so the pane reads as a single object. */
+  box-shadow:
+    inset 0 1px 0 0
+      color-mix(in srgb, var(--surface) var(--glass-edge), transparent),
+    inset 0 12px var(--glass-sheen-spread) calc(var(--glass-sheen-spread) / -2)
+      color-mix(in srgb, var(--surface) 30%, transparent),
+    0 var(--glass-shadow-y) var(--glass-shadow-blur)
+      calc(var(--glass-shadow-y) * -1)
+      color-mix(in srgb, var(--neutral-950) 18%, transparent);
+}
+
+/* The specular sweep — `dispersion` + `lightAngle` as a real gradient rather
+   than a hue-rotate. hue-rotate() in a backdrop-filter tints EVERYTHING behind
+   the pane, which is not what dispersion is; dispersion is light splitting at
+   the EDGE. A gradient overlay puts it where it belongs and costs nothing.
+
+   Angled to `--glass-light-angle`, brightest at the lit corner, fading out
+   before the middle so it never washes the content the pane is carrying. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    calc(var(--glass-light-angle) + 90deg),
+    color-mix(in srgb, var(--surface) 45%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 8%, transparent) 35%,
+    transparent 60%
+  );
+}
+
+/* For a control sitting ON a glass bar — the VoiceButton, the active nav pill.
+   Figma fills these denser (40%) because two 20% panes stacked would collapse
+   legibility, which is the one hard rule about layering translucent materials. */
+.glass-raised {
+  /* -webkit- first, standard last — see the note on `.glass`. */
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.6))
+    saturate(calc(var(--glass-saturate) * 0.9));
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.6))
+    saturate(calc(var(--glass-saturate) * 0.9));
+  background-color: color-mix(
+    in srgb,
+    var(--surface) var(--glass-fill-raised),
+    transparent
+  );
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in srgb, var(--surface) 45%, transparent),
+    0 2px 8px -2px color-mix(in srgb, var(--neutral-950) 12%, transparent);
+}
+
+/* Unsupported → an opaque surface, never an unreadable wash. */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-raised {
+    background-color: var(--bg-elevated);
+  }
+}
+
+/* Translucency is a documented accessibility burden. Honour the OS setting:
+   keep the shape and depth, drop the see-through. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-raised {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: var(--bg-elevated);
+  }
+}
+
+/* ============================================================================
+   KEYFRAMES
+   Only for genuinely continuous motion — a loop that has no start or end state
+   to transition between. Everything discrete uses a CSS transition instead,
+   because transitions retarget smoothly when interrupted and keyframes restart
+   from zero.
+   ========================================================================= */
+
+/**
+ * The voice-recording meter. `animate-pulse` only fades opacity, which reads as
+ * a dimming row rather than a moving one — a recording indicator has to actually
+ * move to say "we are listening". Scales on the Y axis only, so it never
+ * triggers layout, and the transform-origin keeps each bar centred.
+ */
+@keyframes waveform {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/**
+ * The coach's typing dots. Each dot lifts and brightens in turn, which reads as
+ * a rhythm — the thing that says "a reply is coming". `animate-pulse` only fades
+ * opacity, so three staggered pulses read as a flicker instead.
+ */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
   }
 }
 

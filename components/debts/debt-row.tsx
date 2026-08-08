@@ -54,7 +54,7 @@ const STATUS: Record<
     icon: IconName
   }
 > = {
-  open: { label: "Open", scale: "neutral", icon: "tick-square" },
+  open: { label: "Open", scale: "neutral", icon: "tick-circle" },
   partial: { label: "Part paid", scale: "info", icon: "chart" },
   settled: { label: "Settled", scale: "success", icon: "tick-circle" },
   overdue: { label: "Overdue", scale: "danger", icon: "warning-2" },

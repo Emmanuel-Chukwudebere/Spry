@@ -3,17 +3,25 @@
  *
  *   State = Idle | Focus | Typing | Recording | Sending | Disabled
  *
- * Per the Figma CSS: a translucent glass pill — `bg-elevated` at 20%, 8px
- * padding, 8px gap, radius 999 — matching BottomNav, because the two ship as one
- * floating unit.
+ * Per the Figma CSS: a liquid-glass pill — Figma's `GLASS` effect (radius 10)
+ * over a 20% fill, 8px padding, 8px gap, radius 999 — the same material as
+ * BottomNav, because the two ship as one floating unit. See `.glass` in
+ * globals.css; a plain `backdrop-blur` is not the same thing.
  *
  *   Idle       ghost attach · placeholder in `text-faint` · VoiceButton
  *              (`bg-elevated` @40%) · send
  *   Focus      same, value in `text`
  *   Typing     radius 999 -> 16 and the bar grows to 94px as the textarea wraps.
  *              The pill only stops being a pill once there is real content.
- *   Recording  the voice control is REPLACED by a gradient waveform
- *              (blue/500 -> blue/300, 6px bars at radius 100)
+ *   Recording  56px tall — the SAME height as Idle, never shorter.
+ *              The attach control is NOT swapped for a different glyph: it is
+ *              the same `twotone/add` ROTATED -45°, so the plus turns into an ×
+ *              (`transform: rotate(-45deg)` in the Figma CSS). Rotating rather
+ *              than swapping means the mark visibly pivots from "add" to
+ *              "cancel", which reads as one control changing job rather than two
+ *              controls trading places.
+ *              The waveform replaces the text (`Value` goes `display: none`),
+ *              the voice control becomes stop, and send stays.
  *   Sending    unchanged layout, send at opacity 0.6
  *   Disabled   unchanged layout at reduced opacity
  *
@@ -43,6 +51,7 @@ import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
 import { IconButton } from "@/components/ui/icon-button"
 import { VoiceButton } from "@/components/chat/voice-button"
+import { Waveform } from "@/components/chat/waveform"
 
 export type ComposerState =
   | "idle"
@@ -64,13 +73,12 @@ export type ComposerProps = {
   onAttach?: () => void
   onVoiceStart?: () => void
   onVoiceStop?: () => void
+  /** Discards the in-progress recording. Distinct from stopping it. */
+  onVoiceCancel?: () => void
   /** Max rows before the textarea scrolls instead of growing. */
   maxRows?: number
   className?: string
 }
-
-/** Figma's recording waveform: 6px bars, radius 100, ascending then mirrored. */
-const WAVE_HEIGHTS = [4, 8, 16, 24, 28, 24, 16, 8, 4, 8, 16, 24, 16, 8, 4]
 
 function Composer({
   value,
@@ -83,6 +91,7 @@ function Composer({
   onAttach,
   onVoiceStart,
   onVoiceStop,
+  onVoiceCancel,
   maxRows = 6,
   className,
 }: ComposerProps) {
@@ -121,8 +130,7 @@ function Composer({
         if (canSend) onSubmit()
       }}
       className={cn(
-        "flex items-center gap-2 p-2",
-        "bg-bg-elevated/20 supports-backdrop-filter:backdrop-blur-xl",
+        "glass flex items-center gap-2 p-2",
         // Radius relaxes from a pill to a rounded box once the draft wraps.
         "transition-[border-radius,opacity] duration-(--duration-base) ease-out",
         hasDraft ? "items-end rounded-2xl" : "rounded-full",
@@ -135,34 +143,25 @@ function Composer({
           type="button"
           variant="ghost"
           size="md"
-          label="Attach a photo or receipt"
-          onClick={onAttach}
-          disabled={disabled || sending || recording}
+          label={recording ? "Cancel recording" : "Attach a photo or receipt"}
+          onClick={recording ? onVoiceCancel : onAttach}
+          disabled={disabled || sending}
         >
-          <Icon name="add" className="size-5" />
+          {/* One glyph, two jobs: the plus PIVOTS -45° into an ×, per Figma. */}
+          <Icon
+            name="add"
+            className={cn(
+              "size-5 transition-transform duration-(--duration-base) ease-out",
+              recording && "-rotate-45",
+            )}
+          />
         </IconButton>
       )}
 
       {recording ? (
         // The waveform takes the text's place while the mic is hot — there is
-        // nothing to read, and it makes the live state unmistakable.
-        <div
-          aria-hidden
-          className="flex min-w-0 flex-1 items-center justify-center gap-0.5"
-        >
-          {WAVE_HEIGHTS.map((height, index) => (
-            <span
-              key={index}
-              className="w-1.5 shrink-0 rounded-full motion-safe:animate-pulse"
-              style={{
-                height: `${height}px`,
-                backgroundImage:
-                  "linear-gradient(350deg, var(--blue-500) 35.74%, var(--blue-300) 64.26%)",
-                animationDelay: `${index * 60}ms`,
-              }}
-            />
-          ))}
-        </div>
+        // nothing to read, and a moving meter is what says "we are listening".
+        <Waveform mode="recording" variant="recording" />
       ) : (
         <textarea
           ref={textareaRef}
@@ -178,7 +177,12 @@ function Composer({
             "min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-1 py-2",
             "text-body-lg outline-none placeholder:text-text-faint",
             "disabled:cursor-not-allowed",
-            hasDraft ? "text-text" : "text-text-faint",
+            // A long placeholder wraps a rows=1 textarea, making the bar three
+            // lines tall before the user has typed anything. Keep it on one line
+            // until there IS a draft, then allow the auto-grow to take over.
+            hasDraft
+              ? "text-text whitespace-pre-wrap"
+              : "overflow-hidden text-nowrap text-text-faint",
           )}
         />
       )}
@@ -216,12 +220,18 @@ function Composer({
           "disabled:opacity-40",
         )}
       >
-        {/* twotone at rest, BULK once there's something to send. */}
-        <Icon
-          name="send-2"
-          weight={canSend ? "bulk" : "twotone"}
-          className={cn("size-5", sending && "motion-safe:animate-pulse")}
-        />
+        {/* In flight, the glyph becomes a real spinner — a pulsing send arrow
+            reads as a rendering glitch, not as progress. */}
+        {sending ? (
+          <Icon name="refresh" className="size-5 motion-safe:animate-spin" />
+        ) : (
+          // twotone at rest, BULK once there's something to send.
+          <Icon
+            name="send-2"
+            weight={canSend ? "bulk" : "twotone"}
+            className="size-5"
+          />
+        )}
       </IconButton>
     </form>
   )

@@ -27,6 +27,7 @@ import {
   Add,
   AddCircle,
   ArrowDown,
+  ArrowDown2,
   ArrowLeft,
   ArrowRight,
   Calendar,
@@ -78,6 +79,10 @@ export const ICONS = {
   add: Add,
   "add-circle": AddCircle,
   "arrow-down": ArrowDown,
+  // The CHEVRON, distinct from `arrow-down`'s straight shaft-and-head. A select
+  // or accordion wants a chevron: an arrow points somewhere, a chevron means
+  // "there is more this way", which is what a disclosure control is saying.
+  "arrow-down-2": ArrowDown2,
   "arrow-left": ArrowLeft,
   "arrow-right": ArrowRight,
   calendar: Calendar,

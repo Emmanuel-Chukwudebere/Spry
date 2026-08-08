@@ -42,8 +42,9 @@ const contentVariants = cva("flex h-full flex-col items-start gap-2 p-4", {
     variant: {
       flat: "bg-surface",
       elevated: "bg-surface",
-      glass:
-        "bg-surface/70 supports-backdrop-filter:bg-surface/55 supports-backdrop-filter:backdrop-blur-xl",
+      // The same liquid-glass material as BottomNav and the Composer, so a
+      // glass card reads as the same substance rather than a similar-looking one.
+      glass: "glass",
     },
   },
   defaultVariants: {

@@ -10,7 +10,7 @@
  *   Track   8px at radius 4, `border`, with the fill tinted per state
  *   Badge   a real Badge(Subtle) WITH an icon, labelled in words
  *
- *   Under  fill `accent`        Badge Success  "Under budget"  tick-square
+ *   Under  fill `accent`        Badge Success  "Under budget"  tick-circle
  *   Near   fill `warning-fill`  Badge Warning  "Nearly spent"  warning-2
  *   Over   fill `danger-fill`   Badge Danger   "Over budget"   close-circle
  *
@@ -45,7 +45,7 @@ const BADGE: Record<
   BudgetState,
   { label: string; scale: "success" | "warning" | "danger"; icon: IconName }
 > = {
-  under: { label: "Under budget", scale: "success", icon: "tick-square" },
+  under: { label: "Under budget", scale: "success", icon: "tick-circle" },
   near: { label: "Nearly spent", scale: "warning", icon: "warning-2" },
   over: { label: "Over budget", scale: "danger", icon: "close-circle" },
 }

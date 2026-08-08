@@ -2,17 +2,22 @@
  * AmountText — Figma: `AmountText` (COMPONENT_SET, 9 variants)
  *
  *   Direction = In | Out | Neutral
- *   Size      = Small | Medium | Large(hero)
+ *   Size      = Small | Medium | Large
  *
  * ── THE MONEY RULE ────────────────────────────────────────────────────────────
- * Direction is signalled by THREE redundant cues: the sign (+/−), the weight
- * (In is semibold), and an icon (arrow in/out). Colour is NOT one of them — the
- * numerals stay `text`, always.
+ * Direction is signalled by the ICON — its glyph (money-recive / money-send) and
+ * its colour — plus the weight of the figure. The NUMERALS themselves never
+ * change colour: they stay `text` in every variant.
  *
- * Why: red/green is invisible to the ~8% of men with deuteranopia, carries the
- * opposite meaning in several of the markets Spry targets, and reads as
- * alarmist on a screen a user checks daily. A subtle `success-text` tint is
- * permitted as reinforcement, never as the sole cue — hence `tint` defaults off.
+ * There is no +/− sign character. Two reasons it was removed: a "+" and a "−"
+ * are one pixel of difference at 13px and the commonest confusion in a
+ * transaction list, and the minus sign competes with the currency symbol
+ * immediately after it ("− ₦12,400" reads as punctuation soup). The arrow is
+ * unambiguous at a glance and survives translation.
+ *
+ * Colour lives on the icon, not the number, which is what keeps the amount
+ * legible in greyscale: the glyph still points the right way. Never move the
+ * tint onto the figure.
  * ─────────────────────────────────────────────────────────────────────────────
  *
  * `amount` arrives pre-formatted (the caller owns locale + minor units).
@@ -29,15 +34,8 @@ export type AmountTextProps = {
   currency?: string
   direction?: AmountDirection
   size?: "sm" | "md" | "lg"
-  /** Render the +/− sign. On by default — it is a load-bearing cue. */
-  showSign?: boolean
-  /** Render the direction arrow. On by default — also load-bearing. */
+  /** Render the direction arrow. On by default — it is the load-bearing cue. */
   showIcon?: boolean
-  /**
-   * Opt in to a subtle status tint as REINFORCEMENT. Never enable this as a
-   * substitute for the sign and icon.
-   */
-  tint?: boolean
   className?: string
 }
 
@@ -47,7 +45,7 @@ export type AmountTextProps = {
  *   Medium  Mobile/Amount/Base  · 16px icon · 4px gap
  *   Large   Mobile/Amount/Large · 20px icon · 6px gap
  *
- * Note `Large` is Amount/LARGE, not Amount/Hero — the hero style belongs to
+ * `Large` is Amount/LARGE, not Amount/Hero — the hero style belongs to
  * BalanceHero, which reaches for it explicitly.
  */
 const SIZE_STYLE: Record<NonNullable<AmountTextProps["size"]>, string> = {
@@ -62,10 +60,20 @@ const ICON_SIZE: Record<NonNullable<AmountTextProps["size"]>, string> = {
   lg: "size-5",
 }
 
-const SIGN: Record<AmountDirection, string> = {
-  in: "+",
-  out: "−", // U+2212 MINUS SIGN — aligns with digits, unlike a hyphen.
-  neutral: "",
+/** The Figma glyphs: money-recive for In, money-send for Out. */
+const DIRECTION_ICON: Record<Exclude<AmountDirection, "neutral">, IconName> = {
+  in: "money-recive",
+  out: "money-send",
+}
+
+/**
+ * Colour sits HERE and only here. `success-text` for inbound, `text-muted` for
+ * outbound — outbound is deliberately not red: money leaving is the normal case,
+ * and painting every expense as an alert is what makes a finance app stressful.
+ */
+const ICON_TONE: Record<Exclude<AmountDirection, "neutral">, string> = {
+  in: "text-success-text",
+  out: "text-text-muted",
 }
 
 /** Spoken direction, so the cue survives when the icon is decorative. */
@@ -75,22 +83,16 @@ const SR_LABEL: Record<AmountDirection, string> = {
   neutral: "",
 }
 
-/** The Figma glyphs: money-recive for In, money-send for Out. */
-const DIRECTION_ICON: Record<Exclude<AmountDirection, "neutral">, IconName> = {
-  in: "money-recive",
-  out: "money-send",
-}
-
 function AmountText({
   amount,
   currency,
   direction = "neutral",
   size = "md",
-  showSign = true,
   showIcon = true,
-  tint = false,
   className,
 }: AmountTextProps) {
+  const directional = direction !== "neutral"
+
   return (
     <span
       data-slot="amount-text"
@@ -102,26 +104,24 @@ function AmountText({
         SIZE_STYLE[size],
         // In reads heavier than Out — weight is a direction cue.
         direction === "in" && "font-semibold",
-        // Numerals stay `text` in every Figma variant. A tint is opt-in
-        // reinforcement only, never the signal.
-        tint && direction === "in" ? "text-success-text" : "text-text",
+        // The numerals are always ink. The colour is on the icon.
+        "text-text",
         className,
       )}
     >
-      {showIcon && direction !== "neutral" && (
+      {showIcon && directional && (
         <Icon
           name={DIRECTION_ICON[direction]}
-          className={cn("shrink-0", ICON_SIZE[size])}
+          className={cn(
+            "shrink-0",
+            ICON_SIZE[size],
+            ICON_TONE[direction],
+          )}
         />
       )}
-      {direction !== "neutral" && (
-        <span className="sr-only">{SR_LABEL[direction]}</span>
-      )}
-      {showSign && direction !== "neutral" && (
-        <span aria-hidden>{SIGN[direction]}</span>
-      )}
+      {directional && <span className="sr-only">{SR_LABEL[direction]}</span>}
       {currency && (
-        <span className="text-text-muted font-normal">{currency}</span>
+        <span className="font-normal text-text-muted">{currency}</span>
       )}
       <span>{amount}</span>
     </span>
