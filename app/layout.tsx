@@ -10,6 +10,9 @@
 import type { Metadata, Viewport } from "next"
 import { Plus_Jakarta_Sans, Syne } from "next/font/google"
 
+// Shared with app/opengraph-image.tsx, so the <title> and the text baked into
+// the share card cannot drift apart. See app/metadata-copy.ts.
+import { PITCH, SOCIAL_PITCH, TAGLINE } from "./metadata-copy"
 import "./globals.css"
 
 const jakarta = Plus_Jakarta_Sans({
@@ -36,16 +39,6 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 }
-
-/**
- * The one-line pitch, per docs/Brand-Language.md §2: lead with the MECHANISM
- * (you never log anything) and the OUTCOME (you keep more), not with a mood.
- * "A calmer way to see your money" described a feeling and could belong to any
- * finance app; this says what Spry does that others don't.
- */
-const TAGLINE = "Your money, finally making sense"
-const PITCH =
-  "Forward a bank alert, snap a receipt, or just say it — Spry sorts it and coaches you to keep more of what you earn. No spreadsheets, no logging."
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
@@ -74,21 +67,27 @@ export const metadata: Metadata = {
    * near-black mark — which then disappeared on a dark tab strip. Theme
    * awareness belongs INSIDE the SVG, which is where it now lives.
    */
+  /**
+   * No `images` key on either of these. `app/opengraph-image.tsx` is an App Router
+   * file convention: Next generates the 1200×630 card, injects both `og:image` and
+   * `twitter:image` (with their width, height, type and alt), and gives it a
+   * content-hashed URL so a redeploy busts the scrapers' caches. Listing an image
+   * here as well would override that with a second, unhashed tag.
+   */
   openGraph: {
     title: `Spry — ${TAGLINE}`,
-    description:
-      "Snap it, say it, or forward your bank alert. Spry sorts your money and shows you what you actually kept. Join the waitlist.",
+    description: SOCIAL_PITCH,
     url: appUrl,
     siteName: "Spry",
     locale: "en_US",
     type: "website",
   },
   twitter: {
+    // The card the generated 1200×630 image is sized for.
     card: "summary_large_image",
     title: `Spry — ${TAGLINE}`,
-    description:
-      "Snap it, say it, or forward your bank alert. Spry does the rest — and shows you what you kept.",
-    creator: "@spryapp",
+    description: SOCIAL_PITCH,
+    creator: "@spryhq",
   },
   robots: {
     index: true,
