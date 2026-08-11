@@ -18,7 +18,7 @@
  *
  * Run: node scripts/build-brand-rasters.mjs
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
@@ -157,3 +157,53 @@ ${bare.replace('fill="#090C10"', 'class="mark"')}
 `
 writeFileSync(p('app/icon.svg'), themedSvg)
 console.log('icon.svg: theme-aware')
+
+// ---------------------------------------------------------------------------
+// 4. PWA install icons — public/icons/*.png
+// ---------------------------------------------------------------------------
+
+/**
+ * The manifest needs raster icons at 192 and 512; Chrome will refuse to treat the
+ * app as installable without them, which is why the landing page's "Install app"
+ * CTA currently has nothing to install.
+ *
+ * TWO VARIANTS PER SIZE, and the difference matters:
+ *
+ *   `any`       the plated square, used as-is. Same art as the favicon.
+ *   `maskable`  the same mark inside a much larger safe area.
+ *
+ * Android crops a maskable icon to whatever shape the launcher uses — circle,
+ * squircle, teardrop, rounded square — and it guarantees only the middle ~80% of
+ * the canvas (a circle of diameter 0.8 × side) survives. Handing it the `any`
+ * icon means the mark's edges get shaved off on a circular launcher. So the
+ * maskable variant re-renders with much heavier padding rather than resizing the
+ * finished PNG: padding added around an existing raster would scale the mark's
+ * own pixels, whereas re-rendering from the SVG keeps it sharp at every size.
+ */
+const MASKABLE_PAD = 0.32 // vs PAD 0.18 for `any` — clears Android's safe zone
+
+function maskableSvg() {
+  const side = Math.max(ART.w, ART.h) / (1 - MASKABLE_PAD * 2)
+  const cx = ART.x + ART.w / 2
+  const cy = ART.y + ART.h / 2
+  const box = `${cx - side / 2} ${cy - side / 2} ${side} ${side}`
+  const [x, y, w, h] = box.split(' ')
+
+  // Reuse the white-on-near-black art from the plated variant.
+  return `<svg viewBox="${box}" xmlns="http://www.w3.org/2000/svg">
+<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PLATE}"/>
+${paths}
+</svg>`
+}
+
+const maskableMarkup = maskableSvg()
+mkdirSync(p('public/icons'), { recursive: true })
+
+for (const size of [192, 512]) {
+  writeFileSync(p(`public/icons/icon-${size}.png`), await platedPng(size))
+  writeFileSync(
+    p(`public/icons/maskable-${size}.png`),
+    await sharp(Buffer.from(maskableMarkup)).resize(size, size).png().toBuffer(),
+  )
+  console.log(`icons: icon-${size}.png + maskable-${size}.png`)
+}

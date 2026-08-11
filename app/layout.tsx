@@ -12,6 +12,8 @@ import { Plus_Jakarta_Sans, Syne } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
+import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar"
+
 // Shared with app/opengraph-image.tsx, so the <title> and the text baked into
 // the share card cannot drift apart. See app/metadata-copy.ts.
 import { PITCH, SOCIAL_PITCH, TAGLINE } from "./metadata-copy"
@@ -173,6 +175,12 @@ export default function RootLayout({
         */}
         <Analytics />
         <SpeedInsights />
+        {/* Renders nothing. Registers public/sw.js, which is what makes the
+            landing page's "Install app" button real — Chrome fires
+            `beforeinstallprompt` only when a manifest AND a fetch-handling
+            service worker are both present. Mounted at the root, not in the app
+            shell, because the install button lives on the MARKETING page. */}
+        <ServiceWorkerRegistrar />
       </body>
     </html>
   )
