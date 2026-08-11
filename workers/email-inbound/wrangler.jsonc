@@ -1,0 +1,40 @@
+/**
+ * Cloudflare config for the inbound email Worker.
+ *
+ * Deploy:  cd workers/email-inbound && npm install && npx wrangler deploy
+ * Secret:  npx wrangler secret put INBOUND_SECRET     (never in this file)
+ *
+ * After deploying, bind it in the dashboard:
+ *   Email → Email Routing → Routing rules → Custom address
+ *   `u-*@in.usespry.xyz`  →  Send to a Worker  →  spry-email-inbound
+ *
+ * NOTE ON THE ROUTING RULE: match the alias PREFIX, not a catch-all. The apex's
+ * catch-all is currently `drop`, and `hello@usespry.xyz` forwards to a mailbox —
+ * neither must change. A prefix rule on the subdomain leaves both intact.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spry-email-inbound",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+
+  /**
+   * `nodejs_compat` is required by postal-mime, which reaches for Node's Buffer
+   * and stream shims while decoding MIME transfer encodings.
+   */
+  "compatibility_flags": ["nodejs_compat"],
+
+  "observability": {
+    // Structured logs, so a failed delivery is greppable via the observability
+    // MCP rather than lost. Email Workers have no request log otherwise.
+    "enabled": true
+  },
+
+  "vars": {
+    // Non-secret config. The app URL is the CANONICAL host: usespry.xyz answers a
+    // 308 to www, and posting a JSON body through a cross-host redirect is a good
+    // way to lose the body.
+    "APP_URL": "https://www.usespry.xyz",
+    "INBOUND_DOMAIN": "in.usespry.xyz"
+  }
+}

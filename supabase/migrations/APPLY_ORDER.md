@@ -70,3 +70,23 @@ benign vector WARN).
 Applied to fkxqkfsfewukknkgkiiy on 2026-08-11 via apply_migration (name: referral_attribution).
 Verified: both columns present and nullable, both partial indexes created, profiles RLS still
 enabled. Security advisor unchanged - still the single benign extension_in_public/vector WARN.
+
+15. **tx_source enum value (NON-transactional, via execute_sql, NOT apply_migration):**
+    `alter type tx_source add value if not exists 'email';`
+    (Same constraint as steps 3 and 9 — ALTER TYPE ADD VALUE cannot run in a txn. Do NOT
+    wrap in a DO/exception block; that swallows the txn error and leaves the enum silently
+    unextended.)
+16. 0012_email_capture.sql — apply_migration (the enum line above is already applied in
+    step 15; the file documents it as a trailing comment and does NOT re-run it in a txn).
+    Adds profiles.inbox_alias (+ unique partial index and a shape CHECK requiring
+    `^u-[a-f0-9]{12,}$`) and inbox_alias_rotated_at; the inbox_senders allowlist table
+    (owner-only RLS, full CRUD, status pending|trusted|blocked); and on raw_captures:
+    status (processed|held_pending_sender|locked|failed), message_id (unique PER USER — the
+    webhook idempotency key), from_email, attachment_count, plus a partial index on
+    non-processed rows for the "is that you?" review queue.
+Applied to fkxqkfsfewukknkgkiiy on 2026-08-11 (step 15 then 16).
+Verified: 2 profile cols, 4 raw_captures cols, inbox_senders present with RLS enabled and
+1 owner policy, tx_source now ends in 'email'. Also probed the alias CHECK inside a
+rolled-back DO block — it correctly refused a weak alias ('u-1'), so the constraint is
+effective rather than merely declared. Security advisor unchanged (single benign
+extension_in_public/vector WARN).

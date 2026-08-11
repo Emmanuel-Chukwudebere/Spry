@@ -30,3 +30,9 @@ next-env.d.ts
 
 .vercel
 .env*.local
+
+# Cloudflare Worker local state
+.wrangler/
+# Local Worker secrets — MUST never be committed (holds INBOUND_SECRET in dev)
+.dev.vars
+.dev.vars.*

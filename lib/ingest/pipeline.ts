@@ -72,6 +72,11 @@ export type IngestChannel =
   | 'whatsapp'
   | 'manual'
   | 'nl'
+  // Forwarded bank mail, via the Cloudflare Email Worker → /api/ingest/email.
+  // Routed to extractText below alongside sms/whatsapp: by the time it reaches the
+  // pipeline it IS text, and the bank's own wording is what the SMS-decoding prompt
+  // is tuned for — a forwarded alert and an SMS alert say the same thing.
+  | 'email'
 
 /** A raw, un-extracted capture from one of the ingestion channels. */
 export interface RawCapture {
@@ -278,6 +283,10 @@ export async function ingest(
       break
     case 'sms':
     case 'whatsapp':
+    // Forwarded bank mail is text by the time it arrives here, and it carries the
+    // bank's own wording — which is exactly what the SMS-decoding prompt is tuned
+    // for. A forwarded alert and an SMS alert say the same thing.
+    case 'email':
     case 'manual':
     case 'nl':
       if (raw.rawText === undefined) {
