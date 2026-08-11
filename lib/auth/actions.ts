@@ -69,9 +69,14 @@ function normalizeEmail(value: string): string {
 
 /** Where Supabase sends the user after they click a confirmation link. */
 function callbackUrl(next?: string): string {
+  // `www` is the canonical host — the apex answers 308 → www. An emailed
+  // confirmation link that redirects mid-flight is the kind of thing that works in
+  // testing and fails for one mail client.
   const base =
     process.env.NEXT_PUBLIC_APP_URL ??
-    (process.env.NODE_ENV === 'production' ? 'https://usespry.xyz' : 'http://localhost:3000')
+    (process.env.NODE_ENV === 'production'
+      ? 'https://www.usespry.xyz'
+      : 'http://localhost:3000')
   const url = new URL('/auth/callback', base)
   // Only a relative path is ever forwarded; the callback validates it again.
   if (next && next.startsWith('/') && !next.startsWith('//')) {

@@ -33,7 +33,26 @@ const syne = Syne({
   display: "swap",
 })
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://usespry.xyz"
+/**
+ * The site's canonical origin — and it must be the host that answers 200, not the
+ * one that redirects.
+ *
+ * Measured 2026-08-11: `https://usespry.xyz/` returns **308 → www.usespry.xyz**
+ * (the redirect is Cloudflare's, ahead of Vercel). Every absolute URL Next builds
+ * from `metadataBase` therefore pointed at a redirect, including `og:image`.
+ *
+ * That matters because social scrapers are stricter than browsers: several fetch
+ * `og:image` WITHOUT following redirects, so a 308 reads as "no image" and the
+ * card renders bare. The `canonical` link had the same problem — telling Google
+ * the preferred URL is one that immediately redirects elsewhere is a mixed signal
+ * about which host to index.
+ *
+ * So `www` is the canonical host here, chosen because it is the one already
+ * serving 200. If the redirect is ever reversed at the DNS/Cloudflare level, this
+ * constant is the single line to change — and `NEXT_PUBLIC_APP_URL` overrides it
+ * per environment, which is what preview deploys use.
+ */
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.usespry.xyz"
 
 export const viewport: Viewport = {
   themeColor: [

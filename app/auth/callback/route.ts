@@ -55,9 +55,12 @@ export async function GET(request: Request): Promise<Response> {
    * Built from our own config, never from the request. Falls back to the request
    * origin only in local dev, where NEXT_PUBLIC_APP_URL may be unset.
    */
+  // `www`, not the apex: usespry.xyz answers 308 → www.usespry.xyz, and bouncing an
+  // auth redirect through a cross-host 308 risks the session cookie not being
+  // carried on the hop.
   const base =
     process.env.NEXT_PUBLIC_APP_URL ??
-    (process.env.NODE_ENV === 'production' ? 'https://usespry.xyz' : url.origin)
+    (process.env.NODE_ENV === 'production' ? 'https://www.usespry.xyz' : url.origin)
 
   const redirect = (path: string) => NextResponse.redirect(new URL(path, base))
 

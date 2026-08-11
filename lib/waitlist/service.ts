@@ -109,10 +109,14 @@ export function confirmationEmail(appUrl?: string): {
   text: string
   preheader: string
 } {
+  // `www`, the host that answers 200 — the apex 308-redirects to it. This URL is
+  // the src of the logo IMAGE in the email, and mail clients are the least
+  // forgiving redirect followers of all: several refuse to load a remote image
+  // that redirects, which would leave the confirmation with a broken logo.
   const baseUrl = (
     appUrl ||
     process.env.NEXT_PUBLIC_APP_URL ||
-    'https://usespry.xyz'
+    'https://www.usespry.xyz'
   ).replace(/\/$/, '')
   const logoUrl = `${baseUrl}/brand/spry-wordmark-light.png`
 
