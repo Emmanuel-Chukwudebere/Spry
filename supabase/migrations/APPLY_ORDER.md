@@ -57,3 +57,16 @@ Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. Security advisor now shows a SING
     (user_id,status,due_date) index for the reminder sweep.
 Applied to fkxqkfsfewukknkgkiiy on 2026-07-08. debts RLS-enabled; advisor unchanged (still the single
 benign vector WARN).
+
+14. 0011_referral_attribution.sql — apply_migration (fully transactional; two nullable columns
+    + two partial indexes, no ALTER TYPE). Adds profiles.referral_source (text, growth channel
+    from ?ref=) and profiles.referred_by (uuid, the referring user). NO new RLS policies needed:
+    both live on profiles, which already has RLS + the "own profile" owner policy from 0001.
+    NO FK on referred_by — a referral is a historical fact that must survive the referrer
+    deleting their account, and a cascade would delete other people's rows. Both columns are
+    nullable with NO default, deliberately: attribution is usually unknown, and defaulting to
+    'direct' would launder "we don't know" into a fact.
+    This is ATTRIBUTION ONLY, not a referral programme — no codes, rewards or fraud rules.
+Applied to fkxqkfsfewukknkgkiiy on 2026-08-11 via apply_migration (name: referral_attribution).
+Verified: both columns present and nullable, both partial indexes created, profiles RLS still
+enabled. Security advisor unchanged - still the single benign extension_in_public/vector WARN.
