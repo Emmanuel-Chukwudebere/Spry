@@ -65,38 +65,72 @@ in.usespry.xyz.  — no MX (free)
 ```
 
 So the apex is already committed to **Cloudflare Email Routing**, which is what
-serves `hello@usespry.xyz`. That answers the question directly:
+serves `hello@usespry.xyz`.
 
-> **Use a subdomain — `in.usespry.xyz` — and point its MX at Resend. Do not touch
-> the apex.**
+#### What I tried, and what the Resend plan actually allows
 
-A domain has **one** MX set. Repointing the apex at Resend would take
-`hello@usespry.xyz` down with it, and mixing providers on one apex is not
-possible. A subdomain gets its own independent MX record, so:
-
-- `usespry.xyz` → Cloudflare → human mail (`hello@`, `support@`) keeps working.
-- `in.usespry.xyz` → Resend → machine mail (the per-user aliases) with a webhook.
-- Sending stays on the apex (`Spry <hello@usespry.xyz>`), already verified, so
-  the confirmation email is untouched.
-
-There is a real alternative worth naming, since Cloudflare is already there:
-**Cloudflare Email Routing can forward to a Worker**, which could POST to our API.
-I am recommending Resend anyway, for three reasons that matter at this scale:
-Resend gives us **attachment retrieval** as a first-class API (statements are
-attachments — see §1.4), it is the provider we already authenticate with and
-already pay for, and Email Routing's Worker path adds a second runtime to operate
-and debug. If attachment handling on Resend ever disappoints, the Worker is the
-fallback and the subdomain split makes swapping providers a DNS change rather than
-a migration.
-
-**Records to add (Cloudflare DNS, subdomain only):**
+I attempted to add `in.usespry.xyz` to the Spry Resend account. It was refused:
 
 ```
-in.usespry.xyz.   MX    10  <resend inbound host>     ; from Resend's dashboard
-in.usespry.xyz.   TXT       "v=spf1 include:… ~all"   ; if Resend asks for it
+POST /domains {"name":"in.usespry.xyz"}
+  -> 403 {"message":"Your plan includes 1 domain. Upgrade to add more."}
 ```
 
-Set the MX record's proxy status to **DNS only** — Cloudflare cannot proxy MX.
+So the subdomain split is **not available on the current plan**. I then tested
+whether receiving could be enabled on the one domain the plan does allow, and it
+can — but the record it demands is disqualifying:
+
+```
+PATCH /domains/<id> {"capabilities":{"receiving":"enabled"}}  -> 200
+
+  Receiving  MX  name:""  ->  inbound-smtp.us-east-1.amazonaws.com  priority 10
+                  ↑ empty name = the APEX
+```
+
+Resend wants the MX on **`usespry.xyz` itself**. Adding it would replace the three
+Cloudflare MX records and **take `hello@usespry.xyz` down** — the sender the
+waitlist confirmation uses. Enabling it also flipped the domain's status from
+`verified` to `partially_verified`, because a pending record we will never add sits
+against it.
+
+**I reverted it.** The domain is back to `verified` /
+`{"sending":"enabled","receiving":"disabled"}`, and I smoke-tested production
+afterwards — `POST https://usespry.xyz/api/waitlist` → `200 {"ok":true}` — so the
+live waitlist is unaffected. Worth recording that the toggle is destructive to
+sending status, in case anyone flips it in the dashboard later.
+
+#### Therefore: Cloudflare Email Routing → Worker
+
+The recommendation inverts. Not because Resend is worse in the abstract — its
+attachment API is genuinely nicer — but because the only Resend-shaped option on
+this plan is one that breaks outbound mail:
+
+> **Route `in.usespry.xyz` (or a catch-all on the apex) through Cloudflare Email
+> Routing to a Worker, which POSTs to `/api/ingest/email`.**
+
+- Cloudflare Email Routing is **already on the apex** and already working, so
+  there is nothing to buy and no MX change that risks `hello@`.
+- It supports **catch-all** and **per-address** rules, which is exactly what a
+  per-user alias scheme needs.
+- Email Workers receive the full raw message (`ForwardableEmailMessage`), so
+  attachments are reachable — we parse MIME ourselves rather than getting a
+  pre-parsed payload. More work than Resend's webhook, and the honest cost of this
+  route.
+- Sending stays on Resend and on the apex, untouched.
+
+The two other options, named so the choice is on the record: **upgrade Resend**
+(then a subdomain works as originally planned, and the parsing is easier), or
+**keep the apex on Cloudflare for `hello@` and put a *different* domain on
+Resend inbound**. Both cost money for something Cloudflare does for free here.
+
+**Records to add — none for MX.** Email Routing is configured in the Cloudflare
+dashboard (Email → Email Routing → Routing rules), not via DNS records we author.
+A destination Worker is bound there. If we choose the subdomain form,
+`in.usespry.xyz` needs Email Routing enabled on it separately.
+
+**New requirement this creates:** a Cloudflare API token and a `wrangler` deploy
+target, since the Worker is a second deployable. `wrangler` 4.120 is available via
+`npx`; there is no `CLOUDFLARE_*` credential in `.env.local` yet.
 
 ### 1.2 The address: a per-user secret alias
 
@@ -172,12 +206,14 @@ Flow:
 The user's own signup email is seeded as `trusted` at alias-generation time, so the
 common path has no friction at all.
 
-**Additionally, check the auth results Resend gives us.** If the inbound message
-fails SPF/DKIM/DMARC for its claimed sending domain, treat it as `pending`
-regardless of allowlist status. A forwarded bank mail legitimately breaks SPF
-(the forwarder is not the bank), which is precisely why this gates review rather
-than rejecting outright — see `resend:agent-email-inbox`, whose whole subject is
-untrusted email triggering actions.
+**Additionally, check the message's own auth results.** Cloudflare Email Routing
+runs SPF/DKIM/DMARC before the Worker sees the message and exposes the outcome in
+the headers (`Authentication-Results`). If a message fails for its claimed sending
+domain, treat it as `pending` regardless of allowlist status. Note that a
+*forwarded* bank mail legitimately breaks SPF — the forwarder is not the bank —
+which is exactly why this gates **review** rather than rejecting outright. The
+`resend:agent-email-inbox` skill is still the right reference here; its subject is
+untrusted email triggering actions, which is provider-independent.
 
 ### 1.4 Locked PDFs — and why the copy says "mail", not "statement"
 
@@ -195,28 +231,50 @@ Per `Brand-Language.md` §5 (never over-promise coverage): "mail" is honest abou
 accepting anything, sets no expectation that a locked statement will just work,
 and the easy case — an alert — succeeds immediately and teaches the habit.
 
-**Handling the lock.** A password-protected PDF cannot be parsed without the
-password. There is no way around that, and pretending otherwise would mean
-silently dropping the user's data. The honest design is a **first-class state**:
+**Handling the lock — Spry NEVER asks for the password.**
 
-1. Detect encryption on receipt (a PDF's encryption dictionary is readable without
-   the password — we can tell it is locked, and tell *which* file, without
-   decrypting anything).
-2. Store the attachment in Supabase Storage, `raw_captures` row written with
-   `status = 'locked'`. **Nothing is lost while we wait.**
-3. Ask in chat, naming the file: *"That statement's locked. What's the password?
-   Usually your date of birth or the last 4 of your account."* — the hint matters,
-   because most users do not know their own bank's convention.
-4. Decrypt in memory, extract, then **discard the password**. Do not store it by
-   default: a stored statement password is a credential, and Nigerian banks
-   commonly derive it from DOB or account digits, so it is a credential that
-   unlocks more than one document.
-5. Offer "remember this for future statements" as an **explicit, opt-in** choice.
-   If accepted, store it in Supabase Vault / an encrypted column — never
-   plaintext, never in `raw_captures`.
+An earlier draft of this doc proposed asking the user for the statement password in
+chat (with a hint: "usually your date of birth or the last 4 of your account"), then
+discarding it after decrypting. That was wrong and is struck out.
 
-Failure is bounded and recoverable: three wrong passwords → stop asking, keep the
-file, tell the user they can add it later. Never a retry loop on a credential.
+The hint itself is the giveaway. Nigerian banks derive statement passwords from
+**date of birth** or **account digits** — which means the "password" is not a
+throwaway document key, it is **PII and a banking credential**, and often the same
+secret that authenticates the user elsewhere. A money app that opens a chat box and
+asks for it:
+
+- trains users that Spry asks for banking credentials, which is precisely the
+  behaviour that makes phishing work — and a coach that behaves like a phisher has
+  no business asking for trust;
+- puts the secret in a chat transcript, in logs, in whatever the client caches,
+  before any "we discard it" promise can apply;
+- takes on custody of a credential we have no need for and no good place to store.
+
+`Brand-Language.md` §5 forbids exposing risk to the user for our convenience, and
+the Apple/design principle of **responsibility** says cut a feature whose risk
+outweighs its value. This one does. So:
+
+1. **Detect** encryption on receipt. A PDF's encryption dictionary is readable
+   without the password, so we can tell *that* a file is locked and *which* file,
+   without attempting to open it.
+2. **Store** the attachment in Supabase Storage; write the `raw_captures` row with
+   `status = 'locked'`. Nothing is discarded — the user's data stays theirs, and if
+   they later export or we later find a legitimate path, it is all still here.
+3. **Say so plainly, and offer the route that works.** In the coach's voice, no
+   blame, no credential request:
+
+   > *"That statement's locked, so I can't read it. Two easy ways round it: forward
+   > me your transaction alerts instead — those come through fine — or open the
+   > statement on your phone and snap the pages."*
+
+4. **Never retry, never ask.** No password field anywhere in the product.
+
+This is a real capability limit, stated honestly rather than engineered around at
+the user's expense. The alert path already delivers the core promise, and per §1.5
+statements are the *hard* input regardless of encryption.
+
+*(If unlocked statements need first-class support later, the same detect-and-store
+step already handles them: an unencrypted PDF simply proceeds to extract.)*
 
 ```sql
 alter table raw_captures add column if not exists status text default 'processed';
@@ -287,6 +345,43 @@ an engineering one — the gate is one line either way.
 ---
 
 ## Part 2 — Onboarding
+
+### 2.0 STATUS: approved in principle, NOT YET DESIGNED
+
+> **Read this before building any onboarding screen.**
+>
+> The structure below (2 intro + 3 setup) is **approved**, and the schema it implies
+> is safe to write. **The visual design is not done** — it will be designed in Figma
+> later, and these screens must be built from that design, not invented from this
+> doc.
+>
+> **What is settled and can be relied on:**
+> - Five screens: 2 intro (skippable) + 3 setup (not skippable).
+> - What each setup screen *captures* — income shape, one goal, capture activation
+>   (§2.3). This is the contract with the backend and it drives the migration.
+> - The `profiles` columns and onboarding-state persistence.
+> - Onboarding is resumable; a dropped connection must not lose answers.
+>
+> **What is NOT settled and must come from Figma:**
+> - Layout, illustration, and motion on all five screens.
+> - Whether the intro is a pager, a scroll, or a single animated sequence.
+> - The progress indicator's form (dots, bar, step count, or none).
+> - How the income-shape multi-select renders — chips, cards, or a list. The DS has
+>   `Chip`, `Checkbox` and `SegmentedControl`; the choice is a design decision, and
+>   picking one here would be inventing.
+> - The goal-preset treatment.
+> - How the alias is presented on screen 3 (§2.4) — a long random string is the one
+>   genuinely awkward element in the flow and deserves real design attention.
+>
+> **When the design lands**, check it against `docs/DS-Component-Completeness.md`
+> and build from real DS components, as every other surface in this repo does.
+> If a screen needs something the DS lacks, that is a new component with a spec —
+> not a one-off in the onboarding folder.
+>
+> **The illustrations** discussed separately (animated geometric SVG, extending the
+> Iconsax language) are intended for the two intro screens. They are the only place
+> in the app with room for them, which is also why they should not be built until
+> the intro's layout is known.
 
 ### 2.1 Two jobs, not one
 
@@ -412,8 +507,11 @@ dependency order:
 3. **iOS has no programmatic install.** The landing brief (§0) already specifies
    an "Add to Home Screen" instruction sheet for Safari; that must be built, not
    assumed.
-4. **`/dashboard` must exist** — the auth callback redirects there today and it is
-   a 404.
+4. **The auth callback currently redirects to `/dashboard`, which is a 404.**
+   Decided: there is **no `/dashboard`**. The waitlist site keeps `/`, and the app
+   lives under an `(app)` route group — `/home`, `/insights`, `/goals` — matching
+   the three tabs `BottomNav` already ships. The callback redirects into the app,
+   or to onboarding if `profiles.onboarded_at` is null.
 
 ---
 
@@ -423,39 +521,54 @@ Sequenced so nothing is built on something that does not exist yet, and so the
 first shippable slice does not depend on the heaviest piece.
 
 **Phase A — App shell (blocks everything).**
-`/dashboard` home route · PWA manifest + service worker · auth flow that lands
-somewhere real. Nothing else can be tested without this.
+`(app)` route group with the BottomNav + Composer chrome · PWA manifest · service
+worker with a `fetch` handler · auth flow that lands somewhere real · Vercel
+Analytics + Speed Insights. Nothing else can be tested without this.
 
-**Phase B — Onboarding.**
-Migration `0011` (profile context columns, onboarding state) · 5 screens · goal
-creation · handoff to a personalised home. Ships value with zero email work.
+**Phase B — Email capture, alerts only. — SHIPS NOW**
+Cloudflare Email Routing → Worker → `/api/ingest/email` · migration `0011` (alias,
+`inbox_senders`, `raw_captures` status/`message_id`) · alias generation · sender
+allowlist · `email` channel through the existing single-transaction pipeline ·
+gating. This is the *whole magic* on the easy input.
 
-**Phase C — Email capture, alerts only.**
-Enable Resend receiving on `in.usespry.xyz` · MX records · webhook route ·
-alias generation + `inbox_senders` verification · `email` channel through the
-existing single-transaction pipeline · gating. This is the *whole magic* on the
-easy input.
+**Phase C — Onboarding.**
+Profile context columns · 5 screens (2 intro + 3 setup) · goal creation · handoff
+to a personalised home. **Design pending** — see the note in §2.0 before building.
 
 **Phase D — Statements.**
 Multi-transaction extract · chunking · dedup against existing history · balance
-reconciliation · locked-PDF flow · the batch-review component. Genuinely the
-hardest part, and correctly last.
+reconciliation · the locked-PDF *decline* path (§1.4) · the batch-review
+component. Genuinely the hardest part, and correctly last.
 
-**Why C before D:** an alert forwarded successfully proves the feature to the user
-in one action. Statements are where the correctness risk lives (double-counting a
-user's spending), and they deserve to be built when the channel around them is
-already known-good.
+**Why B before D:** an alert forwarded successfully proves the feature in one
+action. Statements are where the correctness risk lives — double-counting a user's
+spending — and they deserve to be built when the channel around them is already
+known-good.
 
 ---
 
-## Open questions — yours to decide
+## Decisions taken
 
-1. **Metering vs. blocking email on free** (§1.6). I recommend metering; it is a
-   pricing call, not an engineering one.
+Recorded so they are not re-litigated:
+
+1. **No password prompt, ever** (§1.4). A statement password derived from DOB or
+   account digits is PII and a banking credential; asking for it trains users to
+   hand credentials to anything that asks. Locked statements are declined with the
+   alert path offered instead.
+2. **Email ships in v1**, gated. Alerts first (Phase B), statements later
+   (Phase D).
+3. **No `/dashboard`.** `(app)` route group, tabs matching `BottomNav`.
+4. **Cloudflare Email Routing → Worker**, not Resend inbound — forced by the
+   1-domain Resend plan, whose only inbound option demands the apex MX and would
+   break `hello@usespry.xyz` (§1.1).
+
+## Still open
+
+1. **Metering vs. blocking email on free** (§1.6). I recommend metering — a free
+   user who never feels effortless capture has no reason to pay for more of it.
+   Pricing call, one line either way.
 2. **Auth method.** Magic link fits an email-centric product and makes the
-   `trusted` sender seed trivially correct. Password/OAuth are fine but the
-   callback needs building either way.
-3. **Storing statement passwords** — opt-in only, per §1.4. Confirm you want the
-   option to exist at all; declining it is a legitimate, safer choice.
-4. **Whether statements ship in v1 at all**, or land as the first post-launch
-   feature. Alerts alone deliver the pitch.
+   `trusted` sender seed trivially correct. Whatever the choice, the callback needs
+   building.
+3. **A Cloudflare API token** for the Worker deploy (§1.1). Nothing in
+   `.env.local` yet.

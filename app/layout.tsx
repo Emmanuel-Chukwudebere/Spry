@@ -9,6 +9,8 @@
  */
 import type { Metadata, Viewport } from "next"
 import { Plus_Jakarta_Sans, Syne } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 // Shared with app/opengraph-image.tsx, so the <title> and the text baked into
 // the share card cannot drift apart. See app/metadata-copy.ts.
@@ -152,7 +154,26 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        {/*
+          Vercel Analytics + Speed Insights.
+          Mounted in the ROOT layout so they cover the marketing site and the app
+          under one property — the funnel that matters is landing → install →
+          first capture, and splitting the measurement across two setups would
+          make that journey impossible to see.
+
+          Both are no-ops outside Vercel (they check for the injected endpoint),
+          so local dev is unaffected and nothing needs env gating.
+
+          Speed Insights reports FIELD Core Web Vitals from real devices, which is
+          the number that matters for the stated performance guardrail: fast on
+          mid-range Android over Nigerian networks (Landing-Page-Brief §4).
+          Lighthouse on a developer laptop cannot tell us that.
+        */}
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   )
 }
