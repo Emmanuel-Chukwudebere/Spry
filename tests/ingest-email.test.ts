@@ -21,6 +21,7 @@ import {
   type InboundEmail,
 } from '@/lib/ingest/email'
 import type { IngestResult } from '@/lib/ingest/pipeline'
+import { classifyRecipient } from '../workers/email-inbound/src/recipient'
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -101,6 +102,72 @@ function makeStore(opts: StoreOptions = {}) {
 
   return { store, ingest, captures, runs, senders }
 }
+
+// ---------------------------------------------------------------------------
+// Recipient routing (the Worker's edge)
+//
+// These exist because Email Routing has NO wildcard matcher — only `literal` and
+// `all` — so the ZONE CATCH-ALL points at the Worker. That means apex mail reaches
+// it too, and the catch-all it replaced was `drop`. Getting this wrong turns every
+// typo and spam probe sent to usespry.xyz into a bounce.
+// ---------------------------------------------------------------------------
+
+const INBOUND_DOMAIN = 'in.usespry.xyz'
+
+describe('classifyRecipient', () => {
+  it('accepts a well-formed alias on the inbound subdomain', () => {
+    expect(classifyRecipient(`${ALIAS}@${INBOUND_DOMAIN}`, INBOUND_DOMAIN)).toEqual({
+      kind: 'alias',
+      alias: ALIAS,
+    })
+  })
+
+  it('is case- and whitespace-insensitive', () => {
+    expect(classifyRecipient(` U-7F3A9C2E4B1D@IN.USESPRY.XYZ `, INBOUND_DOMAIN)).toEqual({
+      kind: 'alias',
+      alias: ALIAS,
+    })
+  })
+
+  it('strips a plus-suffix so a user sub-address still resolves', () => {
+    expect(classifyRecipient(`${ALIAS}+statements@${INBOUND_DOMAIN}`, INBOUND_DOMAIN)).toEqual({
+      kind: 'alias',
+      alias: ALIAS,
+    })
+  })
+
+  it('DROPS apex mail silently — it must not start bouncing', () => {
+    // The catch-all this Worker replaces was `drop`. Every typo and spam probe to
+    // the apex now arrives here; rejecting would bounce all of it.
+    for (const to of [
+      'hello@usespry.xyz',
+      'ifno@usespry.xyz',
+      'random@usespry.xyz',
+      'u-7f3a9c2e4b1d@usespry.xyz', // right shape, WRONG host
+      'someone@example.com',
+      'not-an-address',
+    ]) {
+      expect(classifyRecipient(to, INBOUND_DOMAIN), to).toEqual({ kind: 'drop' })
+    }
+  })
+
+  it('REJECTS a malformed alias on the inbound subdomain, so a typo bounces', () => {
+    // Here a bounce is right: the user meant to reach Spry and got the alias
+    // wrong, and silence would look like Spry lost their statement.
+    for (const local of ['u-1', 'u-abc', 'admin', 'u-ZZZZZZZZZZZZ', 'u-7f3a9c2e4b1']) {
+      expect(classifyRecipient(`${local}@${INBOUND_DOMAIN}`, INBOUND_DOMAIN), local).toEqual({
+        kind: 'reject',
+      })
+    }
+  })
+
+  it('does not treat a lookalike host as ours', () => {
+    // lastIndexOf('@') + exact host compare: no suffix matching.
+    for (const host of ['evil-in.usespry.xyz', 'in.usespry.xyz.evil.com', 'in.usespry.xy']) {
+      expect(classifyRecipient(`${ALIAS}@${host}`, INBOUND_DOMAIN), host).toEqual({ kind: 'drop' })
+    }
+  })
+})
 
 // ---------------------------------------------------------------------------
 // Validation

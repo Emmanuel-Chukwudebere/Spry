@@ -4,13 +4,19 @@
  * Deploy:  cd workers/email-inbound && npm install && npx wrangler deploy
  * Secret:  npx wrangler secret put INBOUND_SECRET     (never in this file)
  *
- * After deploying, bind it in the dashboard:
- *   Email → Email Routing → Routing rules → Custom address
- *   `u-*@in.usespry.xyz`  →  Send to a Worker  →  spry-email-inbound
+ * After deploying, bind it via the ZONE CATCH-ALL:
+ *   Email → Email Routing → Routing rules → Catch-all  →  Send to a Worker
  *
- * NOTE ON THE ROUTING RULE: match the alias PREFIX, not a catch-all. The apex's
- * catch-all is currently `drop`, and `hello@usespry.xyz` forwards to a mailbox —
- * neither must change. A prefix rule on the subdomain leaves both intact.
+ * NOT a wildcard address rule. Email Routing matchers are only `literal` (one
+ * exact address) or `all` — there is no `u-*@in.usespry.xyz` pattern, and
+ * per-user literal rules would hit the 200-rules-per-zone cap and require the app
+ * to hold a Cloudflare token. Verified against the live API on 2026-08-12.
+ *
+ * CONSEQUENCE, and why src/index.ts has a three-way recipient check: the catch-all
+ * is zone-wide, so this Worker also receives APEX mail. It must keep dropping that
+ * silently — the catch-all it replaces was `drop`, and rejecting instead would
+ * bounce every typo and spam probe sent to usespry.xyz. `hello@usespry.xyz` has its
+ * own higher-priority literal rule, which the catch-all does not override.
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",

@@ -29,6 +29,8 @@
  */
 import PostalMime, { type Email } from 'postal-mime'
 
+import { classifyRecipient } from './recipient'
+
 export interface Env {
   /** e.g. https://www.usespry.xyz — the app that owns the pipeline. */
   APP_URL: string
@@ -79,32 +81,10 @@ interface InboundPayload {
 }
 
 /**
- * Extract the local part of the alias from the envelope recipient.
- *
- * Returns null when the address is not on our inbound domain. A message can reach
- * this Worker only via a routing rule, but checking the domain anyway costs
- * nothing and keeps the Worker correct if the rules are ever widened.
+ * Recipient classification lives in ./recipient.ts so it can be unit-tested
+ * without the Workers runtime — this file names Cloudflare-only globals, which
+ * the root tsconfig excludes. See that file's header for the three-way rationale.
  */
-function aliasFromRecipient(to: string, domain: string): string | null {
-  const at = to.lastIndexOf('@')
-  if (at === -1) return null
-
-  const local = to.slice(0, at).trim().toLowerCase()
-  const host = to.slice(at + 1).trim().toLowerCase()
-
-  if (host !== domain.toLowerCase()) return null
-
-  /**
-   * Strip a plus-suffix. `u-abc+statements@…` must resolve to `u-abc`, because
-   * users will invent sub-addresses to organise their own forwarding rules and
-   * would silently lose the mail otherwise.
-   */
-  const plus = local.indexOf('+')
-  const base = plus === -1 ? local : local.slice(0, plus)
-
-  // Same shape the DB CHECK enforces. Reject early rather than round-trip.
-  return /^u-[a-f0-9]{12,}$/.test(base) ? base : null
-}
 
 /**
  * Detect an encrypted PDF from its bytes.
@@ -209,20 +189,29 @@ function stripHtml(html: string): string {
 
 export default {
   async email(message: ForwardableEmailMessage, env: Env, ctx: ExecutionContext): Promise<void> {
-    const alias = aliasFromRecipient(message.to, env.INBOUND_DOMAIN)
+    const recipient = classifyRecipient(message.to, env.INBOUND_DOMAIN)
 
     /**
-     * Unknown alias → REJECT at SMTP, do not silently drop.
+     * Not our subdomain → drop, exactly as the zone's previous `drop` catch-all
+     * did. See classifyRecipient: the catch-all now points here, so apex mail
+     * reaches this Worker and must not start bouncing.
+     */
+    if (recipient.kind === 'drop') return
+
+    /**
+     * Malformed alias ON our subdomain → REJECT at SMTP, do not silently drop.
      *
      * A rejection bounces, so a user who mistypes their own alias learns the mail
      * did not arrive. Dropping it would look like Spry lost their statement, which
      * is the worse failure for a money app. The reason string is deliberately
      * generic — it must not reveal whether a given alias exists.
      */
-    if (!alias) {
+    if (recipient.kind === 'reject') {
       message.setReject('Address not recognised')
       return
     }
+
+    const alias = recipient.alias
 
     if (message.rawSize > MAX_RAW_BYTES) {
       message.setReject('Message too large')

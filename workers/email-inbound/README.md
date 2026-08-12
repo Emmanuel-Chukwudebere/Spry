@@ -45,20 +45,38 @@ everyone" on a write endpoint.
 
 ## Bind the routing rule
 
-Cloudflare dashboard → **Email → Email Routing → Routing rules**:
+### There is no wildcard rule. This was wrong in an earlier version of this file.
 
-| Field | Value |
+Email Routing matchers are only `literal` (one exact address) or `all`. Verified
+against the live API on 2026-08-12 — the `matchers[].type` enum is exactly
+`["all", "literal"]`. So `u-*@in.usespry.xyz`, which earlier revisions of this
+README and `wrangler.jsonc` both instructed, **cannot be created.** The two real
+options:
+
+| Option | Cost |
 |---|---|
-| Custom address | `u-*@in.usespry.xyz` |
-| Action | Send to a Worker |
-| Worker | `spry-email-inbound` |
+| **Zone catch-all → Worker** (chosen) | One rule, no per-signup API call. But it is zone-wide, so apex mail reaches the Worker too. |
+| One `literal` rule per user | Caps Spry at 200 users (rules-per-zone limit) and makes signup depend on a Cloudflare token in the app. Rejected. |
 
-**Match the alias prefix on the subdomain — do NOT change the apex.** As of
-2026-08-11 the zone has `hello@usespry.xyz` forwarding to a mailbox and a
-`drop` catch-all; both must stay. A prefix rule on `in.usespry.xyz` leaves them
-intact.
+Steps:
 
-`in.usespry.xyz` also needs Email Routing enabled on it (the apex already is).
+1. **Enable Email Routing on `in.usespry.xyz`.** The apex is onboarded; the
+   subdomain is not, and a subdomain needs its own MX + SPF. `GET
+   /zones/:id/email/routing/dns?subdomain=in.usespry.xyz` reports what is missing
+   (3 MX + 1 SPF, all on `in.usespry.xyz`; nothing on the apex).
+2. **Point the catch-all at the Worker:** Email → Email Routing → Routing rules →
+   **Catch-all** → *Send to a Worker* → `spry-email-inbound`.
+
+**Why moving the catch-all is safe for `hello@usespry.xyz`:** it has its own
+`literal` rule at priority 0, and the catch-all sits at priority 2147483647. A
+literal match always wins, so `hello@` keeps forwarding to the mailbox.
+
+**Why the Worker must drop apex mail silently.** The catch-all being replaced was
+`drop`. Once it points here, every typo and spam probe to `usespry.xyz` reaches
+this Worker — so `classifyRecipient` returns `drop` for any host that is not
+`INBOUND_DOMAIN`, and the handler returns without calling `setReject`. Rejecting
+instead would convert a silent drop into a bounce for all of that traffic. Only a
+malformed alias *on the inbound subdomain* bounces.
 
 ## Local testing
 
