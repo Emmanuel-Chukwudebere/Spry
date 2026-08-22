@@ -49,7 +49,7 @@ import { SuggestedPrompt } from '@/components/chat/suggested-prompt'
 import { TypingIndicator } from '@/components/chat/typing-indicator'
 import { ActivityLine } from '@/components/chat/activity-line'
 import { AttachmentPreview } from '@/components/chat/attachment-preview'
-import { ASK, GUARDRAILS, HONESTY, NOT_SHOWN, TARGET, THESIS, WEDGE } from '@/lib/demo/pitch'
+import { GUARDRAILS, HONESTY, NOT_SHOWN, TARGET, THESIS, WEDGE } from '@/lib/demo/pitch'
 import type { CoachArtifact } from '@/lib/coach/agent'
 import type { DemoState } from '@/lib/demo/service'
 import type { DemoCapturedTxn } from '@/lib/demo/store'
@@ -784,11 +784,6 @@ export function QuidDemo({ initialState, initialSamples }: QuidDemoProps) {
             </li>
           ))}
         </ul>
-
-        <Card className="mt-4 flex flex-col gap-3 border-accent bg-info-surface p-5">
-          <h3 className="text-h4 text-text">The ask</h3>
-          <p className="max-w-[68ch] text-body text-text">{ASK}</p>
-        </Card>
       </Section>
 
       <footer className="flex flex-col gap-2 border-t border-border py-10">

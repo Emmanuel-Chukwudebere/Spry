@@ -169,7 +169,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     return runPipeline(
-      { userId: 'demo', channel: 'receipt', imageBase64: fileBase64 },
+      { userId: 'demo', channel: 'receipt', imageBase64: fileBase64, imageMimeType: mimeType },
       ctx,
       dataset,
       existing,

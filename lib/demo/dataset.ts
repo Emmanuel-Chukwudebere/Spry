@@ -205,7 +205,11 @@ const RECURRING: (MerchantSpec & { dayOfMonth: number })[] = [
 
 /** Everyday spend, sampled through the month. */
 const EVERYDAY: MerchantSpec[] = [
-  { name: 'Tesco Express', categoryId: 'cat-groceries', typicalMinor: 1_240, spreadMinor: 780 },
+  /* Deliberately NOT Tesco. The first sample alert is a Tesco purchase, and having the same
+     merchant in the twelve-month fixture made a capture result impossible to tell apart from history
+     — on a page arguing that every figure is traceable, that ambiguity is the whole problem. A name
+     that appears in a capture panel can now only have come from the capture. */
+  { name: 'Co-op Food', categoryId: 'cat-groceries', typicalMinor: 1_240, spreadMinor: 780 },
   { name: 'Aldi', categoryId: 'cat-groceries', typicalMinor: 2_680, spreadMinor: 1_100 },
   { name: 'Sainsbury’s Local', categoryId: 'cat-groceries', typicalMinor: 940, spreadMinor: 520 },
   { name: 'Wing Yip', categoryId: 'cat-groceries', typicalMinor: 3_180, spreadMinor: 1_400 },

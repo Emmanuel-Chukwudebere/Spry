@@ -124,6 +124,16 @@ export async function extractFromImage(
   base64: string,
   ctx: ExtractContext,
   deps: ExtractDeps = {},
+  /**
+   * The image's ACTUAL media type.
+   *
+   * Defaulted to PNG for backwards compatibility, but callers must pass it. Every receipt photo is a
+   * JPEG, and `imageContent` builds a data URL from this string — so leaving it at the default sent
+   * every phone photo to the vision model mislabelled. The model then could not decode it, and
+   * instead of failing it answered the text half of the prompt alone and INVENTED a plausible
+   * transaction. A fabricated row returned as an extraction is worse than an error.
+   */
+  mimeType = 'image/png',
 ): Promise<ExtractedTransaction[]> {
   const { chatJSON = defaultChatJSON, fetchImpl } = deps
 
@@ -137,6 +147,7 @@ export async function extractFromImage(
   const visionParts: ContentPart[] = imageContent(
     'Extract transaction data from this receipt image.',
     base64,
+    mimeType,
   )
 
   const result = await chatJSON({ system, user: visionParts, fetchImpl })

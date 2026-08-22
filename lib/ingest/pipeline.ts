@@ -86,6 +86,13 @@ export interface RawCapture {
   rawText?: string
   /** Base64-encoded image for the receipt channel. */
   imageBase64?: string
+  /**
+   * The image's media type, e.g. 'image/jpeg'. Required in practice for the receipt channel: the
+   * vision request embeds it in a data URL, and a wrong one makes the image undecodable — after
+   * which the model answers the prompt's text half alone and invents a transaction rather than
+   * failing.
+   */
+  imageMimeType?: string
   /** Audio blob for the voice channel. */
   audio?: Blob
 }
@@ -164,6 +171,8 @@ type TextExtractor = (
 type ImageExtractor = (
   base64: string,
   ctx: ExtractContext,
+  deps?: Record<string, unknown>,
+  mimeType?: string,
 ) => Promise<ExtractedTransaction[]>
 type AudioExtractor = (
   audio: Blob,
@@ -284,7 +293,12 @@ export async function ingest(
       if (!raw.imageBase64) {
         throw new Error('ingest: receipt channel requires imageBase64')
       }
-      extracted = await extractImage(raw.imageBase64, extractCtx)
+      extracted = await extractImage(
+        raw.imageBase64,
+        extractCtx,
+        undefined,
+        raw.imageMimeType ?? 'image/jpeg',
+      )
       break
     case 'voice':
       if (!raw.audio) {
