@@ -183,7 +183,12 @@ describe('answer — tool-calling orchestration', () => {
 
     // First chat call included the system prompt + tool defs.
     expect(calls[0].messages[0].role).toBe('system')
-    expect(calls[0].messages[0].content).toBe(COACH_SYSTEM_PROMPT)
+    /* The prompt now carries the DATE, so it is no longer the dateless exported constant. Asserting
+       the constant is what let the missing-date bug through: the model was picking windows from its
+       training data and the test agreed with it. */
+    const system = calls[0].messages[0].content as string
+    expect(system).toContain("Today's date is 2026-06-15")
+    expect(system).toContain('DO NOT pass date or month arguments unless the user named')
     expect(calls[0].tools && calls[0].tools.length).toBeGreaterThan(0)
     // Second chat call received the tool result as a `tool` message.
     const toolMsgs = calls[1].messages.filter((m) => m.role === 'tool')
@@ -297,7 +302,12 @@ describe('handleChat — route (fakes)', () => {
   })
 
   it('200 with { text, toolCalls } on success; scopes to session userId', async () => {
-    const fakeAnswer = vi.fn(async (_q: string, _h: unknown, _ctx: ToolContext) => ({ text: 'You are on track.', toolCalls: [] }))
+    const fakeAnswer = vi.fn(async (_q: string, _h: unknown, _ctx: ToolContext) => ({
+      text: 'You are on track.',
+      toolCalls: [],
+      pendingConfirmations: [],
+      artifacts: [],
+    }))
     const res = await handleChat(req({ message: 'How am I doing?' }), {
       createClient: async () => authed('session-user') as never,
       answer: fakeAnswer as never,
@@ -313,7 +323,12 @@ describe('handleChat — route (fakes)', () => {
   })
 
   it('ignores a userId in the body — ctx.userId is the session user', async () => {
-    const fakeAnswer = vi.fn(async (_q: string, _h: unknown, _ctx: ToolContext) => ({ text: 'ok', toolCalls: [] }))
+    const fakeAnswer = vi.fn(async (_q: string, _h: unknown, _ctx: ToolContext) => ({
+      text: 'ok',
+      toolCalls: [],
+      pendingConfirmations: [],
+      artifacts: [],
+    }))
     await handleChat(req({ message: 'hi', userId: 'attacker' }), {
       createClient: async () => authed('session-user') as never,
       answer: fakeAnswer as never,
@@ -359,5 +374,100 @@ describe('handleChat — route (fakes)', () => {
       requiredPlan: 'plus',
     })
     expect(fakeAnswer).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// REGRESSION — artifacts must be derived from the REAL service output shape.
+//
+// `artifactFor` was written against field names the insight services do not emit
+// (`categories[].totalMinor`, `points[].label`, `goals[].targetMinor`; the services
+// return `rows[].spentCents`, `buckets[].key`, `goals[].targetCents`). Every branch
+// fails closed by design — an unrecognised shape returns null rather than drawing a
+// chart from a misread payload — so the mismatch threw nothing and logged nothing. It
+// just meant the coach never produced an artifact, and the feature looked finished
+// from every angle except the one that mattered.
+//
+// So these tests run the ACTUAL tools through `answer()` and assert on what comes
+// out. A test built from a hand-written result literal would have agreed with the bug.
+// ---------------------------------------------------------------------------
+
+describe('answer — artifacts come from real tool results', () => {
+  const LEDGER = [
+    { id: 't1', amountCents: 1_800_000, currency: 'NGN', type: 'expense', categoryId: 'c1', categoryName: 'Groceries', isTransfer: false, occurredOn: '2026-06-04', merchant: 'Shoprite', counterparty: 'Shoprite', accountId: null },
+    { id: 't2', amountCents: 700_000, currency: 'NGN', type: 'expense', categoryId: 'c2', categoryName: 'Transport', isTransfer: false, occurredOn: '2026-06-11', merchant: 'Bolt', counterparty: 'Bolt', accountId: null },
+    // A null category — the real "Other", which must be labelled rather than dropped.
+    { id: 't3', amountCents: 250_000, currency: 'NGN', type: 'expense', categoryId: null, categoryName: null, isTransfer: false, occurredOn: '2026-06-12', merchant: null, counterparty: null, accountId: null },
+  ]
+
+  function ledgerQueries() {
+    const q = fakeQueries()
+    q.getTransactionsInRange = vi.fn(async () => LEDGER as never)
+    return q
+  }
+
+  it('spend_by_category yields a donut whose slices match the tool result', async () => {
+    const { chat } = scriptChat([
+      { content: null, tool_calls: [toolCall('spend_by_category', { month: '2026-06' })] },
+      { content: 'Groceries led the month.', tool_calls: [] },
+    ])
+    const res = await answer('where did it go?', [], makeCtx({ queries: ledgerQueries() }), { chat })
+
+    expect(res.artifacts).toHaveLength(1)
+    const donut = res.artifacts[0]
+    expect(donut.kind).toBe('donut')
+    if (donut.kind !== 'donut') throw new Error('expected a donut')
+
+    // Every slice's value is a figure the TOOL returned, not one invented here.
+    const rows = (res.toolCalls[0].result as { rows: { categoryName: string | null; spentCents: number }[] }).rows
+    expect(donut.slices.map((s) => s.value).sort()).toEqual(rows.map((r) => r.spentCents).sort())
+    expect(donut.slices.map((s) => s.label)).toContain('Groceries')
+    // The uncategorised row survives, labelled — silently dropping it would understate the total.
+    expect(donut.slices.map((s) => s.label)).toContain('Other')
+  })
+
+  it('spend_over_time yields a trend keyed on the service’s own bucket keys', async () => {
+    const { chat } = scriptChat([
+      { content: null, tool_calls: [toolCall('spend_over_time', { from: '2026-06-01', to: '2026-06-30', granularity: 'month' })] },
+      { content: 'Steady.', tool_calls: [] },
+    ])
+    const res = await answer('trend?', [], makeCtx({ queries: ledgerQueries() }), { chat })
+
+    const trend = res.artifacts[0]
+    expect(trend?.kind).toBe('trend')
+    if (trend?.kind !== 'trend') throw new Error('expected a trend')
+    expect(trend.points).toHaveLength(1)
+    expect(trend.points[0].label).toBe('2026-06')
+    expect(trend.points[0].value).toBe(2_750_000)
+  })
+
+  it('goals_progress yields goals with the service’s saved/target amounts', async () => {
+    const queries = fakeQueries()
+    queries.getGoals = vi.fn(async () => [
+      { id: 'g1', name: 'Rent buffer', targetCents: 6_840_000, savedCents: 2_100_000, targetDate: null, createdAt: null },
+    ] as never)
+
+    const { chat } = scriptChat([
+      { content: null, tool_calls: [toolCall('goals_progress', {})] },
+      { content: 'A third of the way.', tool_calls: [] },
+    ])
+    const res = await answer('goals?', [], makeCtx({ queries }), { chat })
+
+    const goals = res.artifacts[0]
+    expect(goals?.kind).toBe('goals')
+    if (goals?.kind !== 'goals') throw new Error('expected goals')
+    expect(goals.goals).toEqual([
+      { name: 'Rent buffer', savedMinor: 2_100_000, targetMinor: 6_840_000 },
+    ])
+  })
+
+  it('a tool with no artifact mapping produces none, and does not throw', async () => {
+    const { chat } = scriptChat([
+      { content: null, tool_calls: [toolCall('get_summary', {})] },
+      { content: 'You are fine.', tool_calls: [] },
+    ])
+    const res = await answer('how am I?', [], makeCtx({ queries: ledgerQueries() }), { chat })
+    expect(res.toolCalls).toHaveLength(1)
+    expect(res.artifacts).toEqual([])
   })
 })

@@ -92,6 +92,7 @@ function makeStore(opts: StoreOptions = {}) {
       ownAccounts: [],
       categories: [{ id: 'c1', name: 'Transport' }],
       timezone: 'Africa/Lagos',
+      country: 'NG',
     })),
   }
 

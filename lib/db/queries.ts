@@ -93,6 +93,15 @@ export interface IngestContextData {
   ownAccounts: OwnAccount[]
   categories: { id: string; name: string }[]
   timezone: string
+  /**
+   * ISO country code from the profile, or null when unset.
+   *
+   * Returned as well as the timezone it derives, because the extraction prompt needs the COUNTRY —
+   * it selects the rail-code glossary, the date convention, and the default currency for an amount
+   * written without a symbol. It was previously resolved here, used to pick a timezone, and then
+   * discarded, so the pipeline hardcoded 'NG' and read every capture as Nigerian.
+   */
+  country: string | null
 }
 
 /**
@@ -155,7 +164,7 @@ export async function getIngestContext(
   const country = (profRes.data as { country?: string | null } | null)?.country
   const timezone = timezoneForCountry(country)
 
-  return { ownAccounts, categories, timezone }
+  return { ownAccounts, categories, timezone, country: country ?? null }
 }
 
 // ===========================================================================

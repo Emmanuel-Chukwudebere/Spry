@@ -144,6 +144,17 @@ export interface IngestContext {
   autoSaveThreshold?: number
   /** User's timezone (IANA, e.g. 'Africa/Lagos') for occurredOn date extraction; defaults to 'Africa/Lagos'. */
   timezone?: string
+  /**
+   * ISO country code, selecting the extraction prompt's rail-code glossary, date conventions, and
+   * DEFAULT CURRENCY. Defaults to 'NG', the launch market.
+   *
+   * This used to be hardcoded to 'NG' one function below, which meant every capture from anywhere
+   * was read as Nigerian: an amount written "£12.40" survived because the symbol is explicit, but
+   * "maybe a fiver" came back as NGN 500. The country was already being resolved from the user's
+   * profile to pick a timezone and then thrown away — so the fix is threading a value that existed,
+   * not finding a new one.
+   */
+  country?: string
 }
 
 type TextExtractor = (
@@ -228,7 +239,7 @@ function toExtractContext(ctx: IngestContext): ExtractContext {
     today: ctx.today,
     ownAccounts,
     categories: ctx.categories.map((c) => c.name),
-    country: 'NG',
+    country: ctx.country ?? 'NG',
   }
 }
 

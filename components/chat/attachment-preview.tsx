@@ -7,8 +7,8 @@
  *   Image     72×72, radius 12, the photo as a cover background
  *   Document  72×72, radius 12, `bg-elevated`, a centred 20px document-text
  *             glyph over a `Mobile/Label/Small` filename
- *   Audio     194×44 pill, radius 24, `bg-elevated` — a 20px play glyph, the
- *             gradient Waveform, and a `Mobile/Body/Small` duration
+ *   Audio     194×44 pill, radius 24, `bg-elevated` — a 20px play/pause glyph,
+ *             the gradient Waveform, and a `Mobile/Body/Small` duration
  *
  * All three carry a 20px remove button filled `rgba(10,10,11,0.20)` with a 14px
  * close-circle. That translucent black works on a photo of any brightness, which
@@ -18,8 +18,11 @@
  * Driven by a real <audio> element rather than a fake progress animation, so the
  * meter cannot drift out of sync with what the user is hearing. The waveform
  * fills in step with `timeupdate`; the label counts elapsed while playing and
- * shows total duration when stopped, because "how far in am I" is the useful
+ * shows total duration when paused, because "how far in am I" is the useful
  * number mid-playback and "how long is this" is the useful one before it.
+ *
+ * The toggle is play/PAUSE. Stop would imply discarding the recording, and that is
+ * what the trailing ✕ is for — two controls must not mean the same thing.
  * ─────────────────────────────────────────────────────────────────────────────
  *
  * MOTION: enters with a 200ms fade + scale-from-0.95 (attachments appear as the
@@ -168,9 +171,14 @@ function AttachmentPreview({
             "disabled:cursor-not-allowed disabled:opacity-40",
           )}
         >
-          {/* bulk marks the live state, matching the file's twotone→bulk rule. */}
+          {/*
+            PAUSE, not stop. `stop-circle` shipped here and contradicted both the
+            handler (`toggle` calls `audio.pause()`) and the aria-label — and stop
+            implies discarding the recording, which is what the trailing ✕ does.
+            bulk marks the live state, matching the file's twotone→bulk rule.
+          */}
           <Icon
-            name={playing ? "stop-circle" : "play"}
+            name={playing ? "pause" : "play"}
             weight={playing ? "bulk" : "twotone"}
             className="size-5"
           />

@@ -20,18 +20,36 @@
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Icon, type IconName } from "@/components/ui/icon"
+import { MoneyFigure, formatKobo } from "@/components/money/money-figure"
 
 export type BudgetState = "under" | "near" | "over"
 
 export type BudgetBarProps = {
   category: string
-  /** Pre-formatted, e.g. "₦18,000". */
-  spent: string
-  /** Pre-formatted, e.g. "₦30,000". */
-  limit: string
-  /** 0–1. Values above 1 are clamped for the bar but still read as Over. */
-  ratio: number
+  /**
+   * Integer minor units — kobo. Same change, and for the same reason, as GoalCard: this
+   * took pre-formatted `spent`/`limit` strings PLUS a separate `ratio`, so a caller could
+   * print "₦18,000 / ₦30,000" beside a bar drawn at 90%. Two inputs describing one fact is
+   * a bug waiting for a careless caller, and a budget bar that overstates spend is the
+   * component asserting something false.
+   *
+   * `state` is still a prop rather than derived, and that is deliberate — where the
+   * under/near/over thresholds sit is a product decision (is 85% "near"?), not arithmetic,
+   * so it stays with the caller. The BAR, which is pure arithmetic, does not.
+   */
+  spentKobo: number
+  limitKobo: number
   state?: BudgetState
+  /**
+   * ISO 4217 code and BCP 47 locale for the amounts. Default to the home market, so every
+   * existing caller is unchanged.
+   *
+   * These exist because the amounts render through `MoneyFigure`, which formats them — a
+   * component that formats money and cannot be told which currency it is does not fail, it
+   * mislabels. A GBP ledger drawn with a ₦ is worse than one drawn with no symbol at all.
+   */
+  currency?: string
+  locale?: string
   className?: string
 }
 
@@ -59,12 +77,16 @@ function deriveState(ratio: number): BudgetState {
 
 function BudgetBar({
   category,
-  spent,
-  limit,
-  ratio,
+  spentKobo,
+  limitKobo,
   state,
+  currency = "NGN",
+  locale = "en-NG",
   className,
 }: BudgetBarProps) {
+  /* A zero or missing limit means "no budget set", which is a real state and must read as
+     0% rather than NaN or Infinity. */
+  const ratio = limitKobo > 0 ? spentKobo / limitKobo : 0
   const resolved = state ?? deriveState(ratio)
   const pct = Math.max(0, Math.min(1, ratio)) * 100
   const badge = BADGE[resolved]
@@ -83,7 +105,14 @@ function BudgetBar({
             element. The spent figure takes `text` since it is the live value;
             the limit stays muted since it is the reference. */}
         <span className="text-amount-sm text-text-muted">
-          <span className="text-text">{spent}</span> / {limit}
+          <MoneyFigure
+            kobo={spentKobo}
+            currency={currency}
+            locale={locale}
+            className="text-text"
+          />{" "}
+          /{" "}
+          <MoneyFigure kobo={limitKobo} currency={currency} locale={locale} />
         </span>
       </div>
 
@@ -92,7 +121,7 @@ function BudgetBar({
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`${category} budget: ${spent} of ${limit}, ${badge.label}`}
+        aria-label={`${category} budget: ${formatKobo(spentKobo, currency, locale)} of ${formatKobo(limitKobo, currency, locale)}, ${badge.label}`}
         className="h-2 w-full overflow-hidden rounded bg-border"
       >
         <span

@@ -21,6 +21,7 @@ export const runtime = 'nodejs'
 
 import { handleInboundEmail } from '@/lib/ingest/email'
 import { makeEmailStore, serviceClient } from '@/lib/ingest/email-store'
+import { deliverCoachMessage } from '@/lib/db/chat'
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -83,6 +84,30 @@ export async function POST(request: Request): Promise<Response> {
           ? 400
           : 404
     return json(status, { error: result.error })
+  }
+
+  /**
+   * A LOCKED STATEMENT MUST REACH THE USER, not just the Worker.
+   *
+   * `handleInboundEmail` detects the encrypted attachment and returns `guidance` with the copy —
+   * but the only caller of this route is a Cloudflare Worker, so returning it in the JSON told
+   * nobody. The user forwarded a statement and heard nothing, which is the "declines silently"
+   * defect. Detection was never the gap; delivery was.
+   *
+   * Delivered into the coach thread, because that is where nudges land (the bell is the catch-up
+   * list). Deliberately AFTER the success check and deliberately non-fatal: the capture is
+   * already stored, and a nudge that cannot be written must never turn a successful ingest into
+   * a 5xx that the Worker then retries — which would re-deliver the same message on every retry.
+   */
+  if (result.outcome === 'locked') {
+    const delivery = await deliverCoachMessage(supabase, result.userId, result.guidance.message, {
+      source: 'nudge',
+    })
+    if (!delivery.delivered) {
+      // Visible in logs, invisible to the Worker. Most likely: migration 0013 not yet applied.
+      console.error('[ingest/email] locked-PDF guidance not delivered:', delivery.reason)
+    }
+    return json(200, { ...result, guidanceDelivered: delivery.delivered })
   }
 
   return json(200, result)

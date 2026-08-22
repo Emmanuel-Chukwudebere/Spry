@@ -36,20 +36,32 @@ interface RatesResponse {
  * FX_RATES_URL or a public rates API. Each whole-unit rate (e.g. 1612.34 NGN per
  * USD) is converted to integer minor units of the quote (×100, rounded) so it
  * matches fx_rates.rate_cents.
+ *
+ * `pairs` overrides the launch-market set. It exists because the provider is
+ * queried once per BASE and returns every quote in one response, so asking for a
+ * different quote currency costs nothing extra — the caller just has to be able
+ * to say which one it wants. The sweep keeps the default; the demo surface asks
+ * for GBP.
  */
 export function makeFxFetcher(opts: {
   fetchImpl?: FetchLike
   baseUrl?: string
+  pairs?: readonly { base: string; quote: string }[]
 } = {}): () => Promise<FxRateUpsert[]> {
   const fetchImpl = opts.fetchImpl ?? (globalThis.fetch as FetchLike | undefined)
-  const baseUrl = opts.baseUrl ?? process.env.FX_RATES_URL ?? 'https://open.er-api.com/v6/latest'
+  /* `||`, not `??`. `FX_RATES_URL=` with nothing after it is a SET variable whose value is the
+     empty string, which `??` happily accepts — and the fetch then goes to `/USD`, a relative URL
+     that fails with no hint about why. A blank override means "not configured". */
+  const baseUrl =
+    opts.baseUrl || process.env.FX_RATES_URL || 'https://open.er-api.com/v6/latest'
+  const pairs = opts.pairs && opts.pairs.length > 0 ? opts.pairs : PAIRS
 
   return async function fetchRates(): Promise<FxRateUpsert[]> {
     if (!fetchImpl) throw new Error('makeFxFetcher: no fetch implementation available')
 
     // Group required quotes per base so we make one request per base currency.
     const basesToQuotes = new Map<string, string[]>()
-    for (const { base, quote } of PAIRS) {
+    for (const { base, quote } of pairs) {
       const list = basesToQuotes.get(base) ?? []
       list.push(quote)
       basesToQuotes.set(base, list)

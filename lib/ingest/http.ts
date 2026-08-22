@@ -90,6 +90,7 @@ export interface CaptureDeps {
       categories: IngestContextData['categories']
       today: string
       timezone: string
+      country?: string
     },
     deps?: PipelineDeps,
   ) => Promise<IngestResult>
@@ -227,6 +228,9 @@ export async function handleCapture(
         categories: ctx.categories,
         today,
         timezone: ctx.timezone,
+        /* The profile's country, not a constant: it selects the extraction prompt's default
+           currency, so hardcoding it read every capture as Nigerian. */
+        country: ctx.country ?? undefined,
       },
       pipelineDeps,
     )

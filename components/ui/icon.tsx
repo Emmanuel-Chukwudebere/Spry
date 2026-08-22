@@ -25,17 +25,48 @@
 import * as React from "react"
 import {
   Add,
+  Mobile,
+  EmptyWallet,
+  Receipt,
+  Airplane,
+  Bag2,
+  Bank,
+  Bill,
+  Briefcase,
+  Bus,
+  Car,
+  CardReceive,
+  Coffee,
+  Cup,
+  Electricity,
+  Flash,
+  Game,
+  Gift,
+  Health,
+  Music,
+  Pet,
+  Scissor,
+  Shop,
+  ShoppingCart,
+  Tag,
+  Teacher,
+  Truck,
+  Edit2,
+  Whatsapp,
   AddCircle,
   ArrowDown,
   ArrowDown2,
   ArrowLeft,
   ArrowRight,
   Calendar,
+  Camera,
   Chart,
   ChartCircle,
   CloseCircle,
+  Copy,
   DocumentText,
   ExportSquare,
+  Gallery,
   Eye,
   Flag,
   Gps,
@@ -46,7 +77,9 @@ import {
   Microphone,
   Minus,
   MoneyRecive,
+  Pause,
   MoneySend,
+  Notification,
   More,
   Play,
   Profile,
@@ -56,6 +89,7 @@ import {
   SearchNormal,
   Send2,
   ShoppingBag,
+  Sms,
   StopCircle,
   TickCircle,
   TickSquare,
@@ -87,13 +121,24 @@ export const ICONS = {
   "arrow-down-2": ArrowDown2,
   "arrow-left": ArrowLeft,
   "arrow-right": ArrowRight,
+  // The catch-up bell on Home. NOT a nudge delivery point — nudges arrive as coach
+  // messages in the thread; the bell is where you go to re-read what you missed.
+  notification: Notification,
   calendar: Calendar,
+  // The four capture channels the AttachmentTray offers. Added 2026-08-12 with
+  // that component; each is present in the Figma twotone set too, so the
+  // icon-drift check stays green in both directions.
+  camera: Camera,
+  gallery: Gallery,
   // Figma's `chart` renders as the CIRCULAR chart, not the bar chart that
   // Iconsax exports under the bare `Chart` name. Checked against the nav frames.
   chart: ChartCircle,
   // The bar-chart glyph, for where a bar chart is actually meant.
   "chart-bars": Chart,
   "close-circle": CloseCircle,
+  // Copy-to-clipboard, for the inbound alias in AttachmentTray. A 29-character hex
+  // address is never typed by hand on a phone, so Copy is the primary action there.
+  copy: Copy,
   "document-text": DocumentText,
   eye: Eye,
   flag: Flag,
@@ -107,6 +152,50 @@ export const ICONS = {
   "money-recive": MoneyRecive,
   "money-send": MoneySend,
   more: More,
+  // Playback PAUSES, it does not stop. `stop-circle` shipped here by mistake and
+  // contradicted both the handler (which calls audio.pause()) and the aria-label
+  // ("Pause voice note"). Stop implies discarding, which the ✕ already does.
+  //
+  // The BARE form, not `pause-circle`: it swaps with `play`, which is the bare
+  // triangle rather than `play-circle`. A toggle whose two halves have different
+  // silhouettes reads as two different controls.
+  // ── CATEGORY + SOURCE GLYPHS ──────────────────────────────────────────────
+  // Added 2026-08-13. Every row previously wore the SAME category badge and the
+  // SAME source glyph, which made the row's most scannable position carry no
+  // information. `lib/categories/icons.ts` maps a free-text category name and a
+  // `tx_source` onto these; each one is present in the Figma twotone set too, so
+  // the icon-drift check stays green in both directions.
+  airplane: Airplane,
+  "bag-2": Bag2,
+  bank: Bank,
+  "empty-wallet": EmptyWallet,
+  mobile: Mobile,
+  // The paper RECEIPT, distinct from `receipt-item`: this one marks a transaction
+  // captured from a photo, while `receipt-item` is a fee or charge category.
+  receipt: Receipt,
+  bill: Bill,
+  briefcase: Briefcase,
+  bus: Bus,
+  car: Car,
+  "card-receive": CardReceive,
+  coffee: Coffee,
+  cup: Cup,
+  "edit-2": Edit2,
+  electricity: Electricity,
+  flash: Flash,
+  game: Game,
+  gift: Gift,
+  health: Health,
+  music: Music,
+  pet: Pet,
+  scissor: Scissor,
+  shop: Shop,
+  "shopping-cart": ShoppingCart,
+  tag: Tag,
+  teacher: Teacher,
+  truck: Truck,
+  whatsapp: Whatsapp,
+  pause: Pause,
   play: Play,
   profile: Profile,
   "receipt-item": ReceiptItem,
@@ -120,6 +209,9 @@ export const ICONS = {
   // and the correct visual counterpart to ReceiveSquare2.
   "send-square-2": ExportSquare,
   "shopping-bag": ShoppingBag,
+  // Forward-by-email, the fourth capture channel: an envelope, not a paperclip —
+  // the user is sending mail TO Spry, not attaching a file to a message.
+  sms: Sms,
   "stop-circle": StopCircle,
   "tick-circle": TickCircle,
   "tick-square": TickSquare,

@@ -720,3 +720,92 @@ describe('dedupeTransactions', () => {
     expect(result.duplicates).toHaveLength(0)
   })
 })
+
+// ---------------------------------------------------------------------------
+// REGRESSION — the two legs of one transfer share a reference.
+//
+// Found by running the real pipeline over a forwarded pair of alerts: a £150 move
+// between the user's own accounts arrived as a debit and a credit carrying the same
+// bank reference, and one leg was silently dropped as a duplicate.
+//
+// The damage was not "one row missing". The netting layer needs BOTH legs to confirm
+// a self-transfer; with one gone the survivor was an unpaired debit, which is held
+// for review as a possible transfer rather than excluded from spending. The same
+// shape hides money in the refund case: a credit that reverses a charge routinely
+// carries the charge's own reference, so the reversal would vanish and the original
+// charge would stand alone.
+//
+// `computeDedupHash` already keyed its external-ref basis on
+// `direction|reference|currency`. `areDuplicates` did not check direction at all, so
+// the hash and the predicate disagreed about what a duplicate was.
+// ---------------------------------------------------------------------------
+
+describe('areDuplicates — external_ref does NOT override direction', () => {
+  const TRANSFER_REF = 'SAVINGS-77192'
+
+  const debitLeg: DedupableTxn = {
+    id: 'txn-out',
+    direction: 'debit',
+    amountCents: 15_000,
+    currency: 'GBP',
+    occurredAt: '2026-08-19T09:14:00+01:00',
+    counterparty: 'PRIYA RAGHAVAN',
+    externalRef: TRANSFER_REF,
+    channel: 'sms',
+  }
+
+  const creditLeg: DedupableTxn = {
+    ...debitLeg,
+    id: 'txn-in',
+    direction: 'credit',
+  }
+
+  it('a debit and a credit sharing a reference are NOT duplicates', () => {
+    expect(areDuplicates(debitLeg, creditLeg)).toBe(false)
+    // Symmetric — the argument order must not decide it.
+    expect(areDuplicates(creditLeg, debitLeg)).toBe(false)
+  })
+
+  it('both legs survive dedup, so netting can still pair them', () => {
+    const result = dedupeTransactions([debitLeg, creditLeg])
+    expect(result.unique).toHaveLength(2)
+    expect(result.duplicates).toHaveLength(0)
+    expect(result.unique.map((t) => t.direction).sort()).toEqual(['credit', 'debit'])
+  })
+
+  it('the hash agrees: same reference, opposite direction → different keys', () => {
+    const out = computeDedupHash(debitLeg)
+    const back = computeDedupHash(creditLeg)
+    expect(out.basis).toBe('external_ref')
+    expect(back.basis).toBe('external_ref')
+    expect(out.hash).not.toBe(back.hash)
+  })
+
+  it('a refund carrying the original charge reference is kept, not swallowed', () => {
+    const charge: DedupableTxn = {
+      id: 'txn-charge',
+      direction: 'debit',
+      amountCents: 4_299,
+      currency: 'GBP',
+      occurredAt: '2026-08-10T14:02:00+01:00',
+      counterparty: 'ASOS.COM',
+      externalRef: 'MZ-4471902',
+      channel: 'sms',
+    }
+    const refund: DedupableTxn = { ...charge, id: 'txn-refund', direction: 'credit', occurredAt: '2026-08-14T11:20:00+01:00' }
+    const result = dedupeTransactions([charge, refund])
+    expect(result.unique).toHaveLength(2)
+  })
+
+  it('same reference AND same direction still collapses — the case this test does not weaken', () => {
+    const fromSms: DedupableTxn = { ...debitLeg, id: 'txn-sms', channel: 'sms' }
+    const fromEmail: DedupableTxn = {
+      ...debitLeg,
+      id: 'txn-email',
+      channel: 'whatsapp',
+      counterparty: 'Priya Raghavan (savings)',
+    }
+    expect(areDuplicates(fromSms, fromEmail)).toBe(true)
+    expect(dedupeTransactions([fromSms, fromEmail]).unique).toHaveLength(1)
+  })
+})

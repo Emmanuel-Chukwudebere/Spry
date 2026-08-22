@@ -47,9 +47,11 @@ import { ProposalCard } from "@/components/chat/proposal-card"
 import { AddDebtForm } from "@/components/debts/add-debt-form"
 import { RecordPaymentSheet } from "@/components/debts/record-payment-sheet"
 import { PaywallSheet } from "@/components/states/paywall-sheet"
+import { ActivityLine } from "@/components/chat/activity-line"
+import { AttachmentTray } from "@/components/chat/attachment-tray"
+import { ChatTopBar } from "@/components/chat/chat-top-bar"
 import { MessageBubble } from "@/components/chat/message-bubble"
 import { SuggestedPrompt } from "@/components/chat/suggested-prompt"
-import { TypingIndicator } from "@/components/chat/typing-indicator"
 import { VoiceButton } from "@/components/chat/voice-button"
 import { BottomNav, type NavTab } from "@/components/nav/bottom-nav"
 import { NudgeRow } from "@/components/nav/nudge-row"
@@ -216,8 +218,78 @@ export default function DesignSystemPage() {
 
         <Section
           title="Coach"
-          note="The typing dots carry a rhythm; a plain opacity pulse reads as a flicker."
+          note="Live state lives in the thread, not the header — so it joins the transcript. One shimmer across mark, icon and label."
         >
+          {/* The header carries the THREAD TITLE — nothing that changes while you
+              watch. No back button: BottomNav's Back variant owns that, at thumb
+              height. `more` opens a real menu; try it. The second bar shows an
+              empty thread, where `add` has nothing to do and is disabled, and a
+              free plan, where Export carries a lock. */}
+          <div className="flex flex-col gap-6">
+            <ChatTopBar
+              title="Food spend, last 3 months"
+              onNewThread={() => {}}
+              onHistory={() => {}}
+              onRename={() => {}}
+              onExport={() => {}}
+              onDelete={() => {}}
+            />
+            <ChatTopBar
+              title="New conversation"
+              isEmpty
+              onNewThread={() => {}}
+              onHistory={() => {}}
+              onRename={() => {}}
+              onExport={() => {}}
+              canExport={false}
+              onDelete={() => {}}
+            />
+          </div>
+
+          {/* The picker behind the Composer's attach control. Two states: before
+              the alias is known, and with it — where the alias truncates beside a
+              Copy button rather than wrapping mid-token. */}
+          <div className="flex flex-col gap-6">
+            {/* Before the alias exists, and after. The email rows read "Set up"
+                until there is one to show. */}
+            <AttachmentTray
+              onCamera={() => {}}
+              onPhotos={() => {}}
+              onFiles={() => {}}
+              onTransactionEmail={() => {}}
+              onStatementEmail={() => {}}
+              onClose={() => {}}
+            />
+            <AttachmentTray
+              alias="u-7f3a9c2e4b1d@in.usespry.xyz"
+              onCamera={() => {}}
+              onPhotos={() => {}}
+              onFiles={() => {}}
+              onTransactionEmail={() => {}}
+              onStatementEmail={() => {}}
+              onClose={() => {}}
+            />
+          </div>
+
+          {/* The coach's live state, in the thread rather than the header — so it
+              joins the transcript and becomes the audit trail for an agent that can
+              write. The mark/glyph rotates and the label shimmers while live; both
+              stop when the line resolves. */}
+          <div className="flex max-w-md flex-col gap-1">
+            <ActivityLine kind="thinking">Thinking</ActivityLine>
+            <ActivityLine kind="reading">Reading your receipt</ActivityLine>
+            <ActivityLine kind="searching">
+              Searching 412 transactions for “uber”
+            </ActivityLine>
+            <ActivityLine kind="acting">Updating your japa fund</ActivityLine>
+            <ActivityLine kind="done">
+              Added ₦20,000 to Japa fund — now ₦145,000 of ₦800,000
+            </ActivityLine>
+            <ActivityLine kind="failed">
+              Couldn’t reach your goal — try again?
+            </ActivityLine>
+          </div>
+
           <div className="flex max-w-md flex-col gap-3">
             <MessageBubble role="user">
               How much did I spend on food this week?
@@ -228,7 +300,13 @@ export default function DesignSystemPage() {
             >
               You spent ₦18,000 on food this week, 20% below your budget.
             </MessageBubble>
-            <TypingIndicator />
+            {/*
+              No TypingIndicator here. `ActivityLine kind="thinking"` says the same
+              thing and says it better: it names what is happening, and it stays in
+              the transcript as a record. Two "the coach is working" signals in one
+              thread is one too many — the dots component remains in the DS for a
+              plain non-agentic wait, but the coach surface uses ActivityLine.
+            */}
             <div className="flex flex-wrap gap-2">
               <SuggestedPrompt onSelect={() => {}}>
                 How much did I save this month?
@@ -372,7 +450,7 @@ export default function DesignSystemPage() {
               currency="₦"
               direction="out"
               category={{ name: "Groceries", rank: "primary" }}
-              sourceIcon={<Icon name="receipt-item" />}
+              source="receipt"
             />
             <TxnRow
               merchant="Client payout"
@@ -393,11 +471,12 @@ export default function DesignSystemPage() {
             <InsightCard actionLabel="View details" onAction={() => {}}>
               You spent 20% more on transport this week.
             </InsightCard>
+            {/* Kobo, not formatted strings — the bar is derived from these, so it cannot
+                disagree with the figures printed under it. 15,000,000 kobo = ₦150,000. */}
             <GoalCard
               name="Emergency Fund"
-              saved="₦150,000 saved"
-              target="of ₦250,000"
-              ratio={0.6}
+              savedKobo={15_000_000}
+              targetKobo={25_000_000}
               projectedDate="On track — projected Dec 2026"
             />
             <Card variant="glass" className="min-h-32">
@@ -409,9 +488,12 @@ export default function DesignSystemPage() {
           </div>
 
           <div className="flex flex-col gap-6">
-            <BudgetBar category="Food" spent="₦18,000" limit="₦30,000" ratio={0.6} />
-            <BudgetBar category="Transport" spent="₦26,000" limit="₦30,000" ratio={0.87} />
-            <BudgetBar category="Fun" spent="₦34,000" limit="₦30,000" ratio={1.13} />
+            {/* Kobo. The bar is derived from these, so it cannot disagree with the
+                figures beside it — and `state` is still the caller's call, since where
+                "near" begins is a product decision rather than arithmetic. */}
+            <BudgetBar category="Food" spentKobo={1_800_000} limitKobo={3_000_000} />
+            <BudgetBar category="Transport" spentKobo={2_600_000} limitKobo={3_000_000} />
+            <BudgetBar category="Fun" spentKobo={3_400_000} limitKobo={3_000_000} />
           </div>
 
           <div className="flex flex-col divide-y divide-border rounded-2xl bg-surface">

@@ -206,9 +206,29 @@ function counterpartiesCompatible(a: string | null, b: string | null): boolean {
 }
 
 /**
- * Do two txns share the same normalised, non-empty external_ref?
+ * Do two txns share the same normalised, non-empty external_ref AND the same direction?
+ *
+ * ── WHY DIRECTION IS PART OF THE PRIMARY TEST ────────────────────────────────
+ * It was not, and that dropped real money. Banks put the SAME reference on BOTH SIDES of a movement,
+ * so the two legs of a transfer between a person's own accounts — the debit leaving one account and
+ * the credit arriving in the other — shared a reference and one was silently discarded as a
+ * duplicate. Refunds and reversals behave the same way: the credit that reverses a charge commonly
+ * carries the charge's own reference.
+ *
+ * The consequences ran in both directions. Losing the credit leg left an unpaired debit, which the
+ * netting layer then could not confirm as a transfer, so it was held for review as a possible one
+ * instead of being excluded from spending. Losing a refund leg would have left the original charge
+ * standing with nothing to offset it — money spent that had come back.
+ *
+ * `computeDedupHash` already had this right: its external-ref canonical string is
+ * `direction|reference|currency`. So the hash and this predicate disagreed about what a duplicate
+ * was, and the hash was the one that was correct.
+ *
+ * Two SOURCES reporting one real transaction always agree on its direction, which is the case this
+ * test exists to catch — so requiring a match costs nothing it was meant to find.
  */
 function sameExternalRef(a: DedupableTxn, b: DedupableTxn): boolean {
+  if (a.direction !== b.direction) return false
   const ra = normalizeExternalRef(a.externalRef)
   const rb = normalizeExternalRef(b.externalRef)
   return ra !== '' && rb !== '' && ra === rb

@@ -250,18 +250,30 @@ export const COACH_TOOLS: CoachTool[] = [
   {
     name: 'fx_position',
     description:
-      'Foreign-currency exposure: net position per currency and its value in a quote currency. Use for USD earners asking about FX.',
+      'Money held or moved in currencies OTHER than the home one: how much came in and went out per ' +
+      'currency, and what the net is worth in a chosen currency. Use for any question about a ' +
+      'foreign currency by name — money sent from family abroad, a transfer from home, earnings ' +
+      'invoiced in another currency, a balance in an overseas account, or "what is that worth in X". ' +
+      'Set `quote` to the currency the answer should be expressed in. ' +
+      'READING THE RESULT: inside each entry of `byCurrency`, `incomeCents`, `expenseCents` and ' +
+      '`netCents` are in THAT ENTRY\'S OWN `currency` — only `netQuoteCents` is in `quote`. Never ' +
+      'describe one entry\'s figures using another entry\'s currency.',
     parameters: {
       type: 'object',
       properties: {
         quote: { type: 'string', description: 'Quote currency (3 letters). Defaults to NGN.' },
-        from: { type: 'string', description: 'Start date, YYYY-MM-DD. Defaults to ~1 month ago.' },
+        from: { type: 'string', description: 'Start date, YYYY-MM-DD. Defaults to ~12 months ago.' },
         to: { type: 'string', description: 'End date, YYYY-MM-DD. Defaults to today.' },
       },
     },
     handler: (args, ctx) => {
       const quote = argCurrency(args, 'quote', 'NGN')
-      const range = argRange(args, ctx.now, 1)
+      /* Twelve months, not one. A foreign-currency position is built out of infrequent events — an
+         invoice, a transfer from family, a quarterly award — so a 30-day default window routinely
+         contained none of them, and the model then answered "how much have I had from home" from
+         whatever the window DID hold, which was the home-currency spending. Same window as leak
+         detection, and for the same reason: the signal is sparse. */
+      const range = argRange(args, ctx.now, 12)
       return insights.getFxPosition(ctx.supabase, quote, range, ctx.queries)
     },
   },

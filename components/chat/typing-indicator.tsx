@@ -1,7 +1,14 @@
 /**
  * TypingIndicator — Figma: `TypingIndicator` (COMPONENT)
  *
- * Three accent dots on a `bg-elevated` pill, shown while the coach composes.
+ * Three accent dots, unboxed, shown while the coach composes.
+ *
+ * NO PILL (2026-08-12). It was `bg-elevated`, matching the coach bubble at the
+ * time. The coach bubble lost its fill, and this had to follow: the dots are the
+ * coach mid-sentence, so a pill here that the finished sentence does not have would
+ * make the reply appear to shed a container as it arrives. Horizontal padding goes
+ * with the fill for the same reason as the bubble — unboxed content aligns to the
+ * thread margin.
  *
  * MOTION: each dot lifts and brightens in turn on a 160ms offset, so the row
  * reads as a RHYTHM. That rhythm is the whole message — it says a reply is on
@@ -29,7 +36,7 @@ function TypingIndicator({ className }: TypingIndicatorProps) {
       role="status"
       aria-live="polite"
       className={cn(
-        "inline-flex w-fit items-center gap-1 rounded-full bg-bg-elevated px-3 py-2.5",
+        "inline-flex w-fit items-center gap-1 py-2.5",
         className,
       )}
     >

@@ -14,12 +14,32 @@
  */
 import { cn } from "@/lib/utils"
 import { AmountText } from "@/components/money/amount-text"
+import { MoneyFigure } from "@/components/money/money-figure"
 
 export type BalanceHeroProps = {
-  /** Pre-formatted balance including its currency, e.g. "₦1,245,300". */
-  balance: string
-  /** Currency affix for the delta figures. */
+  /**
+   * Integer minor units — kobo. This was a pre-formatted string including the currency
+   * ("₦1,245,300") rendered whole in `text-display-2xl`, i.e. Syne at 36–44px — the single
+   * worst place in the product for Syne's ₦ overrun, because the defect scales with type
+   * size and this is the largest figure the app draws. `MoneyFigure` keeps the symbol in the
+   * body face and the digits in Syne.
+   */
+  balanceKobo: number
+  /**
+   * Currency affix for the two delta figures, which arrive PRE-FORMATTED — so this is a
+   * display symbol ("₦", "£"), not a code.
+   *
+   * It is separate from `currencyCode` below because the two do different jobs: the deltas are
+   * strings the caller already formatted, while the balance is a number this component formats
+   * itself and therefore needs a real ISO code for. Collapsing them would mean either passing
+   * a symbol to `Intl` (which throws) or re-deriving a symbol from a code (which gets it wrong
+   * for the locales where the symbol is not the first thing in the string).
+   */
   currency?: string
+  /** ISO 4217 code for the balance figure. Defaults to the home market. */
+  currencyCode?: string
+  /** BCP 47 tag for the balance figure. */
+  locale?: string
   /** Pre-formatted month-to-date inflow magnitude. */
   income?: string
   /** Pre-formatted month-to-date outflow magnitude. */
@@ -36,8 +56,10 @@ export type BalanceHeroProps = {
 }
 
 function BalanceHero({
-  balance,
+  balanceKobo,
   currency = "₦",
+  currencyCode = "NGN",
+  locale = "en-NG",
   income,
   expense,
   label = "Total Balance",
@@ -52,14 +74,16 @@ function BalanceHero({
       <p className="w-full text-caption text-text-muted">{label}</p>
 
       {/* Plain text, per Figma — the headline balance has no direction to show. */}
-      <p
+      <MoneyFigure
+        kobo={balanceKobo}
+        currency={currencyCode}
+        locale={locale}
+        as="p"
         className={cn(
-          "text-text tabular-nums",
+          "text-text",
           scale === "hero" ? "text-display-2xl" : "text-amount-lg",
         )}
-      >
-        {balance}
-      </p>
+      />
 
       {(income || expense) && (
         <div className="flex w-full items-start gap-5">

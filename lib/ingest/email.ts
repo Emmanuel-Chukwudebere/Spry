@@ -31,6 +31,7 @@
 import type { IngestChannel, IngestResult, PipelineDeps, RawCapture } from './pipeline'
 import { ingest as defaultIngest } from './pipeline'
 import type { IngestContextData } from '@/lib/db/queries'
+import { lockedPdfMessage, lockedPdfNudge } from './locked-pdf'
 
 // ---------------------------------------------------------------------------
 // Wire format — must match workers/email-inbound/src/index.ts
@@ -62,7 +63,27 @@ export interface InboundEmail {
 export type InboundResult =
   | { ok: true; outcome: 'captured'; rawCaptureId: string; autoSaved: number; pending: number }
   | { ok: true; outcome: 'held_pending_sender'; rawCaptureId: string }
-  | { ok: true; outcome: 'locked'; rawCaptureId: string; lockedFiles: string[] }
+  /**
+   * `guidance` is NOT optional, and that is the point of #63. The outcome used to carry only
+   * the filenames, and nothing downstream consumed it — so a forwarded statement produced no
+   * reply at all, which is the silent decline. Making the copy part of the result means a
+   * caller cannot handle this case without having something to say, and the wording lives in
+   * one place instead of being reinvented per channel.
+   */
+  | {
+      ok: true
+      outcome: 'locked'
+      rawCaptureId: string
+      lockedFiles: string[]
+      /**
+       * Carried so the route can DELIVER the guidance into this user's coach thread. Resolved
+       * here from the recipient alias — the route must never re-derive it, and must never take it
+       * from the request body: the recipient address is the only authenticated identity in an
+       * inbound email, and the From header is trivially spoofed.
+       */
+      userId: string
+      guidance: { message: string; nudge: ReturnType<typeof lockedPdfNudge> }
+    }
   | { ok: true; outcome: 'duplicate' }
   | { ok: false; error: 'unknown_alias' | 'blocked_sender' | 'invalid_payload' | 'server_error' }
 
@@ -297,7 +318,17 @@ export async function handleInboundEmail(
       fromEmail: email.from,
       attachmentCount: email.attachments.length,
     })
-    return { ok: true, outcome: 'locked', rawCaptureId, lockedFiles }
+    return {
+      ok: true,
+      outcome: 'locked',
+      rawCaptureId,
+      lockedFiles,
+      userId: user.userId,
+      guidance: {
+        message: lockedPdfMessage(lockedFiles),
+        nudge: lockedPdfNudge(lockedFiles),
+      },
+    }
   }
 
   // --- 4. Run the existing pipeline. Email is just another text channel. ---
@@ -315,6 +346,7 @@ export async function handleInboundEmail(
         categories: ctx.categories,
         today,
         timezone: ctx.timezone,
+        country: ctx.country ?? undefined,
       },
       pipelineDeps,
     )

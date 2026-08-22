@@ -84,8 +84,19 @@
   --accent: #2e6bff;
   --accent-hover: #1f57e6;
   --accent-press: #1743b8;
+  /* accent-text — accent for TEXT, and it is not the same colour.
+     `accent` was tuned against white and lands on exactly 4.50:1, so it FAILS AA the moment
+     the same blue sits on `bg-elevated` (4.21:1) — which is every card, sheet and nav pill.
+     Measured, not guessed. This step is 5.50:1 on bg-elevated.
+     Same split as `--cat-*-text`: a hue can clear 3:1 as a fill or glyph and fail 4.5:1 as
+     small text, so the ramp carries both. Use `accent` for fills and icons, `accent-text` for
+     any accent-coloured words. */
+  --accent-text: #1f57e6;
   --on-accent: #ffffff;
   --focus-ring: #2e6bff;
+  /* scrim — the dimming layer under a modal. The colour only; opacity belongs to the
+     usage, so a heavier modal can go darker without a second token. */
+  --scrim: #0a0a0b;
 
   /* primary = near-black "Ink" — a SEPARATE token from accent. Ink buttons,
      user chat bubbles, avatar circles, bottom-nav chrome. */
@@ -107,16 +118,71 @@
   --success-on-fill: #ffffff;
 
   --warning-surface: #fbf2dd;
-  --warning-text: #b37e12;
+  /* Darkened from #b37e12, which measured 3.19:1 on `warning-surface` (#fbf2dd) and FAILED AA.
+     Like `accent`, this step was tuned against white — where it passes — and then used on its
+     own tint, which is the only place it ever appears. Derived by walking toward black in 2%
+     steps and stopping at the first passing value, so the hue still reads as amber rather than
+     brown: 4.67:1. */
+  --warning-text: #8f650e;
   --warning-border: #f5e1b0;
   --warning-fill: #e6a21f;
   --warning-on-fill: #ffffff;
 
   --danger-surface: #fceaea;
-  --danger-text: #c93b40;
+  /* 4.33:1 on `danger-surface` (#fceaea) — a near miss, but a miss. Now 4.62:1. */
+  --danger-text: #c1393d;
   --danger-border: #f7c9cb;
   --danger-fill: #e5484d;
   --danger-on-fill: #ffffff;
+
+
+  /* ── CATEGORY PALETTE — 10 hues ────────────────────────────────────────
+     Added 2026-08-14. The user's diagnosis: "we use the same hue for blue
+     everywhere, that makes everything look like an action". `accent` was doing two
+     incompatible jobs — marking a control AND standing in for the top data series.
+     A category now carries its own hue, so a chart arc cannot read as a button.
+
+     Solved, not eyeballed: hues >=28deg apart so no two are confusable, saturation
+     held in one narrow band (0.62-0.76) so ten hues read as one family, lightness
+     per hue so a white 12px glyph clears 3:1. See build-category-palette.js.
+
+     Steps:  DEFAULT the swatch (arc, dot, badge fill) · -soft a light tint for a
+     row background · -text a shade that clears 4.5:1 as small text (the swatch
+     itself does NOT — 3.25:1 is the non-text floor).
+
+     Nothing here sits within 20deg of accent 222deg. That exclusion is functional,
+     not a ban on expressive colour: greens, ambers and reds are all in play.
+     -------------------------------------------------------------------------- */
+  --cat-coral: #e36b47;
+  --cat-coral-soft: #fae4de;
+  --cat-coral-text: #9f4b32;
+  --cat-amber: #b38822;
+  --cat-amber-soft: #f1ead7;
+  --cat-amber-text: #7d5f18;
+  --cat-citron: #829818;
+  --cat-citron-soft: #e9ecd5;
+  --cat-citron-text: #5b6a11;
+  --cat-lime: #50a121;
+  --cat-lime-soft: #e0eed7;
+  --cat-lime-text: #387117;
+  --cat-emerald: #19a363;
+  --cat-emerald-soft: #d6eee3;
+  --cat-emerald-text: #127245;
+  --cat-teal: #199ea3;
+  --cat-teal-soft: #d6eeee;
+  --cat-teal-text: #126f72;
+  --cat-indigo: #816add;
+  --cat-indigo-soft: #e8e4f9;
+  --cat-indigo-text: #5a4a9b;
+  --cat-purple: #be6add;
+  --cat-purple-soft: #f3e4f9;
+  --cat-purple-text: #854a9b;
+  --cat-magenta: #e655c4;
+  --cat-magenta-soft: #fbe0f4;
+  --cat-magenta-text: #a13c89;
+  --cat-pink: #de688b;
+  --cat-pink-soft: #f9e4ea;
+  --cat-pink-text: #9b4961;
 
   --info-surface: #eef3ff;
   --info-text: #1743b8;
@@ -177,14 +243,38 @@
   --border: #1d1d20;
   --border-strong: #2e2e34;
   --text: #f7f7f8;
-  --text-muted: #6b6b72;
-  --text-faint: #45454d;
+  /* MEASURED FIX 2026-08-12 — dark mode's secondary text failed WCAG AA badly.
+     As shipped, against the three dark surfaces (#0a0a0b / #141416 / #1d1d20):
+
+       text-muted  #6b6b72  →  3.74 : 3.48 : 3.18   all FAIL (AA needs 4.5)
+       text-faint  #45454d  →  2.08 : 1.94 : 1.77   all FAIL, badly
+
+     Dark mode is not an inversion of light: light-mode `#6b6b72` measures 5.29 on
+     white and passes, so the same value reused on a near-black ground reads as a
+     different, failing colour. Six failures, all on real content — `text-faint`
+     carries the coach's source citation ("Based on 12 transactions"), which is the
+     trust signal, and `text-muted` carries secondary body copy on every screen.
+
+     Lightened the minimum needed to clear 4.5:1 on the WORST surface (surface-3),
+     holding the same cool-neutral hue:
+       text-muted  #6b6b72 → #9494a0   6.60 : 6.14 : 5.61   PASS
+       text-faint  #45454d → #8a8a94   5.79 : 5.38 : 4.92   PASS
+     The two stay a visible step apart, so the hierarchy survives the fix. */
+  --text-muted: #9494a0;
+  --text-faint: #8a8a94;
 
   --accent: #2e6bff;
   --accent-hover: #5c86ff;
   --accent-press: #8aa8ff;
+  /* LIGHTER in dark mode, not darker — the direction of a text-safe step depends on the
+     surface behind it. #8fb0ff is 8.61:1 on the dark `bg-elevated` (#141416); darkening it
+     the way the light theme does would make a link disappear. Same flip as `--cat-*-text`. */
+  --accent-text: #8fb0ff;
   --on-accent: #ffffff;
   --focus-ring: #2e6bff;
+  /* Near-black in both themes: a scrim's job is to push the layer behind it out of
+     consideration, and that reads the same either way. */
+  --scrim: #0a0a0b;
 
   --primary: #ffffff;
   --primary-hover: #f7f7f8;
@@ -202,13 +292,17 @@
   --success-on-fill: #ffffff;
 
   --warning-surface: #6e4d08;
-  --warning-text: #edbe57;
+  /* Dark mode walks the OTHER WAY — toward white, because the surface is dark and darkening
+     the text would make it vanish. Direction is decided by the surface's luminance, not by the
+     theme's name. 4.44:1 -> 4.54:1 on #6e4d08. */
+  --warning-text: #eec15e;
   --warning-border: #b37e12;
   --warning-fill: #e6a21f;
   --warning-on-fill: #ffffff;
 
   --danger-surface: #7a2427;
-  --danger-text: #ef868a;
+  /* 4.00:1 on #7a2427 — the worst of the four. Now 4.57:1. */
+  --danger-text: #f1979a;
   --danger-border: #c93b40;
   --danger-fill: #e5484d;
   --danger-on-fill: #ffffff;
@@ -225,6 +319,37 @@
   --overlay: color-mix(in srgb, var(--neutral-950) 55%, transparent);
   --elevation-card: 0 4px 16px 0 color-mix(in srgb, var(--neutral-950) 45%, transparent);
   --elevation-raised: 0 35px 60px color-mix(in srgb, var(--neutral-950) 60%, transparent);
+
+  /* Category hues in dark mode. The SWATCH is unchanged — a category's colour is
+     its identity, and an identity that shifts with the theme is not one, so
+     `--cat-teal` is deliberately absent here and inherits from :root.
+
+     Only the two derived steps move, and both had to be re-solved:
+       -soft  mixed toward the near-black bg. The light-mode tint is an 82% mix
+              toward white, which is a pale wash that is invisible on #0a0a0b.
+       -text  mixed toward WHITE. The light-mode shade (30% toward black) measures
+              only ~3.3:1 against #0a0a0b and fails AA; a 30% lift toward white
+              clears it for all ten (7.75-9.04, measured). */
+  --cat-coral-soft: #351d17;
+  --cat-coral-text: #eb977e;
+  --cat-amber-soft: #2c2310;
+  --cat-amber-text: #caac64;
+  --cat-citron-soft: #22260e;
+  --cat-citron-text: #a8b75d;
+  --cat-lime-soft: #18280f;
+  --cat-lime-text: #85bd64;
+  --cat-emerald-soft: #0d291d;
+  --cat-emerald-text: #5ebf92;
+  --cat-teal-soft: #0d2829;
+  --cat-teal-text: #5ebbbf;
+  --cat-indigo-soft: #221d35;
+  --cat-indigo-text: #a797e7;
+  --cat-purple-soft: #2e1d35;
+  --cat-purple-text: #d297e7;
+  --cat-magenta-soft: #361930;
+  --cat-magenta-text: #ee88d6;
+  --cat-pink-soft: #341d25;
+  --cat-pink-text: #e895ae;
 }
 
 /* ── Tailwind theme mapping ─────────────────────────────────────────────────
@@ -249,7 +374,9 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-press: var(--accent-press);
+  --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
+  --color-scrim: var(--scrim);
   --color-focus-ring: var(--focus-ring);
 
   --color-ink: var(--primary);
@@ -285,6 +412,39 @@
   --color-info-border: var(--info-border);
   --color-info-fill: var(--info-fill);
   --color-info-on-fill: var(--info-on-fill);
+
+
+  /* Category hues → bg-cat-teal, text-cat-teal-text, bg-cat-teal-soft, … */
+  --color-cat-coral: var(--cat-coral);
+  --color-cat-coral-soft: var(--cat-coral-soft);
+  --color-cat-coral-text: var(--cat-coral-text);
+  --color-cat-amber: var(--cat-amber);
+  --color-cat-amber-soft: var(--cat-amber-soft);
+  --color-cat-amber-text: var(--cat-amber-text);
+  --color-cat-citron: var(--cat-citron);
+  --color-cat-citron-soft: var(--cat-citron-soft);
+  --color-cat-citron-text: var(--cat-citron-text);
+  --color-cat-lime: var(--cat-lime);
+  --color-cat-lime-soft: var(--cat-lime-soft);
+  --color-cat-lime-text: var(--cat-lime-text);
+  --color-cat-emerald: var(--cat-emerald);
+  --color-cat-emerald-soft: var(--cat-emerald-soft);
+  --color-cat-emerald-text: var(--cat-emerald-text);
+  --color-cat-teal: var(--cat-teal);
+  --color-cat-teal-soft: var(--cat-teal-soft);
+  --color-cat-teal-text: var(--cat-teal-text);
+  --color-cat-indigo: var(--cat-indigo);
+  --color-cat-indigo-soft: var(--cat-indigo-soft);
+  --color-cat-indigo-text: var(--cat-indigo-text);
+  --color-cat-purple: var(--cat-purple);
+  --color-cat-purple-soft: var(--cat-purple-soft);
+  --color-cat-purple-text: var(--cat-purple-text);
+  --color-cat-magenta: var(--cat-magenta);
+  --color-cat-magenta-soft: var(--cat-magenta-soft);
+  --color-cat-magenta-text: var(--cat-magenta-text);
+  --color-cat-pink: var(--cat-pink);
+  --color-cat-pink-soft: var(--cat-pink-soft);
+  --color-cat-pink-text: var(--cat-pink-text);
 
   /* Control knobs + modal scrim */
   --color-thumb: var(--thumb);
@@ -786,6 +946,151 @@
   30% {
     transform: translateY(-3px);
     opacity: 1;
+  }
+}
+
+/* A light sweeping ACROSS TEXT, for the coach's live status line ("Reading your
+   receipt…"). Not `animate-pulse`: a whole-line fade reads as a broken element,
+   whereas a travelling highlight reads as work in progress — the same reason the
+   typing dots stagger instead of pulsing together.
+
+   Implemented as a moving background clipped to the glyphs, so it needs
+   `background-clip: text` and a transparent fill on the element (see
+   `.shimmer-sweep`). `background-position` is the only animated property, which the
+   compositor handles without touching layout.
+
+   NAMED `shimmer-sweep`, NOT `text-shimmer`: `tailwind-merge` parses any
+   `text-*` class as a text-colour utility, so `cn("text-shimmer",
+   "text-text-muted")` silently resolved to `text-text-muted` alone and the class
+   never reached the DOM. Verified directly — `twMerge('text-shimmer
+   text-text-muted')` returns `text-text-muted`. Any custom class beginning `text-`
+   is at risk of this; avoid the prefix for non-colour utilities.
+
+   The gradient's mid-stop is the ACTIVE colour and the ends are the resting colour,
+   so the line never drops below its normal contrast — the sweep only ever brightens.
+   That matters because this is a live region a screen-reader user is also hearing;
+   it must stay legible at every frame, not dim to invisibility mid-cycle. */
+/* The brand swoosh, alive but not spinning. A gentle scale from its own base plus
+   a small opacity lift, so the mark reads as breathing while the coach works.
+   `transform-origin: 50% 100%` (set inline on the path) anchors it at the foot of
+   the stroke, so it grows the way the swoosh is drawn rather than ballooning from
+   its centre. */
+@keyframes mark-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* A mask cannot be driven by `background-position` — it needs its own property, and
+   the -webkit- alias must be animated too or Chrome ignores it. This is why the
+   icon shimmer initially did nothing while its mask was correctly applied:
+   `maskPosition` stayed at `0% 0%` for the whole cycle. */
+@keyframes mask-shimmer {
+  0% {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  100% {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
+
+/* THE `currentColor` TRAP. An earlier version built the gradient from
+   `currentColor` at the resting stops. That renders the glyphs WHITE — invisible,
+   with a bright band travelling through the gap. `background-clip: text` requires
+   `color: transparent` on the element, and `currentColor` inside the gradient then
+   resolves to that same transparent colour, so the "resting" stops paint nothing.
+
+   So the stops must be explicit token values, never `currentColor`. `--text-muted`
+   is the resting tone and `--text` the crest: the sweep BRIGHTENS toward the
+   primary text colour and never dims below the line's normal contrast, which
+   matters because this is a live region a screen-reader user is also hearing. */
+.shimmer-sweep {
+  background-image: linear-gradient(
+    100deg,
+    var(--text-muted) 0%,
+    var(--text-muted) 40%,
+    var(--text) 50%,
+    var(--text-muted) 60%,
+    var(--text-muted) 100%
+  );
+  /* `no-repeat` IS LOAD-BEARING. The default `repeat` tiles the 250%-wide
+     gradient, so a bright band sits in every tile and there is nothing for the
+     sweep to travel across — `background-position` animates correctly and the text
+     looks completely static. Verified live: position read 63.709% mid-cycle while
+     the highlight never appeared to move. */
+  background-repeat: no-repeat;
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The same sweep for an ICON, which cannot use background-clip: an inline SVG
+   paints its own fill, so the highlight travels via a mask instead. The glyph
+   keeps its colour and a band of it brightens. */
+.shimmer-sweep-icon {
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    rgb(0 0 0 / 0.45) 0%,
+    rgb(0 0 0 / 0.45) 40%,
+    rgb(0 0 0 / 1) 50%,
+    rgb(0 0 0 / 0.45) 60%,
+    rgb(0 0 0 / 0.45) 100%
+  );
+  mask-image: linear-gradient(
+    100deg,
+    rgb(0 0 0 / 0.45) 0%,
+    rgb(0 0 0 / 0.45) 40%,
+    rgb(0 0 0 / 1) 50%,
+    rgb(0 0 0 / 0.45) 60%,
+    rgb(0 0 0 / 0.45) 100%
+  );
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  /* Same reason as the text sweep: a repeating mask has a bright band in every
+     tile, so nothing appears to move. */
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shimmer-sweep {
+    animation: text-shimmer 1.8s linear infinite;
+  }
+  /* A DIFFERENT keyframe — see mask-shimmer. Sharing text-shimmer here was the bug
+     that left the icons static. */
+  .shimmer-sweep-icon {
+    animation: mask-shimmer 1.8s linear infinite;
+  }
+}
+
+/* Reduced motion keeps the colour but drops the sweep — the status is still
+   legible and still announced, it simply does not travel. */
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-sweep {
+    background-image: none;
+    color: var(--text-muted);
+  }
+  .shimmer-sweep-icon {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

@@ -230,7 +230,21 @@ function Composer({
           disabled={disabled}
           aria-label="Message"
           className={cn(
-            "min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-1 py-2",
+            // `py-0`, NOT `py-2`. MEASURED BUG (2026-08-12): the placeholder's
+            // descenders were clipped on every load until the user typed and
+            // deleted a character.
+            //
+            //   line-height 28 + padding 8 + 8 = 44px needed  (scrollHeight = 44)
+            //   element height                 = 28px         (rows=1 + self-center)
+            //   content box                    = 28 − 16 = 12px
+            //
+            // So the glyphs had 12px of a 28px line box and `overflow-hidden` ate
+            // the rest, silently. Typing then deleting triggered the autosize
+            // effect, which set an explicit height and hid the symptom — which is
+            // exactly why it looked like a load-order bug rather than a box-model
+            // one. Vertical centring is the flex parent's job (`items-center`);
+            // padding here only starves the line box.
+            "min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-1 py-0",
             "text-body-lg outline-none placeholder:text-text-faint",
             "disabled:cursor-not-allowed",
             // The scrollbar is hidden, not absent: past `maxRows` the field still

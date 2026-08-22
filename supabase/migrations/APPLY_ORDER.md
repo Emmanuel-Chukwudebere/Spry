@@ -89,4 +89,28 @@ Verified: 2 profile cols, 4 raw_captures cols, inbox_senders present with RLS en
 1 owner policy, tx_source now ends in 'email'. Also probed the alias CHECK inside a
 rolled-back DO block — it correctly refused a weak alias ('u-1'), so the constraint is
 effective rather than merely declared. Security advisor unchanged (single benign
+
+17. 0013_chat_threads.sql — apply_migration. FULLY TRANSACTIONAL; no ALTER TYPE ADD VALUE,
+    so unlike steps 3/9/15 it needs no separate non-transactional step. It creates two NEW
+    enums (`chat_role`, `chat_confirmation_state`) which is transactional — only ADDING a
+    value to an existing enum is not.
+    Adds: `chat_threads` (title nullable — the coach names it from the first exchange;
+    `last_message_at` for the thread list; soft `archived_at`), `chat_messages` (role
+    includes 'tool' so a resumed transcript is REPLAYABLE — dropping tool rows would leave
+    the model restating numbers it can no longer see, the one thing the system prompt
+    forbids; `artifacts` jsonb because rich content is a thread SIBLING, not markup inside
+    the text; `source` chat|nudge|capture because nudges land in the thread), and
+    `chat_confirmations` — the fail-closed seam for write tools, built BEFORE the first one
+    exists so a mutation cannot ship without it. All three: owner-only RLS.
+    Two triggers, both in the database rather than in application code because there are
+    three writers: `chat_messages_bump` maintains `last_message_at`, and
+    `chat_messages_owner` refuses a message whose denormalised `user_id` does not match its
+    thread's owner — without it a valid session could insert into someone else's thread,
+    since RLS only ever checks the column the caller supplied.
+    NOT YET APPLIED — needs a run against fkxqkfsfewukknkgkiiy, then verify: 3 tables with
+    RLS enabled and 1 owner policy each, 2 enums present, both triggers present, and probe
+    the owner trigger inside a rolled-back block (insert a message with a mismatched
+    user_id and confirm it RAISES) so the guard is proven effective rather than declared.
+
+(Historic note for step 16, kept for provenance: Security advisor unchanged, single benign
 extension_in_public/vector WARN).

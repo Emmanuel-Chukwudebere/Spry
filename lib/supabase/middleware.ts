@@ -35,7 +35,27 @@ import { NextResponse, type NextRequest } from 'next/server'
  * `/` is the marketing site and must stay public. Exact matches only, except for
  * the prefixes below, so `/homework` can never be mistaken for `/home`.
  */
-const PUBLIC_EXACT = new Set(['/', '/sign-in', '/sign-up', '/check-email', '/auth-error'])
+const PUBLIC_EXACT = new Set([
+  '/',
+  '/sign-in',
+  '/sign-up',
+  '/check-email',
+  '/auth-error',
+  /**
+   * The unlisted demo surface.
+   *
+   * PUBLIC and UNLISTED are different properties, and this route needs both. It has to be public in
+   * the auth sense because the whole point is sending it to someone who has no account — without
+   * this entry the deny-by-default rule above redirects them to `/sign-in`, which is not a page that
+   * exists yet, so the link would simply be broken for its only audience.
+   *
+   * It stays unlisted by not being linked from anywhere, and by carrying `noindex` in its own
+   * metadata rather than a `Disallow` line in robots.txt — which would publish the path to anyone who
+   * reads the file. Its two model-calling API routes carry their own guard (lib/demo/guard.ts);
+   * being reachable is not the same as being unprotected.
+   */
+  '/quid-demo',
+])
 
 /** Public prefixes: the auth callback, and the DS proof sheet. */
 const PUBLIC_PREFIXES = ['/auth/', '/ds']

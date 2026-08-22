@@ -57,6 +57,50 @@ Month abbreviations: JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC`,
       'USSD',
     ],
   },
+  /**
+   * United Kingdom.
+   *
+   * Added because without it a GB capture fell through to `DEFAULT_CONTEXT` and every amount with no
+   * symbol was read as DOLLARS. That is not a rounding error — a £5 top-up recorded as $5 is a wrong
+   * currency in the ledger, and the money engine will then refuse to aggregate it or convert it at
+   * the wrong rate.
+   *
+   * DD/MM/YYYY is listed first and explicitly, because it is the ambiguity that matters here: British
+   * statements write 03/09/2026 for the third of September, and an American reading of the same
+   * string is off by six months.
+   */
+  GB: {
+    currencyCode: 'GBP',
+    currencyMinorUnit: 'pence (1 GBP = 100 pence)',
+    timezone: '+00:00 in winter, +01:00 during British Summer Time',
+    railCodes: `
+Common UK bank/payment rail codes and what they mean:
+- FP or FPS        = Faster Payment (inter-bank instant transfer)
+- BACS             = Bacs Direct Credit or Direct Debit (batch, 3 working days)
+- DD               = Direct Debit (a recurring pull authorised by the payer)
+- SO               = Standing Order (a recurring push set up by the payer)
+- CHAPS            = Same-day high-value wire
+- POS or CPM       = Card payment at a merchant
+- ATM or LNK       = Cash withdrawal (LINK network)
+- CONTACTLESS      = Contactless card payment
+- OD or O/D        = Overdraft interest or fee
+- Retailer refs like "TESCO STORES 3291" carry a STORE NUMBER, not an amount — never read it as one.`,
+    dateFormats: `
+Supported UK bank date formats (normalise ALL to ISO 8601; assume Europe/London when no tz shown):
+- DD/MM/YYYY                e.g. 03/09/2026 is 3 SEPTEMBER 2026, never 9 March
+- DD MMM YYYY               e.g. 19 Aug 2026
+- DD-MM-YYYY
+- YYYY-MM-DD                standard
+Month abbreviations: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec`,
+    promoPatterns: [
+      'Representative APR',
+      'T&Cs apply',
+      'Download the app',
+      'Refer a friend',
+      'FCA',
+      'FSCS',
+    ],
+  },
 }
 
 // Default / generic context for unknown countries

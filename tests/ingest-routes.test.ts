@@ -329,6 +329,7 @@ function baseDeps(over: Partial<CaptureDeps> = {}): CaptureDeps {
       ownAccounts: [],
       categories: [{ id: 'cat-food', name: 'food' }],
       timezone: 'Africa/Lagos',
+      country: 'NG',
     })),
     ingest: vi.fn(async () => makeResult()),
     persistIngest: vi.fn(async () => ({ savedIds: ['txn-new'], rawCaptureId: 'raw-1' })),

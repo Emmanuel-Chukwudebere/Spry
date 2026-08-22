@@ -145,7 +145,7 @@ function ProductPreview({ className }: { className?: string }) {
                 name={CAPTURED.category}
                 icon={<Icon name="send-square-2" className="size-3" />}
                 rank="primary"
-                tone="tinted"
+                variant="pill"
               />
             </div>
 

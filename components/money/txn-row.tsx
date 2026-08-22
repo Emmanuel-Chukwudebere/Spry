@@ -6,12 +6,19 @@
  * Per the Figma CSS this is TWO stacked rows inside a 12px-padded container,
  * not a single line:
  *
- *   Top    18px source glyph + `Mobile/Body/Large` merchant (flex-1)
+ *   Top    `Mobile/Body/Large` merchant, alone
  *   Meta   space-between: a CategoryChip on the left, and a right-aligned
  *          column holding AmountText(Medium) over a `Mobile/Caption` date
  *
  * The amount sits ABOVE the date, right-aligned — the figure is what a user
  * scans for, so it gets the stronger position.
+ *
+ * NO SOURCE GLYPH. Figma's original anatomy put an 18px capture-channel icon
+ * before the merchant; the user removed it on 2026-08-13. Leading with it made an
+ * envelope read as a property OF THE MERCHANT, and moving it beside the category
+ * badge just put two competing marks on one line. Provenance survives as the
+ * row's `title` / `aria-description` — answerable when asked for, absent from the
+ * visual field.
  *
  * Transfer and Duplicate are de-emphasised AND labelled, because both mean "this
  * is real but must not be counted twice" — a self-transfer or a double-captured
@@ -24,6 +31,7 @@ import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { AmountText, type AmountDirection } from "@/components/money/amount-text"
 import { CategoryChip, type CategoryRank } from "@/components/money/category-chip"
+import { SOURCE_LABEL, type TxSource } from "@/lib/categories/icons"
 
 export type TxnState = "default" | "pending" | "transfer" | "duplicate"
 
@@ -37,8 +45,17 @@ export type TxnRowProps = {
   direction?: AmountDirection
   state?: TxnState
   category?: { name: string; icon?: React.ReactNode; rank?: CategoryRank }
-  /** Capture-source glyph (sms / receipt / voice). */
-  sourceIcon?: React.ReactNode
+  /**
+   * Where this row came from — `tx_source` in the schema.
+   *
+   * NOT DRAWN. The user removed the source glyph on 2026-08-13: with a category
+   * badge already on the Meta line, a second small mark beside it added a shape
+   * without adding a fact anyone reads at a glance, and two icons on one line
+   * compete. Provenance is still worth stating, so it survives as the row's
+   * accessible description and a hover title — available when asked for, absent
+   * from the visual field.
+   */
+  source?: TxSource
   className?: string
 }
 
@@ -59,7 +76,7 @@ function TxnRow({
   direction = "neutral",
   state = "default",
   category,
-  sourceIcon,
+  source,
   className,
 }: TxnRowProps) {
   const badge = STATE_BADGE[state]
@@ -69,19 +86,17 @@ function TxnRow({
     <div
       data-slot="txn-row"
       data-state={state}
+      /* Provenance without a glyph. `title` surfaces it on hover and
+         `aria-description` to a screen reader, so "how do you know this?" is still
+         answerable — it just no longer occupies space next to the category badge. */
+      data-source={source}
+      title={source ? SOURCE_LABEL[source] : undefined}
+      aria-description={source ? SOURCE_LABEL[source] : undefined}
       className={cn("flex w-full items-center gap-3 p-3", className)}
     >
       <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-        {/* Top: source glyph + merchant */}
-        <div className="flex w-full min-w-0 items-center gap-2">
-          {sourceIcon && (
-            <span
-              aria-hidden
-              className="grid size-[1.125rem] shrink-0 place-items-center text-text-faint [&_svg]:size-[1.125rem]"
-            >
-              {sourceIcon}
-            </span>
-          )}
+        {/* Top: the merchant, alone. */}
+        <div className="flex w-full min-w-0 items-center">
           <span
             className={cn(
               "min-w-0 flex-1 truncate text-body-lg",

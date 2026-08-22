@@ -120,8 +120,23 @@ function AmountText({
         />
       )}
       {directional && <span className="sr-only">{SR_LABEL[direction]}</span>}
+      {/*
+        `font-sans` is LOAD-BEARING, not styling. Every `text-amount-*` utility sets
+        `font-family: var(--font-display)` (Syne), and Syne's ₦ gives the glyph a narrower
+        advance than its crossbars actually draw — so the bars overrun into the first digit
+        and "₦186,400" renders with a line struck through the 1. Measured in Figma: at 28px
+        the symbol claims 21px of advance while needing roughly 29px of ink. Tracking cannot
+        fix it (0 → 6% moved the run 59px → 62px against the ~8px needed).
+
+        So the symbol is set in the BODY face and only the figure stays Syne. The two sit
+        together because the affix is already a different weight and colour, and the eye
+        reads a currency mark as a separate token anyway.
+
+        Applies to any currency symbol, not just ₦ — but ₦ is the one that breaks, and it
+        is the product's default.
+      */}
       {currency && (
-        <span className="font-normal text-text-muted">{currency}</span>
+        <span className="font-sans font-normal text-text-muted">{currency}</span>
       )}
       <span>{amount}</span>
     </span>

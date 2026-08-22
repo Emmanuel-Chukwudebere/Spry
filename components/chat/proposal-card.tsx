@@ -85,7 +85,7 @@ function ProposalCard({
                 name={category.name}
                 icon={category.icon}
                 rank={category.rank}
-                tone="tinted"
+                variant="pill"
               />
             )}
             <AmountText
